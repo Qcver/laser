@@ -5,6 +5,7 @@
 /home/qcver/laser/build/lio_naver/CMakeFiles/chassis_printer.dir
 /home/qcver/laser/build/lio_naver/CMakeFiles/global_chassis_odom.dir
 /home/qcver/laser/build/lio_naver/CMakeFiles/global_chassis_printer.dir
+/home/qcver/laser/build/lio_naver/CMakeFiles/dt35_receiver.dir
 /home/qcver/laser/build/lio_naver/CMakeFiles/test.dir
 /home/qcver/laser/build/lio_naver/CMakeFiles/edit_cache.dir
 /home/qcver/laser/build/lio_naver/CMakeFiles/rebuild_cache.dir

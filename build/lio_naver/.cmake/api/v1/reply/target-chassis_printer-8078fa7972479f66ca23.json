@@ -2,7 +2,7 @@
 	"artifacts" : 
 	[
 		{
-			"path" : "position_printer"
+			"path" : "chassis_printer"
 		}
 	],
 	"backtrace" : 1,
@@ -30,19 +30,19 @@
 			{
 				"command" : 0,
 				"file" : 0,
-				"line" : 15,
+				"line" : 25,
 				"parent" : 0
 			},
 			{
 				"command" : 1,
 				"file" : 0,
-				"line" : 37,
+				"line" : 45,
 				"parent" : 0
 			},
 			{
 				"command" : 3,
 				"file" : 0,
-				"line" : 16,
+				"line" : 26,
 				"parent" : 0
 			},
 			{
@@ -288,7 +288,7 @@
 			]
 		}
 	],
-	"id" : "position_printer::@6890427a1f51a3e7e1df",
+	"id" : "chassis_printer::@6890427a1f51a3e7e1df",
 	"install" : 
 	{
 		"destinations" : 
@@ -778,8 +778,8 @@
 		],
 		"language" : "CXX"
 	},
-	"name" : "position_printer",
-	"nameOnDisk" : "position_printer",
+	"name" : "chassis_printer",
+	"nameOnDisk" : "chassis_printer",
 	"paths" : 
 	{
 		"build" : ".",
@@ -800,7 +800,7 @@
 		{
 			"backtrace" : 1,
 			"compileGroupIndex" : 0,
-			"path" : "src/position_printer.cpp",
+			"path" : "src/chassis_printer.cpp",
 			"sourceGroupIndex" : 0
 		}
 	],

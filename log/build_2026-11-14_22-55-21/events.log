@@ -1,0 +1,148 @@
+[0.000000] (-) TimerEvent: {}
+[0.000150] (lio_naver) JobQueued: {'identifier': 'lio_naver', 'dependencies': OrderedDict()}
+[0.000344] (lio_naver) JobStarted: {'identifier': 'lio_naver'}
+[0.032136] (lio_naver) JobProgress: {'identifier': 'lio_naver', 'progress': 'cmake'}
+[0.033442] (lio_naver) JobProgress: {'identifier': 'lio_naver', 'progress': 'build'}
+[0.035471] (lio_naver) Command: {'cmd': ['/usr/bin/cmake', '--build', '/home/qcver/laser/build/lio_naver', '--', '-j18', '-l18'], 'cwd': '/home/qcver/laser/build/lio_naver', 'env': OrderedDict([('BUILTIN_SKILLS_SCENE', 'ide'), ('ICUBE_MANAGER_LOG_DIR', '/home/qcver/.config/Trae CN/logs/20261114T214005/Modular'), ('GJS_DEBUG_TOPICS', 'JS ERROR;JS LOG'), ('PREVIEW_PROXY_ENABLED', 'false'), ('VSCODE_CWD', '/home/qcver'), ('PYTHONIOENCODING', 'utf-8'), ('LANGUAGE', 'zh_CN:en'), ('USER', 'qcver'), ('LC_TIME', 'en_US.UTF-8'), ('CFS_IPC_NAME', '/run/user/1000/vscode-ipc-ebc95ce6-c746-4a9f-8c53-b75563216b6d.sock'), ('VSCODE_NLS_CONFIG', '{"userLocale":"zh-cn","osLocale":"zh-cn","resolvedLanguage":"zh-cn","defaultMessagesFile":"/usr/share/trae-cn/resources/app/out/nls.zh-cn.messages.json","locale":"zh-cn","availableLanguages":{}}'), ('GIT_EDITOR', 'true'), ('ICUBE_MODULAR_DATA_DIR', '/home/qcver/.config/Trae CN/ModularData'), ('CI', 'true'), ('XDG_SESSION_TYPE', 'wayland'), ('GIT_ASKPASS', '/usr/share/trae-cn/resources/app/extensions/git/dist/askpass.sh'), ('ICUBE_APP_ROOT', '/usr/share/trae-cn/resources/app'), ('SHLVL', '0'), ('LD_LIBRARY_PATH', '/opt/ros/humble/opt/rviz_ogre_vendor/lib:/opt/ros/humble/lib/x86_64-linux-gnu:/opt/ros/humble/lib'), ('HOME', '/home/qcver'), ('CHROME_DESKTOP', 'trae-cn.desktop'), ('TOOLHOST_LOG_DIR', '/home/qcver/.config/Trae CN/logs/20261114T214005/Modular/libtoolhost'), ('OLDPWD', '/home/qcver/laser'), ('TERM_PROGRAM_VERSION', '1.107.1'), ('DESKTOP_SESSION', 'ubuntu'), ('TRAE_REGION', 'cn'), ('VSCODE_IPC_HOOK', '/run/user/1000/vscode-5d1fb965-1.10-main.sock'), ('TOOLHOST_RUNTIME_MODE', 'desktop'), ('TRAE_CONFIG_CHANNEL', 'trae-cn-config-channel'), ('ICUBE_PRODUCT_QUALITY', 'stable'), ('GIO_LAUNCHED_DESKTOP_FILE', '/usr/share/applications/trae-cn.desktop'), ('ROS_PYTHON_VERSION', '3'), ('GNOME_SHELL_SESSION_MODE', 'ubuntu'), ('GTK_MODULES', 'gail:atk-bridge'), ('PAGER', 'cat'), ('VSCODE_GIT_ASKPASS_MAIN', '/usr/share/trae-cn/resources/app/extensions/git/dist/askpass-main.js'), ('ICUBE_ELECTRON_PATH', '/usr/share/trae-cn/trae-cn'), ('LC_MONETARY', 'en_US.UTF-8'), ('VSCODE_GIT_ASKPASS_NODE', '/usr/share/trae-cn/trae-cn'), ('ICUBE_BUILD_TIME', '2026-11-10T13:35:16.432Z'), ('MANAGERPID', '1149'), ('TOOLHOST_RG_PATH', '/usr/share/trae-cn/resources/app/node_modules/@vscode/ripgrep/bin/rg'), ('SYSTEMD_EXEC_PID', '1326'), ('IM_CONFIG_CHECK_ENV', '1'), ('DBUS_SESSION_BUS_ADDRESS', 'unix:path=/run/user/1000/bus'), ('COLORTERM', 'truecolor'), ('NPM_CONFIG_YES', 'true'), ('GIO_LAUNCHED_DESKTOP_FILE_PID', '4776'), ('TRAE_JWT_TOKEN_PATH', '/home/qcver/.trae-cn/trae-jwt-token'), ('VSCODE_CRASH_REPORTER_PROCESS_TYPE', 'libtoolhost'), ('TRAE_SANDBOX_STORAGE_PATH', '/home/qcver/.config/Trae CN/ModularData/ai-agent/command-execution/sandbox-storage'), ('IM_CONFIG_PHASE', '1'), ('WAYLAND_DISPLAY', 'wayland-0'), ('ROS_DISTRO', 'humble'), ('TRAE_PROJECT_ID', '6aef1c4810df5f4d3126a480'), ('TOOLHOST_PATH_SUFFIX', '/usr/share/trae-cn/resources/app/node_modules/@vscode/ripgrep/bin'), ('SBOX_SHM_NAME', '/sbox_policy_12907_1794668121_0'), ('LOGNAME', 'qcver'), ('JOURNAL_STREAM', '8:2666'), ('_', '/usr/bin/colcon'), ('ROS_VERSION', '2'), ('XDG_SESSION_CLASS', 'user'), ('RUST_LOG', 'info'), ('CFS_TOKEN', 'b740cf890101863aedf16a0bec6fe634'), ('USERNAME', 'qcver'), ('TOOLHOST_CTX_CLI_PATH', '/usr/share/trae-cn/resources/app/modules/ai-agent/bin/ctx-cli'), ('TERM', 'dumb'), ('GNOME_DESKTOP_SESSION_ID', 'this-is-deprecated'), ('SBOX_SANDBOX_LOG_DIR', '/home/qcver/.config/Trae CN/logs/20261114T214005/Modular'), ('ICUBE_RUST_LOG_LEVEL', 'info'), ('TRAE_SANDBOX_LOG_DIR', '/home/qcver/.config/Trae CN/logs/20261114T214005/Modular'), ('FC_FONTATIONS', '1'), ('ROS_LOCALHOST_ONLY', '0'), ('ICUBE_PROVIDER', 'Yinli'), ('ICUBE_MACHINE_ID', 'baaa6356f335f53d54078814cf2b8e031aa5839a2e7925ced2d4347bcdb8e94f'), ('CARGO_TERM_COLOR', 'always'), ('TRAE_USER_MESSAGE_ID', '6af875cb24af6c075b61de02'), ('TRAE_CHAT_SESSION_ID', '6af86ae924af6c075b61dde3'), ('PATH', '/opt/ros/humble/bin:/usr/share/trae-cn/resources/app/modules/ai-agent/bin:/home/qcver/.trae-cn/plugins/trae-remote-official/lark/1.0.7/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/snap/bin:/usr/share/trae-cn/resources/app/node_modules/@vscode/ripgrep/bin'), ('SESSION_MANAGER', 'local/qcver-FLMH-XX:@/tmp/.ICE-unix/1289,unix/qcver-FLMH-XX:/tmp/.ICE-unix/1289'), ('INVOCATION_ID', '1889650291b342259b62ccb94bf92680'), ('PAPERSIZE', 'letter'), ('ICUBE_ENABLE_MARSCODE_NLS', '1'), ('XDG_MENU_PREFIX', 'gnome-'), ('LC_ADDRESS', 'en_US.UTF-8'), ('GNOME_SETUP_DISPLAY', ':1'), ('XDG_RUNTIME_DIR', '/run/user/1000'), ('GDK_BACKEND', 'x11'), ('TOOLHOST_TRANSPORT', 'ipc'), ('TRAE_USER_DATA_DIR', '/home/qcver/.trae-cn'), ('ICUBE_BUILD_VERSION', '2.3.102387'), ('DISPLAY', ':0'), ('LANG', 'zh_CN.UTF-8'), ('XDG_CURRENT_DESKTOP', 'ubuntu:GNOME'), ('ICUBE_USER_DATA_DIR', '/home/qcver/.trae-cn'), ('TRAE_ENABLE_RECYCLE_SNAPSHOT', 'false'), ('LC_TELEPHONE', 'en_US.UTF-8'), ('XMODIFIERS', '@im=ibus'), ('TRAE_SANDBOX_DUMP_DIR', '/home/qcver/.config/Trae CN/Crashpad/sandbox-pending'), ('XDG_SESSION_DESKTOP', 'ubuntu'), ('XAUTHORITY', '/run/user/1000/.mutter-Xwaylandauth.M101Y3'), ('SPK_CONFIGURE_PORT', '0'), ('TRAE_BRAND_NAME', 'Trae CN'), ('VSCODE_GIT_IPC_HANDLE', '/run/user/1000/vscode-git-9720509fef.sock'), ('TERM_PROGRAM', 'vscode'), ('ICUBE_USE_IPV6', 'false'), ('SSH_AGENT_LAUNCHER', 'gnome-keyring'), ('SSH_AUTH_SOCK', '/run/user/1000/keyring/ssh'), ('AMENT_PREFIX_PATH', '/opt/ros/humble'), ('DEBIAN_FRONTEND', 'noninteractive'), ('SHELL', '/bin/bash'), ('LC_NAME', 'en_US.UTF-8'), ('TRAE_SANDBOX_SBOX_ID', '25e99e72bdd1f83bdbd18c2d756ab241'), ('TOOLHOST_IPC_SERVICE_NAME', 'toolhost'), ('GIT_TERMINAL_PROMPT', '0'), ('TOOLHOST_IPC_NAME', '/run/user/1000/vscode-ipc-ebc95ce6-c746-4a9f-8c53-b75563216b6d.sock'), ('QT_ACCESSIBILITY', '1'), ('GDMSESSION', 'ubuntu'), ('ICUBE_VSCODE_VERSION', '1.107.1'), ('CKG_INDEXING_ENABLED', 'false'), ('PYTHONUTF8', '1'), ('LC_MEASUREMENT', 'en_US.UTF-8'), ('TRAE_SANDBOX_TRACE_FILE', '/home/qcver/.config/Trae CN/ModularData/ai-agent/command-execution/25e99e72bdd1f83bdbd18c2d756ab241/sandbox/trace.log'), ('ICUBE_QUALITY', 'stable'), ('GJS_DEBUG_OUTPUT', 'stderr'), ('LC_IDENTIFICATION', 'en_US.UTF-8'), ('VSCODE_GIT_ASKPASS_EXTRA_ARGS', ''), ('GIT_PAGER', 'cat'), ('QT_IM_MODULE', 'ibus'), ('PWD', '/home/qcver/laser/build/lio_naver'), ('VSCODE_CLI', '1'), ('LC_ALL', 'en_US.UTF-8'), ('XDG_CONFIG_DIRS', '/etc/xdg/xdg-ubuntu:/etc/xdg'), ('TERM_PRODUCT', 'TRAE'), ('VSCODE_CODE_CACHE_PATH', '/home/qcver/.config/Trae CN/CachedData/e9a230d57e18d2277818242552b82a145ef27ba0'), ('ICUBE_CODEMAIN_SESSION', '7ac8fae8-2090-44d9-86ea-ebe59cf1b2f8'), ('ELECTRON_FORCE_IS_PACKAGED', 'true'), ('XDG_DATA_DIRS', '/usr/share/ubuntu:/home/qcver/.local/share/flatpak/exports/share:/var/lib/flatpak/exports/share:/usr/local/share/:/usr/share/:/var/lib/snapd/desktop'), ('PYTHONPATH', '/opt/ros/humble/lib/python3.10/site-packages:/opt/ros/humble/local/lib/python3.10/dist-packages'), ('LC_NUMERIC', 'en_US.UTF-8'), ('LC_PAPER', 'en_US.UTF-8'), ('ICUBE_APP_VERSION', '3.4.18'), ('ICUBE_PROXY_HOST', '127.0.0.1'), ('COLCON', '1'), ('CFS_TRANSPORT', 'ipc'), ('TRAE_GLOBAL_STORAGE_DIR', '/home/qcver/.config/Trae CN/User/globalStorage'), ('ELECTRON_NO_ATTACH_CONSOLE', '1'), ('TRAE_LANE', 'prod'), ('VSCODE_PID', '4794'), ('CMAKE_PREFIX_PATH', '/opt/ros/humble')]), 'shell': False}
+[0.099850] (-) TimerEvent: {}
+[0.117449] (lio_naver) StdoutLine: {'line': b'-- Found ament_cmake: 1.3.14 (/opt/ros/humble/share/ament_cmake/cmake)\n'}
+[0.199977] (-) TimerEvent: {}
+[0.262561] (lio_naver) StdoutLine: {'line': b'-- Found rclcpp: 16.0.21 (/opt/ros/humble/share/rclcpp/cmake)\n'}
+[0.290025] (lio_naver) StdoutLine: {'line': b'-- Found rosidl_generator_c: 3.1.9 (/opt/ros/humble/share/rosidl_generator_c/cmake)\n'}
+[0.292644] (lio_naver) StdoutLine: {'line': b'-- Found rosidl_adapter: 3.1.9 (/opt/ros/humble/share/rosidl_adapter/cmake)\n'}
+[0.298711] (lio_naver) StdoutLine: {'line': b'-- Found rosidl_generator_cpp: 3.1.9 (/opt/ros/humble/share/rosidl_generator_cpp/cmake)\n'}
+[0.300054] (-) TimerEvent: {}
+[0.307390] (lio_naver) StdoutLine: {'line': b'-- Using all available rosidl_typesupport_c: rosidl_typesupport_fastrtps_c;rosidl_typesupport_introspection_c\n'}
+[0.318164] (lio_naver) StdoutLine: {'line': b'-- Using all available rosidl_typesupport_cpp: rosidl_typesupport_fastrtps_cpp;rosidl_typesupport_introspection_cpp\n'}
+[0.352404] (lio_naver) StdoutLine: {'line': b'-- Found rmw_implementation_cmake: 6.1.4 (/opt/ros/humble/share/rmw_implementation_cmake/cmake)\n'}
+[0.354237] (lio_naver) StdoutLine: {'line': b'-- Found rmw_fastrtps_cpp: 6.2.10 (/opt/ros/humble/share/rmw_fastrtps_cpp/cmake)\n'}
+[0.400161] (-) TimerEvent: {}
+[0.492578] (lio_naver) StdoutLine: {'line': b"-- Using RMW implementation 'rmw_fastrtps_cpp' as default\n"}
+[0.500241] (-) TimerEvent: {}
+[0.540425] (lio_naver) StdoutLine: {'line': b'-- Found nav_msgs: 4.9.2 (/opt/ros/humble/share/nav_msgs/cmake)\n'}
+[0.564300] (lio_naver) StdoutLine: {'line': b'-- Found tf2: 0.25.24 (/opt/ros/humble/share/tf2/cmake)\n'}
+[0.568047] (lio_naver) StdoutLine: {'line': b'-- Found tf2_ros: 0.25.24 (/opt/ros/humble/share/tf2_ros/cmake)\n'}
+[0.600337] (-) TimerEvent: {}
+[0.638147] (lio_naver) StdoutLine: {'line': b'-- Found ament_lint_auto: 0.12.15 (/opt/ros/humble/share/ament_lint_auto/cmake)\n'}
+[0.700475] (-) TimerEvent: {}
+[0.713625] (lio_naver) StdoutLine: {'line': b"-- Added test 'cppcheck' to perform static code analysis on C / C++ code\n"}
+[0.713858] (lio_naver) StdoutLine: {'line': b'-- Configured cppcheck include dirs: \n'}
+[0.713956] (lio_naver) StdoutLine: {'line': b'-- Configured cppcheck exclude dirs and/or files: \n'}
+[0.714190] (lio_naver) StdoutLine: {'line': b"-- Added test 'flake8' to check Python code syntax and style conventions\n"}
+[0.714854] (lio_naver) StdoutLine: {'line': b"-- Added test 'lint_cmake' to check CMake code style\n"}
+[0.715354] (lio_naver) StdoutLine: {'line': b"-- Added test 'pep257' to check Python code against some of the docstring style conventions in PEP 257\n"}
+[0.717126] (lio_naver) StdoutLine: {'line': b"-- Added test 'uncrustify' to check C / C++ code style\n"}
+[0.717255] (lio_naver) StdoutLine: {'line': b'-- Configured uncrustify additional arguments: \n'}
+[0.717559] (lio_naver) StdoutLine: {'line': b"-- Added test 'xmllint' to check XML markup files\n"}
+[0.718748] (lio_naver) StdoutLine: {'line': b'-- Configuring done\n'}
+[0.749646] (lio_naver) StdoutLine: {'line': b'-- Generating done\n'}
+[0.761220] (lio_naver) StdoutLine: {'line': b'-- Build files have been written to: /home/qcver/laser/build/lio_naver\n'}
+[0.800582] (-) TimerEvent: {}
+[0.848307] (lio_naver) StdoutLine: {'line': b'Consolidate compiler generated dependencies of target chassis_printer\n'}
+[0.850149] (lio_naver) StdoutLine: {'line': b'Consolidate compiler generated dependencies of target global_chassis_odom\n'}
+[0.855734] (lio_naver) StdoutLine: {'line': b'[  8%] Building CXX object CMakeFiles/dt35_receiver.dir/src/dt35_receiver.cpp.o\n'}
+[0.862730] (lio_naver) StdoutLine: {'line': b'Consolidate compiler generated dependencies of target chassis_odom\n'}
+[0.865672] (lio_naver) StdoutLine: {'line': b'Consolidate compiler generated dependencies of target position_printer\n'}
+[0.879435] (lio_naver) StdoutLine: {'line': b'Consolidate compiler generated dependencies of target global_chassis_printer\n'}
+[0.895601] (lio_naver) StdoutLine: {'line': b'[ 25%] Built target chassis_printer\n'}
+[0.900638] (-) TimerEvent: {}
+[0.900995] (lio_naver) StdoutLine: {'line': b'[ 33%] Building CXX object CMakeFiles/chassis_odom.dir/src/chassis_odom.cpp.o\n'}
+[0.901264] (lio_naver) StdoutLine: {'line': b'[ 41%] Building CXX object CMakeFiles/global_chassis_odom.dir/src/global_chassis_odom.cpp.o\n'}
+[0.901486] (lio_naver) StdoutLine: {'line': b'[ 58%] Built target position_printer\n'}
+[0.911200] (lio_naver) StdoutLine: {'line': b'[ 66%] Building CXX object CMakeFiles/global_chassis_printer.dir/src/global_chassis_printer.cpp.o\n'}
+[1.000781] (-) TimerEvent: {}
+[1.101065] (-) TimerEvent: {}
+[1.201323] (-) TimerEvent: {}
+[1.301597] (-) TimerEvent: {}
+[1.401879] (-) TimerEvent: {}
+[1.502172] (-) TimerEvent: {}
+[1.602460] (-) TimerEvent: {}
+[1.702770] (-) TimerEvent: {}
+[1.803122] (-) TimerEvent: {}
+[1.903455] (-) TimerEvent: {}
+[2.003763] (-) TimerEvent: {}
+[2.104079] (-) TimerEvent: {}
+[2.204415] (-) TimerEvent: {}
+[2.304745] (-) TimerEvent: {}
+[2.405085] (-) TimerEvent: {}
+[2.505452] (-) TimerEvent: {}
+[2.605788] (-) TimerEvent: {}
+[2.706121] (-) TimerEvent: {}
+[2.806458] (-) TimerEvent: {}
+[2.906816] (-) TimerEvent: {}
+[3.007200] (-) TimerEvent: {}
+[3.104585] (lio_naver) StderrLine: {'line': b'/home/qcver/laser/src/lio_naver/src/dt35_receiver.cpp: In member function \xe2\x80\x98void Dt35Receiver::handlePacket(const uint8_t*, size_t, const sockaddr_in&)\xe2\x80\x99:\n'}
+[3.105048] (lio_naver) StderrLine: {'line': b'/home/qcver/laser/src/lio_naver/src/dt35_receiver.cpp:277:22: error: \xe2\x80\x98kChannels_\xe2\x80\x99 was not declared in this scope\n'}
+[3.105239] (lio_naver) StderrLine: {'line': b'  277 |     if (len < elem * kChannels_) {\n'}
+[3.105403] (lio_naver) StderrLine: {'line': b'      |                      ^~~~~~~~~~\n'}
+[3.107255] (-) TimerEvent: {}
+[3.109289] (lio_naver) StderrLine: {'line': b'/home/qcver/laser/src/lio_naver/src/dt35_receiver.cpp:282:37: error: \xe2\x80\x98kChannels_\xe2\x80\x99 was not declared in this scope\n'}
+[3.109531] (lio_naver) StderrLine: {'line': b'  282 |       (len >= byte_offset_ + elem * kChannels_) ? static_cast<size_t>(byte_offset_)\n'}
+[3.109697] (lio_naver) StderrLine: {'line': b'      |                                     ^~~~~~~~~~\n'}
+[3.118477] (lio_naver) StderrLine: {'line': b'/home/qcver/laser/src/lio_naver/src/dt35_receiver.cpp: In member function \xe2\x80\x98void Dt35Receiver::resolveLayout(const uint8_t*, size_t)\xe2\x80\x99:\n'}
+[3.118784] (lio_naver) StderrLine: {'line': b'/home/qcver/laser/src/lio_naver/src/dt35_receiver.cpp:345:36: error: \xe2\x80\x98kChannels_\xe2\x80\x99 was not declared in this scope\n'}
+[3.118957] (lio_naver) StderrLine: {'line': b'  345 |       const size_t need = c.elem * kChannels_;\n'}
+[3.119119] (lio_naver) StderrLine: {'line': b'      |                                    ^~~~~~~~~~\n'}
+[3.207404] (-) TimerEvent: {}
+[3.307754] (-) TimerEvent: {}
+[3.408100] (-) TimerEvent: {}
+[3.508451] (-) TimerEvent: {}
+[3.608781] (-) TimerEvent: {}
+[3.709182] (-) TimerEvent: {}
+[3.810591] (-) TimerEvent: {}
+[3.813558] (lio_naver) StderrLine: {'line': b'gmake[2]: *** [CMakeFiles/dt35_receiver.dir/build.make:76\xef\xbc\x9aCMakeFiles/dt35_receiver.dir/src/dt35_receiver.cpp.o] \xe9\x94\x99\xe8\xaf\xaf 1\n'}
+[3.814127] (lio_naver) StderrLine: {'line': b'gmake[1]: *** [CMakeFiles/Makefile2:277\xef\xbc\x9aCMakeFiles/dt35_receiver.dir/all] \xe9\x94\x99\xe8\xaf\xaf 2\n'}
+[3.814328] (lio_naver) StderrLine: {'line': b'gmake[1]: *** \xe6\xad\xa3\xe5\x9c\xa8\xe7\xad\x89\xe5\xbe\x85\xe6\x9c\xaa\xe5\xae\x8c\xe6\x88\x90\xe7\x9a\x84\xe4\xbb\xbb\xe5\x8a\xa1....\n'}
+[3.910712] (-) TimerEvent: {}
+[4.011155] (-) TimerEvent: {}
+[4.111656] (-) TimerEvent: {}
+[4.212111] (-) TimerEvent: {}
+[4.312646] (-) TimerEvent: {}
+[4.413158] (-) TimerEvent: {}
+[4.513714] (-) TimerEvent: {}
+[4.614220] (-) TimerEvent: {}
+[4.714712] (-) TimerEvent: {}
+[4.815185] (-) TimerEvent: {}
+[4.915668] (-) TimerEvent: {}
+[5.016131] (-) TimerEvent: {}
+[5.116676] (-) TimerEvent: {}
+[5.217175] (-) TimerEvent: {}
+[5.317710] (-) TimerEvent: {}
+[5.418195] (-) TimerEvent: {}
+[5.518666] (-) TimerEvent: {}
+[5.619074] (-) TimerEvent: {}
+[5.719464] (-) TimerEvent: {}
+[5.819875] (-) TimerEvent: {}
+[5.920258] (-) TimerEvent: {}
+[6.020636] (-) TimerEvent: {}
+[6.121029] (-) TimerEvent: {}
+[6.221431] (-) TimerEvent: {}
+[6.321810] (-) TimerEvent: {}
+[6.422211] (-) TimerEvent: {}
+[6.522611] (-) TimerEvent: {}
+[6.622995] (-) TimerEvent: {}
+[6.723390] (-) TimerEvent: {}
+[6.823798] (-) TimerEvent: {}
+[6.924171] (-) TimerEvent: {}
+[7.024478] (-) TimerEvent: {}
+[7.124827] (-) TimerEvent: {}
+[7.225253] (-) TimerEvent: {}
+[7.311698] (lio_naver) StdoutLine: {'line': b'[ 75%] Linking CXX executable global_chassis_printer\n'}
+[7.325343] (-) TimerEvent: {}
+[7.425703] (-) TimerEvent: {}
+[7.526079] (-) TimerEvent: {}
+[7.626469] (-) TimerEvent: {}
+[7.694549] (lio_naver) StdoutLine: {'line': b'[ 75%] Built target global_chassis_printer\n'}
+[7.726607] (-) TimerEvent: {}
+[7.750669] (lio_naver) StdoutLine: {'line': b'[ 83%] Linking CXX executable global_chassis_odom\n'}
+[7.766630] (lio_naver) StdoutLine: {'line': b'[ 91%] Linking CXX executable chassis_odom\n'}
+[7.826729] (-) TimerEvent: {}
+[7.927085] (-) TimerEvent: {}
+[8.027491] (-) TimerEvent: {}
+[8.127940] (-) TimerEvent: {}
+[8.152277] (lio_naver) StdoutLine: {'line': b'[ 91%] Built target global_chassis_odom\n'}
+[8.158154] (lio_naver) StdoutLine: {'line': b'[ 91%] Built target chassis_odom\n'}
+[8.159215] (lio_naver) StderrLine: {'line': b'gmake: *** [Makefile:146\xef\xbc\x9aall] \xe9\x94\x99\xe8\xaf\xaf 2\n'}
+[8.160960] (lio_naver) CommandEnded: {'returncode': 2}
+[8.172819] (lio_naver) JobEnded: {'identifier': 'lio_naver', 'rc': 2}
+[8.183136] (-) EventReactorShutdown: {}

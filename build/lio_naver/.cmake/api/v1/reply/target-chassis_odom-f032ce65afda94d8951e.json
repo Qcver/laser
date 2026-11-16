@@ -2,7 +2,7 @@
 	"artifacts" : 
 	[
 		{
-			"path" : "global_chassis_odom"
+			"path" : "chassis_odom"
 		}
 	],
 	"backtrace" : 1,
@@ -30,19 +30,19 @@
 			{
 				"command" : 0,
 				"file" : 0,
-				"line" : 28,
+				"line" : 21,
 				"parent" : 0
 			},
 			{
 				"command" : 1,
 				"file" : 0,
-				"line" : 37,
+				"line" : 45,
 				"parent" : 0
 			},
 			{
 				"command" : 3,
 				"file" : 0,
-				"line" : 29,
+				"line" : 22,
 				"parent" : 0
 			},
 			{
@@ -288,7 +288,7 @@
 			]
 		}
 	],
-	"id" : "global_chassis_odom::@6890427a1f51a3e7e1df",
+	"id" : "chassis_odom::@6890427a1f51a3e7e1df",
 	"install" : 
 	{
 		"destinations" : 
@@ -778,8 +778,8 @@
 		],
 		"language" : "CXX"
 	},
-	"name" : "global_chassis_odom",
-	"nameOnDisk" : "global_chassis_odom",
+	"name" : "chassis_odom",
+	"nameOnDisk" : "chassis_odom",
 	"paths" : 
 	{
 		"build" : ".",
@@ -800,7 +800,7 @@
 		{
 			"backtrace" : 1,
 			"compileGroupIndex" : 0,
-			"path" : "src/global_chassis_odom.cpp",
+			"path" : "src/chassis_odom.cpp",
 			"sourceGroupIndex" : 0
 		}
 	],

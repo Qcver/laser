@@ -1,0 +1,10 @@
+Consolidate compiler generated dependencies of target chassis_odom
+Consolidate compiler generated dependencies of target dt35_receiver
+Consolidate compiler generated dependencies of target global_chassis_odom
+Consolidate compiler generated dependencies of target global_chassis_printer
+[ 16%] Built target chassis_odom
+[ 33%] Built target chassis_printer
+[ 50%] Built target position_printer
+[ 58%] Building CXX object CMakeFiles/dt35_receiver.dir/src/dt35_receiver.cpp.o
+[ 91%] Built target global_chassis_printer
+[ 91%] Built target global_chassis_odom

@@ -7,7 +7,7 @@
 				{
 					"build" : ".",
 					"hasInstallRule" : true,
-					"jsonFile" : "directory-.-c720ca69b1d251e929f0.json",
+					"jsonFile" : "directory-.-0f39c5eea399bcdc411b.json",
 					"minimumCMakeVersion" : 
 					{
 						"string" : "3.12"
@@ -22,7 +22,8 @@
 						3,
 						4,
 						5,
-						6
+						6,
+						7
 					]
 				}
 			],
@@ -43,7 +44,8 @@
 						3,
 						4,
 						5,
-						6
+						6,
+						7
 					]
 				}
 			],
@@ -52,28 +54,35 @@
 				{
 					"directoryIndex" : 0,
 					"id" : "chassis_odom::@6890427a1f51a3e7e1df",
-					"jsonFile" : "target-chassis_odom-4303ccb65b4e532368b3.json",
+					"jsonFile" : "target-chassis_odom-f032ce65afda94d8951e.json",
 					"name" : "chassis_odom",
 					"projectIndex" : 0
 				},
 				{
 					"directoryIndex" : 0,
 					"id" : "chassis_printer::@6890427a1f51a3e7e1df",
-					"jsonFile" : "target-chassis_printer-2ea63a2146c85611f154.json",
+					"jsonFile" : "target-chassis_printer-8078fa7972479f66ca23.json",
 					"name" : "chassis_printer",
 					"projectIndex" : 0
 				},
 				{
 					"directoryIndex" : 0,
+					"id" : "dt35_receiver::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-dt35_receiver-1d2359d4f5ade70ab7ef.json",
+					"name" : "dt35_receiver",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
 					"id" : "global_chassis_odom::@6890427a1f51a3e7e1df",
-					"jsonFile" : "target-global_chassis_odom-116500c57b18f28dea06.json",
+					"jsonFile" : "target-global_chassis_odom-471b17fcd5f5ff582c9e.json",
 					"name" : "global_chassis_odom",
 					"projectIndex" : 0
 				},
 				{
 					"directoryIndex" : 0,
 					"id" : "global_chassis_printer::@6890427a1f51a3e7e1df",
-					"jsonFile" : "target-global_chassis_printer-dd36f4b845ea8ba218c1.json",
+					"jsonFile" : "target-global_chassis_printer-d74bd9526ac405a6a6c9.json",
 					"name" : "global_chassis_printer",
 					"projectIndex" : 0
 				},
@@ -87,7 +96,7 @@
 				{
 					"directoryIndex" : 0,
 					"id" : "position_printer::@6890427a1f51a3e7e1df",
-					"jsonFile" : "target-position_printer-b30abf430bef2c2104bd.json",
+					"jsonFile" : "target-position_printer-401a68abde4e7c99e3b1.json",
 					"name" : "position_printer",
 					"projectIndex" : 0
 				},

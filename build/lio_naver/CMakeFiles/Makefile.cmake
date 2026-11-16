@@ -883,4 +883,5 @@ set(CMAKE_DEPEND_INFO_FILES
   "CMakeFiles/chassis_printer.dir/DependInfo.cmake"
   "CMakeFiles/global_chassis_odom.dir/DependInfo.cmake"
   "CMakeFiles/global_chassis_printer.dir/DependInfo.cmake"
+  "CMakeFiles/dt35_receiver.dir/DependInfo.cmake"
   )

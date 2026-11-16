@@ -1,0 +1,46 @@
+[0.037s] Invoking command in '/home/qcver/laser/build/lio_naver': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake --build /home/qcver/laser/build/lio_naver -- -j18 -l18
+[0.162s] [ 16%] Built target position_printer
+[0.174s] Consolidate compiler generated dependencies of target dt35_receiver
+[0.175s] [ 33%] Built target chassis_printer
+[0.175s] [ 50%] Built target chassis_odom
+[0.179s] [ 66%] Built target global_chassis_odom
+[0.185s] [ 83%] Built target global_chassis_printer
+[0.207s] [ 91%] Building CXX object CMakeFiles/dt35_receiver.dir/src/dt35_receiver.cpp.o
+[3.941s] [100%] Linking CXX executable dt35_receiver
+[4.157s] [100%] Built target dt35_receiver
+[4.174s] Invoked command in '/home/qcver/laser/build/lio_naver' returned '0': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake --build /home/qcver/laser/build/lio_naver -- -j18 -l18
+[4.199s] Invoking command in '/home/qcver/laser/build/lio_naver': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake --install /home/qcver/laser/build/lio_naver
+[4.218s] -- Install configuration: ""
+[4.220s] -- Up-to-date: /home/qcver/laser/install/lio_naver/lib/lio_naver/position_printer
+[4.221s] -- Installing: /home/qcver/laser/install/lio_naver/lib/lio_naver/chassis_odom
+[4.239s] -- Set runtime path of "/home/qcver/laser/install/lio_naver/lib/lio_naver/chassis_odom" to ""
+[4.241s] -- Up-to-date: /home/qcver/laser/install/lio_naver/lib/lio_naver/chassis_printer
+[4.242s] -- Installing: /home/qcver/laser/install/lio_naver/lib/lio_naver/global_chassis_odom
+[4.257s] -- Set runtime path of "/home/qcver/laser/install/lio_naver/lib/lio_naver/global_chassis_odom" to ""
+[4.259s] -- Installing: /home/qcver/laser/install/lio_naver/lib/lio_naver/global_chassis_printer
+[4.274s] -- Set runtime path of "/home/qcver/laser/install/lio_naver/lib/lio_naver/global_chassis_printer" to ""
+[4.275s] -- Installing: /home/qcver/laser/install/lio_naver/lib/lio_naver/dt35_receiver
+[4.280s] -- Set runtime path of "/home/qcver/laser/install/lio_naver/lib/lio_naver/dt35_receiver" to ""
+[4.280s] -- Up-to-date: /home/qcver/laser/install/lio_naver/share/lio_naver/launch
+[4.281s] -- Installing: /home/qcver/laser/install/lio_naver/share/lio_naver/launch/dt35_receiver.launch.py
+[4.281s] -- Up-to-date: /home/qcver/laser/install/lio_naver/share/lio_naver/launch/__pycache__
+[4.282s] -- Up-to-date: /home/qcver/laser/install/lio_naver/share/lio_naver/launch/__pycache__/chassis_odom.launch.cpython-310.pyc
+[4.282s] -- Installing: /home/qcver/laser/install/lio_naver/share/lio_naver/launch/chassis_odom.launch.py
+[4.282s] -- Up-to-date: /home/qcver/laser/install/lio_naver/share/lio_naver/launch/position_printer.launch.py
+[4.282s] -- Installing: /home/qcver/laser/install/lio_naver/share/lio_naver/launch/global_chassis_odom.launch.py
+[4.282s] -- Installing: /home/qcver/laser/install/lio_naver/share/ament_index/resource_index/package_run_dependencies/lio_naver
+[4.283s] -- Up-to-date: /home/qcver/laser/install/lio_naver/share/ament_index/resource_index/parent_prefix_path/lio_naver
+[4.283s] -- Up-to-date: /home/qcver/laser/install/lio_naver/share/lio_naver/environment/ament_prefix_path.sh
+[4.283s] -- Installing: /home/qcver/laser/install/lio_naver/share/lio_naver/environment/ament_prefix_path.dsv
+[4.284s] -- Up-to-date: /home/qcver/laser/install/lio_naver/share/lio_naver/environment/path.sh
+[4.284s] -- Installing: /home/qcver/laser/install/lio_naver/share/lio_naver/environment/path.dsv
+[4.284s] -- Up-to-date: /home/qcver/laser/install/lio_naver/share/lio_naver/local_setup.bash
+[4.284s] -- Up-to-date: /home/qcver/laser/install/lio_naver/share/lio_naver/local_setup.sh
+[4.285s] -- Up-to-date: /home/qcver/laser/install/lio_naver/share/lio_naver/local_setup.zsh
+[4.285s] -- Installing: /home/qcver/laser/install/lio_naver/share/lio_naver/local_setup.dsv
+[4.285s] -- Installing: /home/qcver/laser/install/lio_naver/share/lio_naver/package.dsv
+[4.285s] -- Up-to-date: /home/qcver/laser/install/lio_naver/share/ament_index/resource_index/packages/lio_naver
+[4.285s] -- Up-to-date: /home/qcver/laser/install/lio_naver/share/lio_naver/cmake/lio_naverConfig.cmake
+[4.285s] -- Up-to-date: /home/qcver/laser/install/lio_naver/share/lio_naver/cmake/lio_naverConfig-version.cmake
+[4.286s] -- Installing: /home/qcver/laser/install/lio_naver/share/lio_naver/package.xml
+[4.288s] Invoked command in '/home/qcver/laser/build/lio_naver' returned '0': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake --install /home/qcver/laser/build/lio_naver

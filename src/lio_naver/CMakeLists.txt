@@ -9,8 +9,10 @@ find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(nav_msgs REQUIRED)
 find_package(geometry_msgs REQUIRED)
+find_package(std_msgs REQUIRED)
 find_package(tf2 REQUIRED)
 find_package(tf2_ros REQUIRED)
+find_package(Threads REQUIRED)
 
 add_executable(position_printer src/position_printer.cpp)
 ament_target_dependencies(position_printer
@@ -34,12 +36,19 @@ add_executable(global_chassis_printer src/global_chassis_printer.cpp)
 ament_target_dependencies(global_chassis_printer
   rclcpp nav_msgs tf2)
 
+# DT35 激光测距 UDP 接收：主控 -> 8 路距离(mm) -> 滤波 -> Float32MultiArray(m)
+add_executable(dt35_receiver src/dt35_receiver.cpp)
+ament_target_dependencies(dt35_receiver
+  rclcpp std_msgs)
+target_link_libraries(dt35_receiver Threads::Threads)
+
 install(TARGETS
   position_printer
   chassis_odom
   chassis_printer
   global_chassis_odom
   global_chassis_printer
+  dt35_receiver
   DESTINATION lib/${PROJECT_NAME}
 )
 

@@ -1,0 +1,26 @@
+[0.011s] Invoking command in '/home/qcver/laser/build/lio_naver': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake --build /home/qcver/laser/build/lio_naver -- -j18 -l18
+[0.052s] Consolidate compiler generated dependencies of target chassis_odom
+[0.056s] Consolidate compiler generated dependencies of target dt35_receiver
+[0.058s] Consolidate compiler generated dependencies of target global_chassis_odom
+[0.058s] Consolidate compiler generated dependencies of target global_chassis_printer
+[0.064s] [ 16%] Built target chassis_odom
+[0.065s] [ 33%] Built target chassis_printer
+[0.066s] [ 50%] Built target position_printer
+[0.067s] [ 58%] Building CXX object CMakeFiles/dt35_receiver.dir/src/dt35_receiver.cpp.o
+[0.073s] [ 91%] Built target global_chassis_printer
+[0.073s] [ 91%] Built target global_chassis_odom
+[1.810s] /home/qcver/laser/src/lio_naver/src/dt35_receiver.cpp: In member function ‘void Dt35Receiver::handlePacket(const uint8_t*, size_t, const sockaddr_in&)’:
+[1.810s] /home/qcver/laser/src/lio_naver/src/dt35_receiver.cpp:277:22: error: ‘kChannels_’ was not declared in this scope
+[1.810s]   277 |     if (len < elem * kChannels_) {
+[1.810s]       |                      ^~~~~~~~~~
+[1.815s] /home/qcver/laser/src/lio_naver/src/dt35_receiver.cpp:282:37: error: ‘kChannels_’ was not declared in this scope
+[1.815s]   282 |       (len >= byte_offset_ + elem * kChannels_) ? static_cast<size_t>(byte_offset_)
+[1.815s]       |                                     ^~~~~~~~~~
+[1.825s] /home/qcver/laser/src/lio_naver/src/dt35_receiver.cpp: In member function ‘void Dt35Receiver::resolveLayout(const uint8_t*, size_t)’:
+[1.825s] /home/qcver/laser/src/lio_naver/src/dt35_receiver.cpp:345:36: error: ‘kChannels_’ was not declared in this scope
+[1.825s]   345 |       const size_t need = c.elem * kChannels_;
+[1.825s]       |                                    ^~~~~~~~~~
+[2.488s] gmake[2]: *** [CMakeFiles/dt35_receiver.dir/build.make:76：CMakeFiles/dt35_receiver.dir/src/dt35_receiver.cpp.o] 错误 1
+[2.488s] gmake[1]: *** [CMakeFiles/Makefile2:277：CMakeFiles/dt35_receiver.dir/all] 错误 2
+[2.489s] gmake: *** [Makefile:146：all] 错误 2
+[2.492s] Invoked command in '/home/qcver/laser/build/lio_naver' returned '2': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake --build /home/qcver/laser/build/lio_naver -- -j18 -l18

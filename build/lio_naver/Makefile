@@ -262,6 +262,19 @@ global_chassis_printer/fast:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/global_chassis_printer.dir/build.make CMakeFiles/global_chassis_printer.dir/build
 .PHONY : global_chassis_printer/fast
 
+#=============================================================================
+# Target rules for targets named dt35_receiver
+
+# Build rule for target.
+dt35_receiver: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 dt35_receiver
+.PHONY : dt35_receiver
+
+# fast build rule for target.
+dt35_receiver/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/dt35_receiver.dir/build.make CMakeFiles/dt35_receiver.dir/build
+.PHONY : dt35_receiver/fast
+
 src/chassis_odom.o: src/chassis_odom.cpp.o
 .PHONY : src/chassis_odom.o
 
@@ -309,6 +322,30 @@ src/chassis_printer.s: src/chassis_printer.cpp.s
 src/chassis_printer.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/chassis_printer.dir/build.make CMakeFiles/chassis_printer.dir/src/chassis_printer.cpp.s
 .PHONY : src/chassis_printer.cpp.s
+
+src/dt35_receiver.o: src/dt35_receiver.cpp.o
+.PHONY : src/dt35_receiver.o
+
+# target to build an object file
+src/dt35_receiver.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/dt35_receiver.dir/build.make CMakeFiles/dt35_receiver.dir/src/dt35_receiver.cpp.o
+.PHONY : src/dt35_receiver.cpp.o
+
+src/dt35_receiver.i: src/dt35_receiver.cpp.i
+.PHONY : src/dt35_receiver.i
+
+# target to preprocess a source file
+src/dt35_receiver.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/dt35_receiver.dir/build.make CMakeFiles/dt35_receiver.dir/src/dt35_receiver.cpp.i
+.PHONY : src/dt35_receiver.cpp.i
+
+src/dt35_receiver.s: src/dt35_receiver.cpp.s
+.PHONY : src/dt35_receiver.s
+
+# target to generate assembly for a file
+src/dt35_receiver.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/dt35_receiver.dir/build.make CMakeFiles/dt35_receiver.dir/src/dt35_receiver.cpp.s
+.PHONY : src/dt35_receiver.cpp.s
 
 src/global_chassis_odom.o: src/global_chassis_odom.cpp.o
 .PHONY : src/global_chassis_odom.o
@@ -399,6 +436,7 @@ help:
 	@echo "... uninstall"
 	@echo "... chassis_odom"
 	@echo "... chassis_printer"
+	@echo "... dt35_receiver"
 	@echo "... global_chassis_odom"
 	@echo "... global_chassis_printer"
 	@echo "... position_printer"
@@ -408,6 +446,9 @@ help:
 	@echo "... src/chassis_printer.o"
 	@echo "... src/chassis_printer.i"
 	@echo "... src/chassis_printer.s"
+	@echo "... src/dt35_receiver.o"
+	@echo "... src/dt35_receiver.i"
+	@echo "... src/dt35_receiver.s"
 	@echo "... src/global_chassis_odom.o"
 	@echo "... src/global_chassis_odom.i"
 	@echo "... src/global_chassis_odom.s"

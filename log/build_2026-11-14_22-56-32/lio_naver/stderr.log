@@ -1,0 +1,14 @@
+/home/qcver/laser/src/lio_naver/src/dt35_receiver.cpp: In member function ‘void Dt35Receiver::handlePacket(const uint8_t*, size_t, const sockaddr_in&)’:
+/home/qcver/laser/src/lio_naver/src/dt35_receiver.cpp:277:22: error: ‘kChannels_’ was not declared in this scope
+  277 |     if (len < elem * kChannels_) {
+      |                      ^~~~~~~~~~
+/home/qcver/laser/src/lio_naver/src/dt35_receiver.cpp:282:37: error: ‘kChannels_’ was not declared in this scope
+  282 |       (len >= byte_offset_ + elem * kChannels_) ? static_cast<size_t>(byte_offset_)
+      |                                     ^~~~~~~~~~
+/home/qcver/laser/src/lio_naver/src/dt35_receiver.cpp: In member function ‘void Dt35Receiver::resolveLayout(const uint8_t*, size_t)’:
+/home/qcver/laser/src/lio_naver/src/dt35_receiver.cpp:345:36: error: ‘kChannels_’ was not declared in this scope
+  345 |       const size_t need = c.elem * kChannels_;
+      |                                    ^~~~~~~~~~
+gmake[2]: *** [CMakeFiles/dt35_receiver.dir/build.make:76：CMakeFiles/dt35_receiver.dir/src/dt35_receiver.cpp.o] 错误 1
+gmake[1]: *** [CMakeFiles/Makefile2:277：CMakeFiles/dt35_receiver.dir/all] 错误 2
+gmake: *** [Makefile:146：all] 错误 2
