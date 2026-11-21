@@ -1,0 +1,174 @@
+[0.000000] (-) TimerEvent: {}
+[0.000186] (lio_naver) JobQueued: {'identifier': 'lio_naver', 'dependencies': OrderedDict()}
+[0.000383] (lio_naver) JobStarted: {'identifier': 'lio_naver'}
+[0.006293] (lio_naver) JobProgress: {'identifier': 'lio_naver', 'progress': 'cmake'}
+[0.007926] (lio_naver) JobProgress: {'identifier': 'lio_naver', 'progress': 'build'}
+[0.007998] (lio_naver) Command: {'cmd': ['/usr/bin/cmake', '--build', '/home/qcver/laser/build/lio_naver', '--', '-j18', '-l18'], 'cwd': '/home/qcver/laser/build/lio_naver', 'env': OrderedDict([('BUILTIN_SKILLS_SCENE', 'ide'), ('ICUBE_MANAGER_LOG_DIR', '/home/qcver/.config/Trae CN/logs/20261121T115144/Modular'), ('GJS_DEBUG_TOPICS', 'JS ERROR;JS LOG'), ('PREVIEW_PROXY_ENABLED', 'false'), ('VSCODE_CWD', '/home/qcver'), ('PYTHONIOENCODING', 'utf-8'), ('LANGUAGE', 'zh_CN:en'), ('MEDIAKIT_RUNTIME', 'trae'), ('USER', 'qcver'), ('LC_TIME', 'en_US.UTF-8'), ('CFS_IPC_NAME', '/run/user/1000/vscode-ipc-9d445bb3-2cf4-4497-97f8-9a3776d3f131.sock'), ('VSCODE_NLS_CONFIG', '{"userLocale":"zh-cn","osLocale":"zh-cn","resolvedLanguage":"zh-cn","defaultMessagesFile":"/usr/share/trae-cn/resources/app/out/nls.zh-cn.messages.json","locale":"zh-cn","availableLanguages":{}}'), ('GIT_EDITOR', 'true'), ('ICUBE_MODULAR_DATA_DIR', '/home/qcver/.config/Trae CN/ModularData'), ('CI', 'true'), ('GH_TOKEN', '<REDACTED>'), ('XDG_SESSION_TYPE', 'wayland'), ('GIT_ASKPASS', '/usr/share/trae-cn/resources/app/extensions/git/dist/askpass.sh'), ('ICUBE_APP_ROOT', '/usr/share/trae-cn/resources/app'), ('SHLVL', '0'), ('LD_LIBRARY_PATH', '/opt/ros/humble/opt/rviz_ogre_vendor/lib:/opt/ros/humble/lib/x86_64-linux-gnu:/opt/ros/humble/lib'), ('HOME', '/home/qcver'), ('CHROME_DESKTOP', 'trae-cn.desktop'), ('TOOLHOST_LOG_DIR', '/home/qcver/.config/Trae CN/logs/20261121T115144/Modular/libtoolhost'), ('TERM_PROGRAM_VERSION', '1.107.1'), ('DESKTOP_SESSION', 'ubuntu'), ('TRAE_REGION', 'cn'), ('VSCODE_IPC_HOOK', '/run/user/1000/vscode-5d1fb965-1.10-main.sock'), ('TOOLHOST_RUNTIME_MODE', 'desktop'), ('TRAE_CONFIG_CHANNEL', 'trae-cn-config-channel'), ('ICUBE_PRODUCT_QUALITY', 'stable'), ('GIO_LAUNCHED_DESKTOP_FILE', '/usr/share/applications/trae-cn.desktop'), ('ROS_PYTHON_VERSION', '3'), ('GNOME_SHELL_SESSION_MODE', 'ubuntu'), ('GTK_MODULES', 'gail:atk-bridge'), ('PAGER', 'cat'), ('VSCODE_GIT_ASKPASS_MAIN', '/usr/share/trae-cn/resources/app/extensions/git/dist/askpass-main.js'), ('ICUBE_ELECTRON_PATH', '/usr/share/trae-cn/trae-cn'), ('LC_MONETARY', 'en_US.UTF-8'), ('VSCODE_GIT_ASKPASS_NODE', '/usr/share/trae-cn/trae-cn'), ('ICUBE_BUILD_TIME', '2026-11-13T07:25:58.908Z'), ('MANAGERPID', '1098'), ('TOOLHOST_RG_PATH', '/usr/share/trae-cn/resources/app/node_modules/@vscode/ripgrep/bin/rg'), ('SYSTEMD_EXEC_PID', '1272'), ('IM_CONFIG_CHECK_ENV', '1'), ('DBUS_SESSION_BUS_ADDRESS', 'unix:path=/run/user/1000/bus'), ('COLORTERM', 'truecolor'), ('NPM_CONFIG_YES', 'true'), ('GIO_LAUNCHED_DESKTOP_FILE_PID', '2592'), ('TRAE_JWT_TOKEN_PATH', '/home/qcver/.trae-cn/trae-jwt-token'), ('VSCODE_CRASH_REPORTER_PROCESS_TYPE', 'libtoolhost'), ('IM_CONFIG_PHASE', '1'), ('WAYLAND_DISPLAY', 'wayland-0'), ('MEDIAKIT_SURFACE', 'plugin'), ('ROS_DISTRO', 'humble'), ('TRAE_PROJECT_ID', '6aef1c4810df5f4d3126a480'), ('TOOLHOST_PATH_SUFFIX', '/usr/share/trae-cn/resources/app/node_modules/@vscode/ripgrep/bin'), ('LOGNAME', 'qcver'), ('JOURNAL_STREAM', '8:14702'), ('_', '/usr/bin/colcon'), ('ROS_VERSION', '2'), ('XDG_SESSION_CLASS', 'user'), ('RUST_LOG', 'info'), ('CFS_TOKEN', '<REDACTED>'), ('USERNAME', 'qcver'), ('TOOLHOST_CTX_CLI_PATH', '/usr/share/trae-cn/resources/app/modules/ai-agent/bin/ctx-cli'), ('TERM', 'dumb'), ('GNOME_DESKTOP_SESSION_ID', 'this-is-deprecated'), ('ICUBE_RUST_LOG_LEVEL', 'info'), ('FC_FONTATIONS', '1'), ('ROS_LOCALHOST_ONLY', '0'), ('ICUBE_PROVIDER', 'Yinli'), ('ICUBE_MACHINE_ID', 'baaa6356f335f53d54078814cf2b8e031aa5839a2e7925ced2d4347bcdb8e94f'), ('CARGO_TERM_COLOR', 'always'), ('TRAE_USER_MESSAGE_ID', '6b011d4487775fd13c702386'), ('TRAE_CHAT_SESSION_ID', '6b011c2187775fd13c70234b'), ('PATH', '/opt/ros/humble/bin:/usr/share/trae-cn/resources/app/modules/ai-agent/bin:/home/qcver/.trae-cn/plugins/trae-remote-official/lark/1.0.7/bin:/home/qcver/.trae-cn/tools/trae-gopls/current:/home/qcver/.trae-cn/sdks/workspaces/5fbd8a25/versions/node/current:/home/qcver/.trae-cn/sdks/versions/node/current:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/snap/bin:/usr/share/trae-cn/resources/app/node_modules/@vscode/ripgrep/bin'), ('SESSION_MANAGER', 'local/qcver-FLMH-XX:@/tmp/.ICE-unix/1236,unix/qcver-FLMH-XX:/tmp/.ICE-unix/1236'), ('INVOCATION_ID', 'ade78a468a3f419a82bbe9956e206ae3'), ('PAPERSIZE', 'letter'), ('ICUBE_ENABLE_MARSCODE_NLS', '1'), ('XDG_MENU_PREFIX', 'gnome-'), ('LC_ADDRESS', 'en_US.UTF-8'), ('GNOME_SETUP_DISPLAY', ':1'), ('XDG_RUNTIME_DIR', '/run/user/1000'), ('GDK_BACKEND', 'x11'), ('TOOLHOST_TRANSPORT', 'ipc'), ('TRAE_USER_DATA_DIR', '/home/qcver/.trae-cn'), ('GH_PROMPT_DISABLED', '1'), ('ICUBE_BUILD_VERSION', '2.3.103559'), ('DISPLAY', ':0'), ('LANG', 'zh_CN.UTF-8'), ('XDG_CURRENT_DESKTOP', 'ubuntu:GNOME'), ('ICUBE_USER_DATA_DIR', '/home/qcver/.trae-cn'), ('LC_TELEPHONE', 'en_US.UTF-8'), ('XMODIFIERS', '@im=ibus'), ('XDG_SESSION_DESKTOP', 'ubuntu'), ('XAUTHORITY', '/run/user/1000/.mutter-Xwaylandauth.3AIBZ3'), ('SPK_CONFIGURE_PORT', '0'), ('TRAE_BRAND_NAME', 'Trae CN'), ('VSCODE_GIT_IPC_HANDLE', '/run/user/1000/vscode-git-9720509fef.sock'), ('TERM_PROGRAM', 'vscode'), ('ICUBE_USE_IPV6', 'false'), ('SSH_AGENT_LAUNCHER', 'gnome-keyring'), ('SSH_AUTH_SOCK', '/run/user/1000/keyring/ssh'), ('AMENT_PREFIX_PATH', '/opt/ros/humble'), ('DEBIAN_FRONTEND', 'noninteractive'), ('SHELL', '/bin/bash'), ('LC_NAME', 'en_US.UTF-8'), ('TOOLHOST_IPC_SERVICE_NAME', 'toolhost'), ('GIT_TERMINAL_PROMPT', '0'), ('TOOLHOST_IPC_NAME', '/run/user/1000/vscode-ipc-9d445bb3-2cf4-4497-97f8-9a3776d3f131.sock'), ('QT_ACCESSIBILITY', '1'), ('NO_AT_BRIDGE', '1'), ('GDMSESSION', 'ubuntu'), ('ICUBE_VSCODE_VERSION', '1.107.1'), ('CKG_INDEXING_ENABLED', 'false'), ('PYTHONUTF8', '1'), ('LC_MEASUREMENT', 'en_US.UTF-8'), ('ICUBE_QUALITY', 'stable'), ('GJS_DEBUG_OUTPUT', 'stderr'), ('LC_IDENTIFICATION', 'en_US.UTF-8'), ('VSCODE_GIT_ASKPASS_EXTRA_ARGS', ''), ('GIT_PAGER', 'cat'), ('QT_IM_MODULE', 'ibus'), ('PWD', '/home/qcver/laser/build/lio_naver'), ('VSCODE_CLI', '1'), ('LC_ALL', 'en_US.UTF-8'), ('XDG_CONFIG_DIRS', '/etc/xdg/xdg-ubuntu:/etc/xdg'), ('TERM_PRODUCT', 'TRAE'), ('VSCODE_CODE_CACHE_PATH', '/home/qcver/.config/Trae CN/CachedData/28d26af97a603c458001613c87d6f16fc6098d0a'), ('ICUBE_CODEMAIN_SESSION', 'cb130bfc-2eb2-4908-b021-32565d9bed2d'), ('ELECTRON_FORCE_IS_PACKAGED', 'true'), ('XDG_DATA_DIRS', '/usr/share/ubuntu:/home/qcver/.local/share/flatpak/exports/share:/var/lib/flatpak/exports/share:/usr/local/share/:/usr/share/:/var/lib/snapd/desktop'), ('TRAE_SANDBOX_NEW_PERMISSION', '1'), ('PYTHONPATH', '/opt/ros/humble/lib/python3.10/site-packages:/opt/ros/humble/local/lib/python3.10/dist-packages'), ('LC_NUMERIC', 'en_US.UTF-8'), ('LC_PAPER', 'en_US.UTF-8'), ('ICUBE_APP_VERSION', '3.4.20'), ('ICUBE_PROXY_HOST', '127.0.0.1'), ('COLCON', '1'), ('CFS_TRANSPORT', 'ipc'), ('TRAE_GLOBAL_STORAGE_DIR', '/home/qcver/.config/Trae CN/User/globalStorage'), ('ELECTRON_NO_ATTACH_CONSOLE', '1'), ('TRAE_LANE', 'prod'), ('VSCODE_PID', '2613'), ('CMAKE_PREFIX_PATH', '/opt/ros/humble')]), 'shell': False}
+[0.058061] (lio_naver) StdoutLine: {'line': b'Consolidate compiler generated dependencies of target chassis_odom\n'}
+[0.059294] (lio_naver) StdoutLine: {'line': b'[ 16%] Built target dt35_receiver\n'}
+[0.064213] (lio_naver) StdoutLine: {'line': b'[ 33%] Built target chassis_printer\n'}
+[0.065265] (lio_naver) StdoutLine: {'line': b'[ 50%] Built target global_chassis_printer\n'}
+[0.066538] (lio_naver) StdoutLine: {'line': b'[ 66%] Built target position_printer\n'}
+[0.067611] (lio_naver) StdoutLine: {'line': b'[ 75%] Building CXX object CMakeFiles/global_chassis_odom.dir/src/global_chassis_odom.cpp.o\n'}
+[0.071852] (lio_naver) StdoutLine: {'line': b'[ 83%] Building CXX object CMakeFiles/chassis_odom.dir/src/chassis_odom.cpp.o\n'}
+[0.099852] (-) TimerEvent: {}
+[0.200123] (-) TimerEvent: {}
+[0.300407] (-) TimerEvent: {}
+[0.402668] (-) TimerEvent: {}
+[0.502918] (-) TimerEvent: {}
+[0.603968] (-) TimerEvent: {}
+[0.705265] (-) TimerEvent: {}
+[0.805554] (-) TimerEvent: {}
+[0.905867] (-) TimerEvent: {}
+[1.006178] (-) TimerEvent: {}
+[1.106629] (-) TimerEvent: {}
+[1.206894] (-) TimerEvent: {}
+[1.308434] (-) TimerEvent: {}
+[1.408748] (-) TimerEvent: {}
+[1.509044] (-) TimerEvent: {}
+[1.609362] (-) TimerEvent: {}
+[1.709699] (-) TimerEvent: {}
+[1.809969] (-) TimerEvent: {}
+[1.910245] (-) TimerEvent: {}
+[2.010530] (-) TimerEvent: {}
+[2.110781] (-) TimerEvent: {}
+[2.211147] (-) TimerEvent: {}
+[2.311435] (-) TimerEvent: {}
+[2.411722] (-) TimerEvent: {}
+[2.512007] (-) TimerEvent: {}
+[2.612338] (-) TimerEvent: {}
+[2.712626] (-) TimerEvent: {}
+[2.813351] (-) TimerEvent: {}
+[2.913642] (-) TimerEvent: {}
+[3.014098] (-) TimerEvent: {}
+[3.114429] (-) TimerEvent: {}
+[3.214730] (-) TimerEvent: {}
+[3.315006] (-) TimerEvent: {}
+[3.417279] (-) TimerEvent: {}
+[3.517583] (-) TimerEvent: {}
+[3.617851] (-) TimerEvent: {}
+[3.718142] (-) TimerEvent: {}
+[3.818396] (-) TimerEvent: {}
+[3.918640] (-) TimerEvent: {}
+[4.018900] (-) TimerEvent: {}
+[4.119190] (-) TimerEvent: {}
+[4.219478] (-) TimerEvent: {}
+[4.319797] (-) TimerEvent: {}
+[4.421265] (-) TimerEvent: {}
+[4.521577] (-) TimerEvent: {}
+[4.621879] (-) TimerEvent: {}
+[4.722196] (-) TimerEvent: {}
+[4.822475] (-) TimerEvent: {}
+[4.922767] (-) TimerEvent: {}
+[5.023261] (-) TimerEvent: {}
+[5.123607] (-) TimerEvent: {}
+[5.223901] (-) TimerEvent: {}
+[5.324209] (-) TimerEvent: {}
+[5.424496] (-) TimerEvent: {}
+[5.524845] (-) TimerEvent: {}
+[5.625210] (-) TimerEvent: {}
+[5.725509] (-) TimerEvent: {}
+[5.829446] (-) TimerEvent: {}
+[5.929759] (-) TimerEvent: {}
+[6.030226] (-) TimerEvent: {}
+[6.130524] (-) TimerEvent: {}
+[6.233246] (-) TimerEvent: {}
+[6.333540] (-) TimerEvent: {}
+[6.433911] (-) TimerEvent: {}
+[6.534260] (-) TimerEvent: {}
+[6.634535] (-) TimerEvent: {}
+[6.735767] (-) TimerEvent: {}
+[6.836372] (-) TimerEvent: {}
+[6.936722] (-) TimerEvent: {}
+[7.037032] (-) TimerEvent: {}
+[7.137327] (-) TimerEvent: {}
+[7.237633] (-) TimerEvent: {}
+[7.338279] (-) TimerEvent: {}
+[7.438692] (-) TimerEvent: {}
+[7.539258] (-) TimerEvent: {}
+[7.639542] (-) TimerEvent: {}
+[7.739831] (-) TimerEvent: {}
+[7.840181] (-) TimerEvent: {}
+[7.940475] (-) TimerEvent: {}
+[8.040752] (-) TimerEvent: {}
+[8.141077] (-) TimerEvent: {}
+[8.241391] (-) TimerEvent: {}
+[8.341659] (-) TimerEvent: {}
+[8.443057] (-) TimerEvent: {}
+[8.543449] (-) TimerEvent: {}
+[8.643815] (-) TimerEvent: {}
+[8.744100] (-) TimerEvent: {}
+[8.844385] (-) TimerEvent: {}
+[8.944708] (-) TimerEvent: {}
+[9.046849] (-) TimerEvent: {}
+[9.147189] (-) TimerEvent: {}
+[9.247493] (-) TimerEvent: {}
+[9.347776] (-) TimerEvent: {}
+[9.448079] (-) TimerEvent: {}
+[9.548354] (-) TimerEvent: {}
+[9.648645] (-) TimerEvent: {}
+[9.748915] (-) TimerEvent: {}
+[9.849254] (-) TimerEvent: {}
+[9.949559] (-) TimerEvent: {}
+[10.049840] (-) TimerEvent: {}
+[10.150119] (-) TimerEvent: {}
+[10.252910] (-) TimerEvent: {}
+[10.353225] (-) TimerEvent: {}
+[10.453491] (-) TimerEvent: {}
+[10.553782] (-) TimerEvent: {}
+[10.654089] (-) TimerEvent: {}
+[10.754365] (-) TimerEvent: {}
+[10.854670] (-) TimerEvent: {}
+[10.954946] (-) TimerEvent: {}
+[11.055236] (-) TimerEvent: {}
+[11.155513] (-) TimerEvent: {}
+[11.255816] (-) TimerEvent: {}
+[11.356112] (-) TimerEvent: {}
+[11.456414] (-) TimerEvent: {}
+[11.556692] (-) TimerEvent: {}
+[11.656990] (-) TimerEvent: {}
+[11.742858] (lio_naver) StdoutLine: {'line': b'[ 91%] Linking CXX executable chassis_odom\n'}
+[11.757144] (-) TimerEvent: {}
+[11.857423] (-) TimerEvent: {}
+[11.922481] (lio_naver) StdoutLine: {'line': b'[100%] Built target chassis_odom\n'}
+[11.922726] (lio_naver) StdoutLine: {'line': b'[100%] Linking CXX executable global_chassis_odom\n'}
+[11.957559] (-) TimerEvent: {}
+[12.057843] (-) TimerEvent: {}
+[12.098632] (lio_naver) StdoutLine: {'line': b'[100%] Built target global_chassis_odom\n'}
+[12.110101] (lio_naver) CommandEnded: {'returncode': 0}
+[12.115065] (lio_naver) JobProgress: {'identifier': 'lio_naver', 'progress': 'install'}
+[12.121661] (lio_naver) Command: {'cmd': ['/usr/bin/cmake', '--install', '/home/qcver/laser/build/lio_naver'], 'cwd': '/home/qcver/laser/build/lio_naver', 'env': OrderedDict([('BUILTIN_SKILLS_SCENE', 'ide'), ('ICUBE_MANAGER_LOG_DIR', '/home/qcver/.config/Trae CN/logs/20261121T115144/Modular'), ('GJS_DEBUG_TOPICS', 'JS ERROR;JS LOG'), ('PREVIEW_PROXY_ENABLED', 'false'), ('VSCODE_CWD', '/home/qcver'), ('PYTHONIOENCODING', 'utf-8'), ('LANGUAGE', 'zh_CN:en'), ('MEDIAKIT_RUNTIME', 'trae'), ('USER', 'qcver'), ('LC_TIME', 'en_US.UTF-8'), ('CFS_IPC_NAME', '/run/user/1000/vscode-ipc-9d445bb3-2cf4-4497-97f8-9a3776d3f131.sock'), ('VSCODE_NLS_CONFIG', '{"userLocale":"zh-cn","osLocale":"zh-cn","resolvedLanguage":"zh-cn","defaultMessagesFile":"/usr/share/trae-cn/resources/app/out/nls.zh-cn.messages.json","locale":"zh-cn","availableLanguages":{}}'), ('GIT_EDITOR', 'true'), ('ICUBE_MODULAR_DATA_DIR', '/home/qcver/.config/Trae CN/ModularData'), ('CI', 'true'), ('GH_TOKEN', '<REDACTED>'), ('XDG_SESSION_TYPE', 'wayland'), ('GIT_ASKPASS', '/usr/share/trae-cn/resources/app/extensions/git/dist/askpass.sh'), ('ICUBE_APP_ROOT', '/usr/share/trae-cn/resources/app'), ('SHLVL', '0'), ('LD_LIBRARY_PATH', '/opt/ros/humble/opt/rviz_ogre_vendor/lib:/opt/ros/humble/lib/x86_64-linux-gnu:/opt/ros/humble/lib'), ('HOME', '/home/qcver'), ('CHROME_DESKTOP', 'trae-cn.desktop'), ('TOOLHOST_LOG_DIR', '/home/qcver/.config/Trae CN/logs/20261121T115144/Modular/libtoolhost'), ('TERM_PROGRAM_VERSION', '1.107.1'), ('DESKTOP_SESSION', 'ubuntu'), ('TRAE_REGION', 'cn'), ('VSCODE_IPC_HOOK', '/run/user/1000/vscode-5d1fb965-1.10-main.sock'), ('TOOLHOST_RUNTIME_MODE', 'desktop'), ('TRAE_CONFIG_CHANNEL', 'trae-cn-config-channel'), ('ICUBE_PRODUCT_QUALITY', 'stable'), ('GIO_LAUNCHED_DESKTOP_FILE', '/usr/share/applications/trae-cn.desktop'), ('ROS_PYTHON_VERSION', '3'), ('GNOME_SHELL_SESSION_MODE', 'ubuntu'), ('GTK_MODULES', 'gail:atk-bridge'), ('PAGER', 'cat'), ('VSCODE_GIT_ASKPASS_MAIN', '/usr/share/trae-cn/resources/app/extensions/git/dist/askpass-main.js'), ('ICUBE_ELECTRON_PATH', '/usr/share/trae-cn/trae-cn'), ('LC_MONETARY', 'en_US.UTF-8'), ('VSCODE_GIT_ASKPASS_NODE', '/usr/share/trae-cn/trae-cn'), ('ICUBE_BUILD_TIME', '2026-11-13T07:25:58.908Z'), ('MANAGERPID', '1098'), ('TOOLHOST_RG_PATH', '/usr/share/trae-cn/resources/app/node_modules/@vscode/ripgrep/bin/rg'), ('SYSTEMD_EXEC_PID', '1272'), ('IM_CONFIG_CHECK_ENV', '1'), ('DBUS_SESSION_BUS_ADDRESS', 'unix:path=/run/user/1000/bus'), ('COLORTERM', 'truecolor'), ('NPM_CONFIG_YES', 'true'), ('GIO_LAUNCHED_DESKTOP_FILE_PID', '2592'), ('TRAE_JWT_TOKEN_PATH', '/home/qcver/.trae-cn/trae-jwt-token'), ('VSCODE_CRASH_REPORTER_PROCESS_TYPE', 'libtoolhost'), ('IM_CONFIG_PHASE', '1'), ('WAYLAND_DISPLAY', 'wayland-0'), ('MEDIAKIT_SURFACE', 'plugin'), ('ROS_DISTRO', 'humble'), ('TRAE_PROJECT_ID', '6aef1c4810df5f4d3126a480'), ('TOOLHOST_PATH_SUFFIX', '/usr/share/trae-cn/resources/app/node_modules/@vscode/ripgrep/bin'), ('LOGNAME', 'qcver'), ('JOURNAL_STREAM', '8:14702'), ('_', '/usr/bin/colcon'), ('ROS_VERSION', '2'), ('XDG_SESSION_CLASS', 'user'), ('RUST_LOG', 'info'), ('CFS_TOKEN', '<REDACTED>'), ('USERNAME', 'qcver'), ('TOOLHOST_CTX_CLI_PATH', '/usr/share/trae-cn/resources/app/modules/ai-agent/bin/ctx-cli'), ('TERM', 'dumb'), ('GNOME_DESKTOP_SESSION_ID', 'this-is-deprecated'), ('ICUBE_RUST_LOG_LEVEL', 'info'), ('FC_FONTATIONS', '1'), ('ROS_LOCALHOST_ONLY', '0'), ('ICUBE_PROVIDER', 'Yinli'), ('ICUBE_MACHINE_ID', 'baaa6356f335f53d54078814cf2b8e031aa5839a2e7925ced2d4347bcdb8e94f'), ('CARGO_TERM_COLOR', 'always'), ('TRAE_USER_MESSAGE_ID', '6b011d4487775fd13c702386'), ('TRAE_CHAT_SESSION_ID', '6b011c2187775fd13c70234b'), ('PATH', '/opt/ros/humble/bin:/usr/share/trae-cn/resources/app/modules/ai-agent/bin:/home/qcver/.trae-cn/plugins/trae-remote-official/lark/1.0.7/bin:/home/qcver/.trae-cn/tools/trae-gopls/current:/home/qcver/.trae-cn/sdks/workspaces/5fbd8a25/versions/node/current:/home/qcver/.trae-cn/sdks/versions/node/current:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/snap/bin:/usr/share/trae-cn/resources/app/node_modules/@vscode/ripgrep/bin'), ('SESSION_MANAGER', 'local/qcver-FLMH-XX:@/tmp/.ICE-unix/1236,unix/qcver-FLMH-XX:/tmp/.ICE-unix/1236'), ('INVOCATION_ID', 'ade78a468a3f419a82bbe9956e206ae3'), ('PAPERSIZE', 'letter'), ('ICUBE_ENABLE_MARSCODE_NLS', '1'), ('XDG_MENU_PREFIX', 'gnome-'), ('LC_ADDRESS', 'en_US.UTF-8'), ('GNOME_SETUP_DISPLAY', ':1'), ('XDG_RUNTIME_DIR', '/run/user/1000'), ('GDK_BACKEND', 'x11'), ('TOOLHOST_TRANSPORT', 'ipc'), ('TRAE_USER_DATA_DIR', '/home/qcver/.trae-cn'), ('GH_PROMPT_DISABLED', '1'), ('ICUBE_BUILD_VERSION', '2.3.103559'), ('DISPLAY', ':0'), ('LANG', 'zh_CN.UTF-8'), ('XDG_CURRENT_DESKTOP', 'ubuntu:GNOME'), ('ICUBE_USER_DATA_DIR', '/home/qcver/.trae-cn'), ('LC_TELEPHONE', 'en_US.UTF-8'), ('XMODIFIERS', '@im=ibus'), ('XDG_SESSION_DESKTOP', 'ubuntu'), ('XAUTHORITY', '/run/user/1000/.mutter-Xwaylandauth.3AIBZ3'), ('SPK_CONFIGURE_PORT', '0'), ('TRAE_BRAND_NAME', 'Trae CN'), ('VSCODE_GIT_IPC_HANDLE', '/run/user/1000/vscode-git-9720509fef.sock'), ('TERM_PROGRAM', 'vscode'), ('ICUBE_USE_IPV6', 'false'), ('SSH_AGENT_LAUNCHER', 'gnome-keyring'), ('SSH_AUTH_SOCK', '/run/user/1000/keyring/ssh'), ('AMENT_PREFIX_PATH', '/opt/ros/humble'), ('DEBIAN_FRONTEND', 'noninteractive'), ('SHELL', '/bin/bash'), ('LC_NAME', 'en_US.UTF-8'), ('TOOLHOST_IPC_SERVICE_NAME', 'toolhost'), ('GIT_TERMINAL_PROMPT', '0'), ('TOOLHOST_IPC_NAME', '/run/user/1000/vscode-ipc-9d445bb3-2cf4-4497-97f8-9a3776d3f131.sock'), ('QT_ACCESSIBILITY', '1'), ('NO_AT_BRIDGE', '1'), ('GDMSESSION', 'ubuntu'), ('ICUBE_VSCODE_VERSION', '1.107.1'), ('CKG_INDEXING_ENABLED', 'false'), ('PYTHONUTF8', '1'), ('LC_MEASUREMENT', 'en_US.UTF-8'), ('ICUBE_QUALITY', 'stable'), ('GJS_DEBUG_OUTPUT', 'stderr'), ('LC_IDENTIFICATION', 'en_US.UTF-8'), ('VSCODE_GIT_ASKPASS_EXTRA_ARGS', ''), ('GIT_PAGER', 'cat'), ('QT_IM_MODULE', 'ibus'), ('PWD', '/home/qcver/laser/build/lio_naver'), ('VSCODE_CLI', '1'), ('LC_ALL', 'en_US.UTF-8'), ('XDG_CONFIG_DIRS', '/etc/xdg/xdg-ubuntu:/etc/xdg'), ('TERM_PRODUCT', 'TRAE'), ('VSCODE_CODE_CACHE_PATH', '/home/qcver/.config/Trae CN/CachedData/28d26af97a603c458001613c87d6f16fc6098d0a'), ('ICUBE_CODEMAIN_SESSION', 'cb130bfc-2eb2-4908-b021-32565d9bed2d'), ('ELECTRON_FORCE_IS_PACKAGED', 'true'), ('XDG_DATA_DIRS', '/usr/share/ubuntu:/home/qcver/.local/share/flatpak/exports/share:/var/lib/flatpak/exports/share:/usr/local/share/:/usr/share/:/var/lib/snapd/desktop'), ('TRAE_SANDBOX_NEW_PERMISSION', '1'), ('PYTHONPATH', '/opt/ros/humble/lib/python3.10/site-packages:/opt/ros/humble/local/lib/python3.10/dist-packages'), ('LC_NUMERIC', 'en_US.UTF-8'), ('LC_PAPER', 'en_US.UTF-8'), ('ICUBE_APP_VERSION', '3.4.20'), ('ICUBE_PROXY_HOST', '127.0.0.1'), ('COLCON', '1'), ('CFS_TRANSPORT', 'ipc'), ('TRAE_GLOBAL_STORAGE_DIR', '/home/qcver/.config/Trae CN/User/globalStorage'), ('ELECTRON_NO_ATTACH_CONSOLE', '1'), ('TRAE_LANE', 'prod'), ('VSCODE_PID', '2613'), ('CMAKE_PREFIX_PATH', '/opt/ros/humble')]), 'shell': False}
+[12.132052] (lio_naver) StdoutLine: {'line': b'-- Install configuration: "Release"\n'}
+[12.132422] (lio_naver) StdoutLine: {'line': b'-- Up-to-date: /home/qcver/laser/install/lio_naver/lib/lio_naver/position_printer\n'}
+[12.132500] (lio_naver) StdoutLine: {'line': b'-- Installing: /home/qcver/laser/install/lio_naver/lib/lio_naver/chassis_odom\n'}
+[12.135476] (lio_naver) StdoutLine: {'line': b'-- Set runtime path of "/home/qcver/laser/install/lio_naver/lib/lio_naver/chassis_odom" to ""\n'}
+[12.135661] (lio_naver) StdoutLine: {'line': b'-- Up-to-date: /home/qcver/laser/install/lio_naver/lib/lio_naver/chassis_printer\n'}
+[12.135720] (lio_naver) StdoutLine: {'line': b'-- Installing: /home/qcver/laser/install/lio_naver/lib/lio_naver/global_chassis_odom\n'}
+[12.135914] (lio_naver) StdoutLine: {'line': b'-- Set runtime path of "/home/qcver/laser/install/lio_naver/lib/lio_naver/global_chassis_odom" to ""\n'}
+[12.136037] (lio_naver) StdoutLine: {'line': b'-- Up-to-date: /home/qcver/laser/install/lio_naver/lib/lio_naver/global_chassis_printer\n'}
+[12.136315] (lio_naver) StdoutLine: {'line': b'-- Up-to-date: /home/qcver/laser/install/lio_naver/lib/lio_naver/dt35_receiver\n'}
+[12.136573] (lio_naver) StdoutLine: {'line': b'-- Up-to-date: /home/qcver/laser/install/lio_naver/share/lio_naver/launch\n'}
+[12.136716] (lio_naver) StdoutLine: {'line': b'-- Up-to-date: /home/qcver/laser/install/lio_naver/share/lio_naver/launch/dt35_receiver.launch.py\n'}
+[12.137341] (lio_naver) StdoutLine: {'line': b'-- Up-to-date: /home/qcver/laser/install/lio_naver/share/lio_naver/launch/__pycache__\n'}
+[12.137416] (lio_naver) StdoutLine: {'line': b'-- Up-to-date: /home/qcver/laser/install/lio_naver/share/lio_naver/launch/__pycache__/chassis_odom.launch.cpython-310.pyc\n'}
+[12.137477] (lio_naver) StdoutLine: {'line': b'-- Up-to-date: /home/qcver/laser/install/lio_naver/share/lio_naver/launch/chassis_odom.launch.py\n'}
+[12.137534] (lio_naver) StdoutLine: {'line': b'-- Up-to-date: /home/qcver/laser/install/lio_naver/share/lio_naver/launch/position_printer.launch.py\n'}
+[12.137589] (lio_naver) StdoutLine: {'line': b'-- Installing: /home/qcver/laser/install/lio_naver/share/lio_naver/launch/global_chassis_odom.launch.py\n'}
+[12.137643] (lio_naver) StdoutLine: {'line': b'-- Up-to-date: /home/qcver/laser/install/lio_naver/share/ament_index/resource_index/package_run_dependencies/lio_naver\n'}
+[12.137696] (lio_naver) StdoutLine: {'line': b'-- Up-to-date: /home/qcver/laser/install/lio_naver/share/ament_index/resource_index/parent_prefix_path/lio_naver\n'}
+[12.137750] (lio_naver) StdoutLine: {'line': b'-- Up-to-date: /home/qcver/laser/install/lio_naver/share/lio_naver/environment/ament_prefix_path.sh\n'}
+[12.137802] (lio_naver) StdoutLine: {'line': b'-- Up-to-date: /home/qcver/laser/install/lio_naver/share/lio_naver/environment/ament_prefix_path.dsv\n'}
+[12.137854] (lio_naver) StdoutLine: {'line': b'-- Up-to-date: /home/qcver/laser/install/lio_naver/share/lio_naver/environment/path.sh\n'}
+[12.137905] (lio_naver) StdoutLine: {'line': b'-- Up-to-date: /home/qcver/laser/install/lio_naver/share/lio_naver/environment/path.dsv\n'}
+[12.137958] (lio_naver) StdoutLine: {'line': b'-- Up-to-date: /home/qcver/laser/install/lio_naver/share/lio_naver/local_setup.bash\n'}
+[12.138011] (lio_naver) StdoutLine: {'line': b'-- Up-to-date: /home/qcver/laser/install/lio_naver/share/lio_naver/local_setup.sh\n'}
+[12.138063] (lio_naver) StdoutLine: {'line': b'-- Up-to-date: /home/qcver/laser/install/lio_naver/share/lio_naver/local_setup.zsh\n'}
+[12.138113] (lio_naver) StdoutLine: {'line': b'-- Up-to-date: /home/qcver/laser/install/lio_naver/share/lio_naver/local_setup.dsv\n'}
+[12.138178] (lio_naver) StdoutLine: {'line': b'-- Installing: /home/qcver/laser/install/lio_naver/share/lio_naver/package.dsv\n'}
+[12.138409] (lio_naver) StdoutLine: {'line': b'-- Up-to-date: /home/qcver/laser/install/lio_naver/share/ament_index/resource_index/packages/lio_naver\n'}
+[12.138518] (lio_naver) StdoutLine: {'line': b'-- Up-to-date: /home/qcver/laser/install/lio_naver/share/lio_naver/cmake/lio_naverConfig.cmake\n'}
+[12.138586] (lio_naver) StdoutLine: {'line': b'-- Up-to-date: /home/qcver/laser/install/lio_naver/share/lio_naver/cmake/lio_naverConfig-version.cmake\n'}
+[12.138656] (lio_naver) StdoutLine: {'line': b'-- Up-to-date: /home/qcver/laser/install/lio_naver/share/lio_naver/package.xml\n'}
+[12.139800] (lio_naver) CommandEnded: {'returncode': 0}
+[12.156812] (lio_naver) JobEnded: {'identifier': 'lio_naver', 'rc': 0}
+[12.157235] (-) EventReactorShutdown: {}

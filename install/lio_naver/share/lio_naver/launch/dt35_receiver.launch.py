@@ -28,7 +28,7 @@ def generate_launch_description():
             'stale_timeout': 0.5,               # 超过该时间没收到新包 -> 全部置 NaN [s]
 
             # ---- 有效范围（DT35 量程外的值视为无效）----
-            'min_valid_mm': 50.0,
+            'min_valid_mm': 5.0,
             'max_valid_mm': 12000.0,
 
             # ---- 包布局 ----
