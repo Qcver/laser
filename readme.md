@@ -103,9 +103,9 @@ $$
 
 TF 树上我们的节点在 `camera_init → aft_mapped` 这条链的**下游**，新发一条 `chassis_init → base_link`（或在全局方案里 `map → base_link`）。
 
->  一个必须知道的例外：REP-103 规定 `twist` 写在 child 系里，**但 Point-LIO 没有遵守**：
-> 它的 `twist.linear` 是**世界系**速度，`twist.angular` 才是 body 系。
-> 这就是第 5 节要分开换算的原因。
+>  本项目使用的 Point-LIO fork 中，`twist` **符合 REP-103**：`twist.linear` 与 `twist.angular` 都写在 child 系（body/IMU）里。
+> 本节点需要先把线速度乘 $R_{WB}$ 转回世界系，再乘 `anchor_` 搬到 `chassis_init`；角速度直接乘 `q_CB_` 搬到底盘系。
+> 这就是第 5 节里 linear 要多乘一级旋转的原因。
 
 ## 0.6 公式速查（背下这三条就够用）
 
@@ -680,27 +680,27 @@ $$
 
 | 量                | 物理意义                               | 换算                        | 落到哪个系       |
 | ----------------- | -------------------------------------- | --------------------------- | ---------------- |
-| `twist.linear`  | Point-LIO 给的是**世界系**线速度 | 乘`anchor_.getRotation()` | `chassis_init` |
+| `twist.linear`  | Point-LIO 给的是 **body(IMU) 系**线速度 $v_B$ | 先 `q_WB` 得 $v_W$，再乘`anchor_.getRotation()` | `chassis_init` |
 | `twist.angular` | body 系角速度                          | 乘`q_CB_`                 | `base_link`    |
 
 一个已存在的近似：`linear` 用的是 **body(IMU) 原点**的速度，但 `pose` 输出的是**底盘中心**的位置。两者差的正是 $\omega\times(R_{WB}t_{BC})$ 杠杆项。纯直行、纯平移时无影响；绕圈/急转时 twist 和 pose 会不自洽。
 
 ### 5.1 为什么这两行的换算矩阵不一样
 
-因为**它们的源坐标系本来就不同**（Point-LIO 违反了 REP-103）：
+因为**它们的源坐标系相同（都是 body 系），但要落的系不同**：
 
 |                | pose                             | twist.linear              | twist.angular             |
 | -------------- | -------------------------------- | ------------------------- | ------------------------- |
-| Point-LIO 给的 | $T_{WB}$（body 在 W 中）       | W 系速度$v_W$           | body 系角速度$\omega_B$ |
+| Point-LIO 给的 | $T_{WB}$（body 在 W 中）       | body 系速度$v_B$       | body 系角速度$\omega_B$ |
 | 我们要的       | chassis_init 中 base_link 的位姿 | chassis_init 中的速度     | base_link 系中的角速度    |
-| 所以乘         | `anchor_`（整体）              | `anchor_.getRotation()` | `q_CB_`                 |
+| 所以乘         | `anchor_`（整体）              | 先`q_WB`再`anchor_.getRotation()` | `q_CB_`                 |
 
 拆开看两个旋转矩阵到底是什么：
 
-- `anchor_` 的旋转部分 $=R_{WC0}^{\mathsf T}=R_{BC}^{\mathsf T}R_{WB0}^{\mathsf T}$ → 它是"**世界系 → 启动时的底盘系**"，所以正好用来把 W 系的速度搬到 `chassis_init` 
+- `anchor_` 的旋转部分 $=R_{WC0}^{\mathsf T}=R_{BC}^{\mathsf T}R_{WB0}^{\mathsf T}$ → 它是"**世界系 → 启动时的底盘系**"，所以正好用来把 W 系的速度搬到 `chassis_init`（前提是先用 `q_WB` 把 $v_B$ 转成 $v_W$） 
 - `q_CB_` $=R_{BC}^{-1}=R_{C\leftarrow B}$ → "**body → 底盘**"，所以用来把 body 系角速度搬到底盘系 
 
-**别把这两个乘混**：如果 `linear` 误乘 `q_CB_`（少了 $R_{WB0}^{\mathsf T}$），在启动朝向非零时速度方向就会差一个初始 yaw；如果 `angular` 误乘 `anchor_.getRotation()`（把 body 系角速度当世界系处理），转弯时会算错轴。
+**别把这两个乘混，也别漏掉 `q_WB`**：如果 `linear` 直接乘 `anchor_.getRotation()`（少了 $R_{WB}$，等于把 body 系速度当世界系），速度方向会随当前航向错位；如果 `angular` 误乘 `anchor_.getRotation()`（把 body 系角速度当世界系处理），转弯时会算错轴。
 
 ### 5.2 杠杆项到底有多大（决定你要不要在意它）
 
@@ -829,7 +829,7 @@ $$
 | **`mount_roll_deg`**           | $\Delta z$                                        | $\varepsilon_{roll}\approx-\arcsin(\Delta z/L)$，校正：$roll_{true}=roll_{est}+\arcsin(\Delta z/L)$                                                                                                                   |
 | **尺度一致性**                   | $\Delta y$ 的绝对值                               | 跟卷尺/标记量出来的实际位移比，%偏大偏小反映 Point-LIO 尺度或轮子打滑                                                                                                                                                     |
 | **直行是否真的直**               | 结束 yaw、$\Delta x$ 是否随距离**线性**增长 | 线性增长像外参 yaw 误差；跳变/不可复现像打滑或 LIO 漂移                                                                                                                                                                   |
-| **速度换算对不对**               | 直行中`twist.linear ≈ (0, v, 0)`，`angular≈0` | 验证`anchor_` 旋转 + `q_CB_` 那两行                                                                                                                                                                                   |
+| **速度换算对不对**               | 直行中`twist.linear ≈ (0, v, 0)`，`angular≈0` | 验证 `q_WB` → `anchor_` 两级旋转 + `q_CB_` 那几行                                                                                                                                                                                   |
 
 > 顺带说明一个常见误解：因为 `anchor` 已经把启动姿态归零，**$yaw$ 终值不反映绝对朝向**，只看变化量；`anchor_yaw_deg` 只加一个常值偏置，不影响轨迹形状。
 
@@ -951,6 +951,7 @@ $$
 
 $$
 \omega_W=R_{WB}\,\omega_B,\qquad
+v_{body,W}=R_{WB}\,v_B,\qquad
 v_{center,W}=v_{body,W}+\omega_W\times\bigl(R_{WB}\,t_{BC}\bigr),\qquad
 v_{map}=R_{A\cdot anchor}\,v_{center,W}
 $$
@@ -1007,6 +1008,8 @@ flowchart TD
 
 用离线合成数据脚本（临时生成、未纳入仓库）自动拉起节点，喂位姿序列（静止 → 直行 3 m → 原地转 180° → 再转 180°；twist 按真实 dt 生成）——
 **当前 17 项断言全部通过**：
+
+> 注：这轮复核是在上游仍按世界系输出 `twist.linear` 时做的。上游改成 body 系后，复跑脚本需要按 body 系生成 twist（节点会先乘 $R_{WB}$ 再锚定）；直行方向 = +Y、杠杆臂补偿有效这两条结论不变。
 
 | 检查项                                          | 结果                                                                                                           |
 | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
@@ -1079,7 +1082,8 @@ flowchart TD
 | `T_WC = T_WB * T_BC_`                    | $T_{WB}T_{BC}$              | 底盘在世界系中的位姿                  |
 | `anchor_ = T_WC0.inverse()`              | $T_{WC0}^{-1}$              | 锚定（含姿态与位置）                  |
 | `output_ = anchor_ * T_WC`               | $T_{out}$                   | 最终输出                              |
-| `quatRotate(anchor_.getRotation(), lin)` | $R_{WC0}^{\mathsf T}v_W$    | 世界线速度 →`chassis_init`         |
+| `quatRotate(q_WB, lin)`                  | $R_{WB}v_B$                 | body 线速度 → 世界线速度             |
+| `quatRotate(anchor_.getRotation(), v_W)` | $R_{WC0}^{\mathsf T}v_W$    | 世界线速度 →`chassis_init`         |
 | `quatRotate(q_CB_, ang)`                 | $R_{C\leftarrow B}\omega_B$ | body 角速度 →`base_link`           |
 | `anchor_ = T(q_yaw,0) * anchor_`         | $R_z(yaw_0)\,T_{WC0}^{-1}$  | `anchor_yaw_deg` 常值偏置           |
 
@@ -1143,7 +1147,7 @@ if L > 0.3:             # 直行测试
 ④ 直行 1m：Δx → mount_yaw，Δz → mount_roll，pitch 看不见
 ⑤ 侧移 1m：Δz → mount_pitch，roll 看不见
 ⑥ 原地转 180°：x = −Δx/2，y = −Δy/2；滚转标不出 mount_z，用尺子量
-⑦ twist：linear 乘 anchor 旋转，angular 乘 q_CB；转弯时二者不自洽
+⑦ twist：linear 先乘 R_WB 转世界系、再乘 anchor；angular 乘 q_CB；转弯时二者不自洽
 ⑧ 一切标定以"重复性"为准：每次跑结果一致 = 外参；散乱 = 运动/LIO
 ⑨ 排查顺序：驱动(/livox/*) → Point-LIO(/aft_mapped_to_init) → 本节点(mount_*)
 ```

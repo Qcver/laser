@@ -69,7 +69,7 @@ def generate_launch_description():
 
             # ---- 速度换算 ----
             'convert_twist': True,
-            'compensate_lever_arm': True,   # v_center = v_body + ω × (R_WB·t_BC)
+            'compensate_lever_arm': True,   # v_W = R_WB·v_body，再 v_center = v_W + ω_W × (R_WB·t_BC)
             'copy_covariance': True,
         }]
     )

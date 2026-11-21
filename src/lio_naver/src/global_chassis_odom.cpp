@@ -13,8 +13,8 @@
 //   2 全局偏置：锚定之后再左乘常量 A = ( Rz(map_yaw_deg), (map_x,map_y,map_z) )
 //        T_out = A * anchor * T_WC
 //      使开机瞬间底盘中心 = (map_x, map_y, map_z)、航向 = map_yaw_deg
-//   3 twist 杠杆臂补偿：Point-LIO 的 twist.linear 是 body 原点速度，
-//      底盘中心需要补上 ω × r 项
+//   3 twist 杠杆臂补偿：Point-LIO 的 twist.linear 是 body(IMU) 系下 body 原点的速度，
+//      先转到世界系，再给底盘中心补上 ω × r 项
 //
 // 变换链：
 //   R_BC  = Rz(-90°) * RPY(mount_roll, mount_pitch, mount_yaw)
@@ -220,16 +220,18 @@ private:
     output_ = A_ * (anchor_ * T_WC);
 
     if (convert_twist_) {
-      // Point-LIO 的 twist.linear 是“世界系”线速度（并非 REP-103 约定的 child 系），
-      // 且是 **body(IMU) 原点**的速度；twist.angular 是 body 系角速度。
+      // Point-LIO 的 twist.linear 是 body(IMU) 系线速度（符合 REP-103），
+      // 且是 **body(IMU) 原点**的速度；twist.angular 也是 body 系角速度。
       const auto & lin = msg->twist.twist.linear;
       const auto & ang = msg->twist.twist.angular;
       const tf2::Vector3 omega_B(ang.x, ang.y, ang.z);
-      tf2::Vector3 v_center_W(lin.x, lin.y, lin.z);
+      // 先转回世界系，再做杠杆臂补偿和 map 系旋转
+      tf2::Vector3 v_center_W = tf2::quatRotate(
+        q_WB, tf2::Vector3(lin.x, lin.y, lin.z));
 
       if (compensate_lever_arm_) {
         // r = R_WB * t_BC  : 底盘中心相对 body 原点在 W 中的位置
-        // v_center = v_body + ω_W × r
+        // v_center = v_W + ω_W × r
         const tf2::Vector3 r_arm_W = tf2::quatRotate(q_WB, T_BC_.getOrigin());
         const tf2::Vector3 omega_W = tf2::quatRotate(q_WB, omega_B);
         v_center_W = v_center_W + omega_W.cross(r_arm_W);

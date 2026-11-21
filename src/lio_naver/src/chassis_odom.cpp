@@ -152,12 +152,15 @@ private:
     output_ = anchor_ * T_WC;
 
     if (convert_twist_) {
-      // Point-LIO 的 twist.linear 是“世界系”线速度（并非 REP-103 约定的 child 系），
-      // twist.angular 是 body 系角速度。这里分别换算到 chassis_init / base_link 系。
+      // Point-LIO 的 twist.linear 是 body(IMU) 系线速度（符合 REP-103，写在 child 系），
+      // twist.angular 也是 body 系角速度。先转回世界系，再换算到 chassis_init / base_link 系：
+      //   v_W = R_WB * v_body ; v_A = R_anchor * v_W
       const auto & lin = msg->twist.twist.linear;
       const auto & ang = msg->twist.twist.angular;
+      const tf2::Vector3 v_W = tf2::quatRotate(
+        q_WB, tf2::Vector3(lin.x, lin.y, lin.z));
       const tf2::Vector3 v_A = tf2::quatRotate(
-        anchor_.getRotation(), tf2::Vector3(lin.x, lin.y, lin.z));
+        anchor_.getRotation(), v_W);
       const tf2::Vector3 w_C = tf2::quatRotate(
         q_CB_, tf2::Vector3(ang.x, ang.y, ang.z));
       out_twist_.linear.x = v_A.x();
