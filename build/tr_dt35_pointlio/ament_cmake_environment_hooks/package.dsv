@@ -1,0 +1,4 @@
+source;share/tr_dt35_pointlio/local_setup.bash
+source;share/tr_dt35_pointlio/local_setup.dsv
+source;share/tr_dt35_pointlio/local_setup.sh
+source;share/tr_dt35_pointlio/local_setup.zsh

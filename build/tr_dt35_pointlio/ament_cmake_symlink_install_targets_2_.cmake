@@ -1,0 +1,1 @@
+ament_cmake_symlink_install_targets("TARGET_FILES" "/home/qcver/laser/build/tr_dt35_pointlio/rosidl_generator_py/tr_dt35_pointlio/tr_dt35_pointlio_s__rosidl_typesupport_c.cpython-310-x86_64-linux-gnu.so" "TARGETS" "tr_dt35_pointlio__rosidl_typesupport_c__pyext" "DESTINATION" "local/lib/python3.10/dist-packages/tr_dt35_pointlio")

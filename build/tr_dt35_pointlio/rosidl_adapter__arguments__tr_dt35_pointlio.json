@@ -1,0 +1,7 @@
+{
+  "package_name": "tr_dt35_pointlio",
+  "non_idl_tuples": [
+    "/home/qcver/laser/src/tr_dt35_pointlio:msg/Dt35Pose.msg",
+    "/home/qcver/laser/src/tr_dt35_pointlio:msg/CalibStatus.msg"
+  ]
+}

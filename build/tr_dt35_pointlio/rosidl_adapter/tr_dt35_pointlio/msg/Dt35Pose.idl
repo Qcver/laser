@@ -1,0 +1,59 @@
+// generated from rosidl_adapter/resource/msg.idl.em
+// with input from tr_dt35_pointlio/msg/Dt35Pose.msg
+// generated code does not contain a copyright notice
+
+#include "std_msgs/msg/Header.idl"
+
+module tr_dt35_pointlio {
+  module msg {
+    @verbatim (language="comment", text=
+      "DT35 解算出的底盘中心绝对位姿（场地系）")
+    struct Dt35Pose {
+      std_msgs::msg::Header header;
+
+      @verbatim (language="comment", text=
+        "解算是否通过验收")
+      boolean valid;
+
+      @verbatim (language="comment", text=
+        "valid=false 时的原因：stale/outside_zone/no_dt35/no_solution/rms/lambda/out_of_field/heading_dev")
+      string reason;
+
+      @verbatim (language="comment", text=
+        "true=本次只解出 x,y，yaw 沿用雷达先验（该区域航向几何上不可观测）")
+      boolean yaw_fixed;
+
+      @verbatim (language="comment", text=
+        "底盘中心 x，场地系（原点=场地中心，+x 向上/北，+y 向左/西）")
+      @unit (value="m")
+      double x;
+
+      @verbatim (language="comment", text=
+        "底盘中心 y")
+      @unit (value="m")
+      double y;
+
+      @verbatim (language="comment", text=
+        "车头航向 ψ：0°=车头朝 +x，逆时针为正")
+      @unit (value="deg")
+      double yaw_deg;
+
+      @verbatim (language="comment", text=
+        "距离残差 RMS")
+      @unit (value="m")
+      double rms;
+
+      @verbatim (language="comment", text=
+        "内点路数")
+      int32 inliers;
+
+      @verbatim (language="comment", text=
+        "距离残差信息矩阵 J^T J 的最小特征值（可观性）")
+      double lambda_min;
+
+      @verbatim (language="comment", text=
+        "当前所处功能区：start/retry/pick_top/pick_pearl/pick_base/corridor")
+      string region;
+    };
+  };
+};

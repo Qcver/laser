@@ -1,0 +1,1 @@
+/home/qcver/laser/build/tr_dt35_pointlio/ament_cmake_environment_hooks/local_setup.bash

@@ -1,0 +1,80 @@
+// generated from rosidl_adapter/resource/msg.idl.em
+// with input from tr_dt35_pointlio/msg/CalibStatus.msg
+// generated code does not contain a copyright notice
+
+#include "std_msgs/msg/Header.idl"
+
+module tr_dt35_pointlio {
+  module msg {
+    @verbatim (language="comment", text=
+      "纠偏状态与校准前后位姿")
+    struct CalibStatus {
+      std_msgs::msg::Header header;
+
+      @verbatim (language="comment", text=
+        "是否已经完成过至少一次硬校准")
+      boolean calibrated;
+
+      @verbatim (language="comment", text=
+        "当前是否处于纠偏事件中（区域 + 速度 + DT35 有效）")
+      boolean event_active;
+
+      @verbatim (language="comment", text=
+        "当前功能区")
+      string region;
+
+      @verbatim (language="comment", text=
+        "本次触发的区域名（无事件时为空）")
+      string trigger;
+
+      boolean dt35_valid;
+
+      float dt35_x;
+
+      float dt35_y;
+
+      float dt35_yaw_deg;
+
+      float dt35_rms;
+
+      int32 dt35_inliers;
+
+      @verbatim (language="comment", text=
+        "校准前（上一帧实际发布出去的位姿）；校准生效后的下一帧，这里就等于校准结果" "\n"
+        "yaw 为场地航向 ψ（0°=车头朝 +x）")
+      float before_x;
+
+      float before_y;
+
+      float before_z;
+
+      float before_roll_deg;
+
+      float before_pitch_deg;
+
+      float before_yaw_deg;
+
+      @verbatim (language="comment", text=
+        "校准后（最终输出）位姿；yaw 同样为场地航向 ψ")
+      float after_x;
+
+      float after_y;
+
+      float after_z;
+
+      float after_roll_deg;
+
+      float after_pitch_deg;
+
+      float after_yaw_deg;
+
+      @verbatim (language="comment", text=
+        "输出相对“未纠偏雷达位姿”的累计修正量（不是相邻两帧的差）")
+      float offset_x;
+
+      float offset_y;
+
+      float offset_yaw_deg;
+    };
+  };
+};

@@ -1,0 +1,1 @@
+/home/qcver/laser/build/tr_dt35_pointlio/rosidl_generator_c/tr_dt35_pointlio/msg/detail/dt35_pose__struct.h

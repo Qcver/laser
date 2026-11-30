@@ -1,0 +1,294 @@
+{
+	"configurations" : 
+	[
+		{
+			"directories" : 
+			[
+				{
+					"build" : ".",
+					"childIndexes" : 
+					[
+						1,
+						2
+					],
+					"hasInstallRule" : true,
+					"jsonFile" : "directory-.-Release-8f0abf3873314ddcc442.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.12"
+					},
+					"projectIndex" : 0,
+					"source" : ".",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3,
+						4,
+						5,
+						6,
+						7,
+						9,
+						10,
+						11,
+						12,
+						13,
+						14,
+						15,
+						16,
+						17,
+						18,
+						19,
+						21,
+						22
+					]
+				},
+				{
+					"build" : "tr_dt35_pointlio__py",
+					"jsonFile" : "directory-tr_dt35_pointlio__py-Release-cae2479b4522cd3c03aa.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.12"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 0,
+					"source" : "/home/qcver/laser/build/tr_dt35_pointlio/tr_dt35_pointlio__py",
+					"targetIndexes" : 
+					[
+						8
+					]
+				},
+				{
+					"build" : "tr_dt35_pointlio__rs",
+					"jsonFile" : "directory-tr_dt35_pointlio__rs-Release-c2dab8eb53514e5003ce.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.12"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 0,
+					"source" : "/home/qcver/laser/build/tr_dt35_pointlio/tr_dt35_pointlio__rs",
+					"targetIndexes" : 
+					[
+						20
+					]
+				}
+			],
+			"name" : "Release",
+			"projects" : 
+			[
+				{
+					"directoryIndexes" : 
+					[
+						0,
+						1,
+						2
+					],
+					"name" : "tr_dt35_pointlio",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3,
+						4,
+						5,
+						6,
+						7,
+						8,
+						9,
+						10,
+						11,
+						12,
+						13,
+						14,
+						15,
+						16,
+						17,
+						18,
+						19,
+						20,
+						21,
+						22
+					]
+				}
+			],
+			"targets" : 
+			[
+				{
+					"directoryIndex" : 0,
+					"id" : "ament_cmake_python_build_tr_dt35_pointlio_egg::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-ament_cmake_python_build_tr_dt35_pointlio_egg-Release-c980e1e670f4a20f2e2d.json",
+					"name" : "ament_cmake_python_build_tr_dt35_pointlio_egg",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "ament_cmake_python_symlink_tr_dt35_pointlio::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-ament_cmake_python_symlink_tr_dt35_pointlio-Release-4833e675cdb1df51a481.json",
+					"name" : "ament_cmake_python_symlink_tr_dt35_pointlio",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "chassis_odom_global::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-chassis_odom_global-Release-714e90430a738a4ad39a.json",
+					"name" : "chassis_odom_global",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "dt35_receiver::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-dt35_receiver-Release-4513d9c000a7506d77c8.json",
+					"name" : "dt35_receiver",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "dt35_solver::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-dt35_solver-Release-3db7ba39a0a5e89b44db.json",
+					"name" : "dt35_solver",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "laser_ctrl::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-laser_ctrl-Release-4ca4bb9f847456b0b3e1.json",
+					"name" : "laser_ctrl",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "tr_dt35_pointlio::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-tr_dt35_pointlio-Release-e9a8a8b4f1eb8de7c75b.json",
+					"name" : "tr_dt35_pointlio",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "tr_dt35_pointlio__cpp::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-tr_dt35_pointlio__cpp-Release-412219d29e9804230acb.json",
+					"name" : "tr_dt35_pointlio__cpp",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "tr_dt35_pointlio__py::@b603fc33e33faef94c25",
+					"jsonFile" : "target-tr_dt35_pointlio__py-Release-3ce66c60e2bd9a4cee13.json",
+					"name" : "tr_dt35_pointlio__py",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "tr_dt35_pointlio__rosidl_generator_c::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-tr_dt35_pointlio__rosidl_generator_c-Release-6593ed1367ceaf80ddfa.json",
+					"name" : "tr_dt35_pointlio__rosidl_generator_c",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "tr_dt35_pointlio__rosidl_generator_py::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-tr_dt35_pointlio__rosidl_generator_py-Release-29f57f92e6ea2bcf5106.json",
+					"name" : "tr_dt35_pointlio__rosidl_generator_py",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "tr_dt35_pointlio__rosidl_typesupport_c::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-tr_dt35_pointlio__rosidl_typesupport_c-Release-0068fe28d4ba11b18a45.json",
+					"name" : "tr_dt35_pointlio__rosidl_typesupport_c",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "tr_dt35_pointlio__rosidl_typesupport_c__pyext::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-tr_dt35_pointlio__rosidl_typesupport_c__pyext-Release-91758122eeb31a6eab78.json",
+					"name" : "tr_dt35_pointlio__rosidl_typesupport_c__pyext",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "tr_dt35_pointlio__rosidl_typesupport_cpp::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-tr_dt35_pointlio__rosidl_typesupport_cpp-Release-ffcb059495c37e92be7b.json",
+					"name" : "tr_dt35_pointlio__rosidl_typesupport_cpp",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "tr_dt35_pointlio__rosidl_typesupport_fastrtps_c::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-tr_dt35_pointlio__rosidl_typesupport_fastrtps_c-Release-fd38438eef99d3b49e80.json",
+					"name" : "tr_dt35_pointlio__rosidl_typesupport_fastrtps_c",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "tr_dt35_pointlio__rosidl_typesupport_fastrtps_c__pyext::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-tr_dt35_pointlio__rosidl_typesupport_fastrtps_c__pyext-Release-0cdfcfd3c21f11ecc384.json",
+					"name" : "tr_dt35_pointlio__rosidl_typesupport_fastrtps_c__pyext",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "tr_dt35_pointlio__rosidl_typesupport_fastrtps_cpp::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-tr_dt35_pointlio__rosidl_typesupport_fastrtps_cpp-Release-0b573c34974b496aad68.json",
+					"name" : "tr_dt35_pointlio__rosidl_typesupport_fastrtps_cpp",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "tr_dt35_pointlio__rosidl_typesupport_introspection_c::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-tr_dt35_pointlio__rosidl_typesupport_introspection_c-Release-8a43aa217fecda34c4e3.json",
+					"name" : "tr_dt35_pointlio__rosidl_typesupport_introspection_c",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "tr_dt35_pointlio__rosidl_typesupport_introspection_c__pyext::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-tr_dt35_pointlio__rosidl_typesupport_introspection_c__pyext-Release-28367b15451aa4f25261.json",
+					"name" : "tr_dt35_pointlio__rosidl_typesupport_introspection_c__pyext",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "tr_dt35_pointlio__rosidl_typesupport_introspection_cpp::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-tr_dt35_pointlio__rosidl_typesupport_introspection_cpp-Release-cca243852d5ce97ce02a.json",
+					"name" : "tr_dt35_pointlio__rosidl_typesupport_introspection_cpp",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 2,
+					"id" : "tr_dt35_pointlio__rs::@36cea5e047d55f9b8b57",
+					"jsonFile" : "target-tr_dt35_pointlio__rs-Release-b6a2000de6508ee2f6ff.json",
+					"name" : "tr_dt35_pointlio__rs",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "tr_dt35_pointlio_uninstall::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-tr_dt35_pointlio_uninstall-Release-fd31e8270185841ddd95.json",
+					"name" : "tr_dt35_pointlio_uninstall",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "uninstall::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-uninstall-Release-5c2defebaec4efeda555.json",
+					"name" : "uninstall",
+					"projectIndex" : 0
+				}
+			]
+		}
+	],
+	"kind" : "codemodel",
+	"paths" : 
+	{
+		"build" : "/home/qcver/laser/build/tr_dt35_pointlio",
+		"source" : "/home/qcver/laser/src/tr_dt35_pointlio"
+	},
+	"version" : 
+	{
+		"major" : 2,
+		"minor" : 3
+	}
+}

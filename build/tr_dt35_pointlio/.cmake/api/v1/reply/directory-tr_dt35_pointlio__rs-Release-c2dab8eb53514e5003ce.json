@@ -1,0 +1,14 @@
+{
+	"backtraceGraph" : 
+	{
+		"commands" : [],
+		"files" : [],
+		"nodes" : []
+	},
+	"installers" : [],
+	"paths" : 
+	{
+		"build" : "tr_dt35_pointlio__rs",
+		"source" : "/home/qcver/laser/build/tr_dt35_pointlio/tr_dt35_pointlio__rs"
+	}
+}

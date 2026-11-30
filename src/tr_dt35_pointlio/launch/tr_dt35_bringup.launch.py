@@ -1,0 +1,225 @@
+"""
+tr_dt35_pointlio 总启动文件
+
+一次拉起 TR 的“雷达 + 8 路 DT35”综合定位链
+
+    tr_dt35_pointlio/chassis_odom_global  雷达位姿 -> 场地系底盘位姿 -> /global/chassis_odom
+    tr_dt35_pointlio/dt35_receiver        UDP 8 路测距 -> /dt35/ranges
+    tr_dt35_pointlio/dt35_solver          射线匹配解算 -> /dt35/pose
+    tr_dt35_pointlio/laser_ctrl           纠偏决策 + 输出 -> /tr/chassis_odom, /tr/calib_status, TF map->base_link
+
+注意：
+  · map 就是场地系：原点=场地中心，+x 向上（北），+y 向左（西），+z 向上。
+  · 不复用 lio_naver 的 global_chassis_odom：那里 map 仍是 Point-LIO 世界系。
+  · 只由 laser_ctrl 发布 TF map->base_link，chassis_odom_global 的 publish_tf 默认关闭。
+  · 雷达驱动与 Point-LIO 默认不在这里启动（避免与已运行实例冲突）。
+  · 所有可调参数都写在下面 CONFIG 区，改完直接 ros2 launch，不需要命令行传参。
+
+用法：
+    ros2 launch tr_dt35_pointlio tr_dt35_bringup.launch.py
+"""
+
+import os
+
+from launch import LaunchDescription
+from launch.actions import IncludeLaunchDescription
+from launch.launch_description_sources import PythonLaunchDescriptionSource
+from launch.substitutions import PathJoinSubstitution
+from launch_ros.actions import Node
+from launch_ros.substitutions import FindPackageShare
+
+# ==============================================================================
+# CONFIG（按实测修改）
+
+# 队伍颜色：red / blue。决定 field_layout.yaml 里的功能区是否按 y 镜像。
+TEAM_COLOR = "blue"
+
+# 开机瞬间【底盘中心】在场地系中的位姿。
+# +x 向上（北），+y 向左（西）；航向 ψ=0° 表示车头朝 +x，逆时针为正。
+#
+# 启动区实测（规则书图 3）：每个半场在靠南围栏（x=-5.5）处有两个 700x700 方块，
+# 中间留 100 间隙，合计 1500x700，贴着侧围栏那一角。
+#   · 红队（+y，左半场）：x∈[-5.5,-4.8]，y∈[+4.8,+5.5]  -> 中心 (-5.15, +5.15)
+#   · 蓝队（-y，右半场）：x∈[-5.5,-4.8]，y∈[-5.5,-4.8]  -> 中心 (-5.15, -5.15)
+# 取“贴侧围栏”的那个方块（TR 默认停这里）；换另一个方块就把 y 减 0.8。
+START_CENTER = {
+    "red": (-5.15, 5.15),
+    "blue": (-5.15, -5.15),
+}
+
+INITIAL_X, INITIAL_Y = START_CENTER[TEAM_COLOR]
+# 底盘中心离地高度 [m]。注意 DT35 的绝对高度 = 这个值 + DT35_SPECS 里的 z（0.05）；
+# 高度过滤是按绝度高度判墙的：实测“离地 50 mm 能看到 80 mm 围栏和 50 mm 中央隔板”，
+# 所以底盘中心基本贴地，这里给 0。填 0.15 会让 DT35 落在 0.20 m，围栏和隔板全部看不见。
+INITIAL_Z = 0.0
+INITIAL_ROLL_DEG = 0.0
+INITIAL_PITCH_DEG = 0.0
+INITIAL_YAW_DEG = 0.0     # 车头朝 +x（北）
+
+# 8 路 DT35 安装参数：每项 "x,y,z,yaw_deg,enabled"
+#   底盘系：x 右 / y 前 / z 上；yaw 从底盘 +x 逆时针
+#   下标 0-7：0 左上 -> 逆时针 -> 7 上右
+# 【占位值】按 700x700 底盘外形给的，必须实测替换！
+DT35_SPECS = [
+    "-0.25,0.35,0.05,90,false",    # 0 上边左（前左）
+    "-0.35,0.25,0.05,180,false",   # 1 左边上
+    "-0.35,-0.25,0.05,180,false",  # 2 左边下
+    "-0.25,-0.35,0.05,-90,false",  # 3 下边左（后左）
+    "0.25,-0.35,0.05,-90,true",    # 4 下边右（后右）
+    "0.35,-0.25,0.05,0,true",      # 5 右边下
+    "0.35,0.25,0.05,0,true",       # 6 右边上
+    "0.25,0.35,0.05,90,true",      # 7 上边右（前右）
+]
+
+# UDP 下标 -> 安装槽位。主控下包顺序与上面的槽位不同时只改这里。
+DT35_INDEX_MAP = [0, 1, 2, 3, 4, 5, 6, 7]
+
+DT35_UDP_PORT = 6000
+DT35_SENDER_IP = "192.168.1.48"   # 置空字符串表示不校验来源
+DT35_PLACEHOLDER_MM = 94.0        # 无回波占位值，命中判为无效；<0 关闭
+DT35_PLACEHOLDER_TOL_MM = 2.0
+
+# 雷达驱动 / Point-LIO 是否一并启动
+START_LIVOX = False
+START_POINT_LIO = False
+POINT_LIO_LAUNCH = os.path.expanduser(
+    "~/point_lio/install/point_lio/share/point_lio/launch/mapping_mid360.launch.py")
+
+PUBLISH_TF = True     # laser_ctrl 发布纠偏后的 map->base_link
+DEBUG_LOG = True      # dt35_solver 1 Hz 打印每路实测/预测距离
+
+# 场地布局配置文件
+FIELD_CONFIG = PathJoinSubstitution([
+    FindPackageShare("tr_dt35_pointlio"), "config", "field_layout.yaml",
+])
+
+# ==============================================================================
+
+
+def generate_launch_description():
+    # ---------------- 雷达位姿 -> 场地系底盘位姿 ----------------
+    chassis_odom_node = Node(
+        package="tr_dt35_pointlio",
+        executable="chassis_odom_global",
+        name="chassis_odom_global",
+        output="screen",
+        parameters=[{
+            "input_odom_topic": "/aft_mapped_to_init",
+            "output_odom_topic": "/radar/chassis_odom_raw",
+            "map_frame_id": "map",
+            "base_frame_id": "base_link",
+            "camera_init_frame_id": "camera_init",
+            "publish_rate": 50.0,
+
+            # 开机位姿（场地系）
+            "initial_x": INITIAL_X,
+            "initial_y": INITIAL_Y,
+            "initial_z": INITIAL_Z,
+            "initial_roll_deg": INITIAL_ROLL_DEG,
+            "initial_pitch_deg": INITIAL_PITCH_DEG,
+            "initial_yaw_deg": INITIAL_YAW_DEG,
+
+            # 雷达安装外参（沿用 lio_naver 的标定值，换车要重标）
+            "mount_roll_deg": 0.0,
+            "mount_pitch_deg": 0.0,
+            "mount_yaw_deg": 58.0,
+            "lidar_x": 0.138,
+            "lidar_y": 0.277,
+            "lidar_z": 0.047,
+            "trim_x": -0.011,
+            "trim_y": -0.02329,
+            "trim_z": 0.04412,
+
+            "anchor_on_start": True,
+            "anchor_samples": 10,
+            "publish_tf": False,                    # 由 laser_ctrl 统一发布
+            "publish_map_to_camera_init_tf": True,
+
+            # 开机/重试时 DT35 解出的位姿从这里进来，覆盖上面的 initial_*
+            "reanchor_topic": "/tr/reanchor",
+        }],
+    )
+
+    # ---------------- DT35 UDP 接收 ----------------
+    dt35_receiver_node = Node(
+        package="tr_dt35_pointlio",
+        executable="dt35_receiver",
+        name="dt35_receiver",
+        output="screen",
+        parameters=[{
+            "udp_port": DT35_UDP_PORT,
+            "expected_sender_ip": DT35_SENDER_IP,
+            "output_topic": "/dt35/ranges",
+            "publish_rate": 20.0,
+            "filter_window": 5,
+            "stale_timeout": 0.5,
+            "placeholder_mm": DT35_PLACEHOLDER_MM,
+            "placeholder_tol_mm": DT35_PLACEHOLDER_TOL_MM,
+            "raw_dump_packets": 10,
+        }],
+    )
+
+    # ---------------- DT35 位姿解算 ----------------
+    dt35_solver_node = Node(
+        package="tr_dt35_pointlio",
+        executable="dt35_solver",
+        name="dt35_solver",
+        output="screen",
+        parameters=[{
+            "dt35_specs": DT35_SPECS,
+            "dt35_index_map": DT35_INDEX_MAP,
+            "field_config": FIELD_CONFIG,
+            "team_color": TEAM_COLOR,
+            "initial_x": INITIAL_X,
+            "initial_y": INITIAL_Y,
+            "publish_rate": 20.0,
+            "debug_log": DEBUG_LOG,
+        }],
+    )
+
+    # ---------------- 纠偏决策 / 最终输出 ----------------
+    laser_ctrl_node = Node(
+        package="tr_dt35_pointlio",
+        executable="laser_ctrl",
+        name="laser_ctrl",
+        output="screen",
+        parameters=[{
+            "field_config": FIELD_CONFIG,
+            "team_color": TEAM_COLOR,
+            "initial_x": INITIAL_X,
+            "initial_y": INITIAL_Y,
+            "radar_odom_topic": "/radar/chassis_odom_raw",
+            "output_odom_topic": "/global/chassis_odom",
+            "reanchor_topic": "/tr/reanchor",
+            "reanchor_timeout": 0.3,
+            "publish_tf": PUBLISH_TF,
+        }],
+    )
+
+    actions = [
+        chassis_odom_node,
+        dt35_receiver_node,
+        dt35_solver_node,
+        laser_ctrl_node,
+    ]
+
+    # ---------------- 可选：雷达驱动 / Point-LIO ----------------
+    if START_LIVOX:
+        actions.append(
+            IncludeLaunchDescription(
+                PythonLaunchDescriptionSource([
+                    FindPackageShare("livox_ros_driver2"),
+                    "/launch_ROS2/msg_MID360_launch.py",
+                ]),
+            )
+        )
+
+    if START_POINT_LIO:
+        actions.append(
+            IncludeLaunchDescription(
+                PythonLaunchDescriptionSource(POINT_LIO_LAUNCH),
+                launch_arguments={"rviz": "false"}.items(),
+            )
+        )
+
+    return LaunchDescription(actions)
