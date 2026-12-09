@@ -16,7 +16,7 @@
 //     /tr/reanchor，让雷达节点覆盖自己的 initial_x/initial_y/initial_yaw_deg。
 //     这样雷达话题本身就是准的，离开校准区也不会回退。等待期内先按住上一帧，
 //     避免旧 C 与已重锚的雷达数据叠加；超时（雷达没响应）则退回本地纠偏。
-//   · 门限融合（pick_* / corridor）：本地平面刚性变换 C，P_out = C ∘ P_raw。
+//   · 门限融合（pick_top）：本地平面刚性变换 C，P_out = C ∘ P_raw。
 //     先按 gate 卡住“偏差过大”的解，再按 alpha 向 C_target 靠拢，并对每帧变化
 //     限幅，避免控制环抖动。
 //   · z / roll / pitch 永远来自雷达，只改 x, y, ψ。
@@ -169,7 +169,7 @@ public:
       this->get_logger(),
       "校准：start 硬覆盖（连续 %d 帧 = %.2f s，取均值，不看速度）；retry 硬覆盖（连续 %d 帧 = %.2f s）；"
       "两者均要求位置 std<%.3f m、航向 std<%.1f deg，且与雷达偏差 <%.2f m / %.1f deg；"
-      "pick/corridor 门限融合（gate %.2f m / %.1f deg，alpha=%.2f，每帧限幅 %.3f m / %.2f deg）",
+      "pick_top 门限融合（gate %.2f m / %.1f deg，alpha=%.2f，每帧限幅 %.3f m / %.2f deg）",
       start_confirm_frames_, start_confirm_frames_ / 20.0,
       confirm_frames_, confirm_frames_ / 20.0,
       confirm_pos_std_, rad2deg(confirm_yaw_std_),

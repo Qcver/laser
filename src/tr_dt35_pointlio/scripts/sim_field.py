@@ -14,7 +14,8 @@
      /radar/chassis_odom_raw 本身就等于 DT35 解（不是在下游打补丁）；
      随后静止 1 s，CalibStatus.before_* == after_*（无跳变）。
   2. 驶出启动区、在非校准区：before_* == after_*，输出逐帧连续、无跳变。
-  3. 进入 pick_top / pick_pearl / pick_base / corridor / retry：误差比刚进区时下降。
+  3. 进入 pick_top / retry：误差比刚进区时下降。
+     （pick_pearl / pick_base / corridor 已删除：前两处会被塔基遮挡，过道超出 5 m 量程。）
 
 用法（先 source 工作空间，节点从 install 里启动）：
     source /opt/ros/humble/setup.bash && source install/setup.bash
@@ -41,9 +42,10 @@ from tr_dt35_pointlio.msg import CalibStatus, Dt35Pose
 # 与 launch 一致的常量
 
 TEAM_COLOR = "red"                 # 红队：启动区 (-5.15, +5.15)，各功能区按 +y 半场
-START_TRUTH = (-5.15, 5.15)        # 真值：贴着西围栏/南围栏那个 700x700 方块中心
+START_INWARD = float(os.environ.get("SIM_START_INWARD", "0.10"))  # 向场内挪 [m]，避开 5 cm 盲区
+START_TRUTH = (-5.15 + START_INWARD, 5.15 - START_INWARD)  # 真值：700x700 方块中心向场内挪 0.1 m
 INITIAL = (-5.0, 5.0)              # 开机时“猜”的位姿（launch 里填的值，故意偏 0.21 m）
-INITIAL_Z = 0.0                    # 底盘中心离地高度（DT35 实测：贴地才看得见 80 mm 围栏）
+INITIAL_Z = 0.11                   # 底盘中心离地高度；DT35 绝对高度 = 0.11 + z（4-7 为 0.035 m）
 INITIAL_YAW_DEG = 0.0
 
 # 雷达安装外参（与 launch 默认值一致；仿真自己也要用它把真值反算成 Point-LIO 位姿）
@@ -51,19 +53,20 @@ MOUNT_RPY_DEG = (0.0, 0.0, 58.0)
 LIDAR_XYZ = (0.138, 0.277, 0.047)
 TRIM_XYZ = (-0.011, -0.02329, 0.04412)
 
-# 8 路 DT35 安装：x,y,z,yaw_deg,enabled（与 launch 的 DT35_SPECS 一致）
+# 8 路 DT35 安装：x,y,z,yaw_deg,enabled（与 launch 的 DT35_SPECS 一致：4-7 实测，0-3 未装）
 DT35_SPECS = [
     (-0.25, 0.35, 0.05, 90.0, False),
     (-0.35, 0.25, 0.05, 180.0, False),
     (-0.35, -0.25, 0.05, 180.0, False),
     (-0.25, -0.35, 0.05, -90.0, False),
-    (0.25, -0.35, 0.05, -90.0, True),
-    (0.35, -0.25, 0.05, 0.0, True),
-    (0.35, 0.25, 0.05, 0.0, True),
-    (0.25, 0.35, 0.05, 90.0, True),
+    (0.21085, -0.305, -0.075, -90.0, True),
+    (0.305, -0.21085, -0.075, 0.0, True),
+    (0.305, 0.21085, -0.075, 0.0, True),
+    (0.21085, 0.305, -0.075, 90.0, True),
 ]
 
-MAX_RANGE = 12.0                   # 与 dt35_solver 的 max_range 一致
+MAX_RANGE = 5.0                    # DT35 量程上限 [m]，与 dt35_solver 的 max_range 一致
+MIN_RANGE = 0.05                   # 近端盲区 [m]；5 m 外或 5 cm 内主控直接发 -1
 RANGE_NOISE = 0.005                # 测距噪声 std [m]
 
 # 雷达漂移：每走 1 m 累积的误差（模拟 Point-LIO 的缓慢漂移）
@@ -89,15 +92,7 @@ PLAN = [
     ("hold", 2.0, "free"),                        # 非校准区静止
     ("move", (-4.725, 0.5, 0.0), 1.0, "去 pick_top"),
     ("hold", 3.0, "pick_top"),
-    ("move", (-4.0, -2.0, 0.0), 1.0, "绕 L1 西"),
-    ("move", (0.0, -3.6, 0.0), 1.0, "绕 L1 南"),
-    ("move", (4.8, -3.6, 0.0), 1.0, "绕 L1 东"),
-    ("move", (4.800, 0.70, 0.0), 1.0, "去 pick_pearl"),
-    ("hold", 3.0, "pick_pearl"),
-    ("move", (4.8, 4.3, 0.0), 1.0, "去 pick_base"),
-    ("hold", 3.0, "pick_base"),
-    ("move", (0.0, 3.7, 0.0), 1.0, "去 corridor"),
-    ("hold", 3.0, "corridor"),
+    ("move", (-2.0, 2.0, 0.0), 1.0, "绕过 L1 西南角"),
     ("move", (START_TRUTH[0], START_TRUTH[1], 0.0), 1.0, "回启动区重试"),
     ("hold", 4.0, "retry"),
 ]
@@ -228,7 +223,7 @@ class Scene:
             t = self._ray_circle(ox, oy, dx, dy, c)
             if t is not None and (best is None or t < best):
                 best = t
-        if best is None or best > MAX_RANGE:
+        if best is None or best > MAX_RANGE or best < MIN_RANGE:
             return float("nan")
         return best
 
@@ -597,7 +592,7 @@ def main():
     fails = []
 
     if os.environ.get("SIM_DUMP", ""):
-        for name in ("retry", "pick_pearl"):
+        for name in ("retry", "pick_top"):
             tail = [r for r in rec if r["phase"] == name][-3:]
             for r in tail:
                 print(name, "truth", r["truth"], "out", r["out"], "raw", r["raw"],
@@ -631,7 +626,7 @@ def main():
         f"逐帧最大跳变 {jump*1000:.1f} mm")
 
     # ---- 3. 各功能区 ----
-    for name in ("pick_top", "pick_pearl", "pick_base", "corridor"):
+    for name in ("pick_top",):
         e_in = f["err"](f["seg"](name, 0.0, 0.12))
         settle = f["seg"](name, 0.5, 1.0)
         e_set = f["err"](settle)
@@ -660,7 +655,7 @@ def main():
     print()
 
     ok_global = True
-    for name in ("start", "free", "pick_top", "pick_pearl", "pick_base", "corridor", "retry"):
+    for name in ("start", "free", "pick_top", "retry"):
         if not [x for x in rec if x["phase"] == name]:
             print(f"[sim] 缺少阶段 {name} 的数据")
             ok_global = False

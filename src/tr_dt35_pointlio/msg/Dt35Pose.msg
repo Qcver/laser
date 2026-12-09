@@ -10,4 +10,4 @@ float64 yaw_deg     # 车头航向 ψ [deg]：0°=车头朝 +x，逆时针为正
 float64 rms         # 距离残差 RMS [m]
 int32 inliers       # 内点路数
 float64 lambda_min  # 距离残差信息矩阵 J^T J 的最小特征值（可观性）
-string region       # 当前所处功能区：start/retry/pick_top/pick_pearl/pick_base/corridor
+string region       # 当前所处功能区：start/retry/pick_top

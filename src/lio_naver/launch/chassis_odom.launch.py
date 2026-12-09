@@ -24,7 +24,7 @@ def generate_launch_description():
             # 安装外参：底盘系在 body(LiDAR/IMU) 系中的姿态(deg)与位置(m)
             'mount_roll_deg': 0.0,
             'mount_pitch_deg': 0.0,
-            'mount_yaw_deg': 58.0,
+            'mount_yaw_deg': 0.0,
             # 位置：假设雷达即底盘中心（平移到 0 时任何运动输出都不受影响）
             'mount_x': 0.0,
             'mount_y': 0.0,

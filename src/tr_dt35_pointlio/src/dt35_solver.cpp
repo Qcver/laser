@@ -9,7 +9,7 @@
 // 输出：
 //   /dt35/pose            tr_dt35_pointlio/Dt35Pose
 //
-// 解算只在指定功能区进行（start / retry / pick_top / pick_pearl / pick_base / corridor），
+// 解算只在指定功能区进行（start / retry / pick_top），
 // 区域以雷达位姿判断；先验就是雷达位姿，所以先验错了会解不出来并报警，
 // 不会把错误结果当成“重定位成功”。
 //
@@ -106,15 +106,16 @@ public:
   Dt35Solver() : Node("dt35_solver")
   {
     // ---------------- 安装参数 ----------------
+    // 与 launch 保持一致：底盘 500x500 mm，槽位 4-7 为实测值，0-3 未实测保持关闭。
     const std::vector<std::string> default_specs = {
-      "-0.25,0.35,0.05,90,false",   // 0 上边左（前左）
-      "-0.35,0.25,0.05,180,false",  // 1 左边上
-      "-0.35,-0.25,0.05,180,false", // 2 左边下
-      "-0.25,-0.35,0.05,-90,false", // 3 下边左（后左）
-      "0.25,-0.35,0.05,-90,true",   // 4 下边右（后右）
-      "0.35,-0.25,0.05,0,true",     // 5 右边下
-      "0.35,0.25,0.05,0,true",      // 6 右边上
-      "0.25,0.35,0.05,90,true"      // 7 上边右（前右）
+      "-0.25,0.35,0.05,90,false",          // 0 上边左（前左，占位）
+      "-0.35,0.25,0.05,180,false",         // 1 左边上（占位）
+      "-0.35,-0.25,0.05,180,false",        // 2 左边下（占位）
+      "-0.25,-0.35,0.05,-90,false",        // 3 下边左（后左，占位）
+      "0.21085,-0.305,-0.075,-90,true",    // 4 下边右（后右，实测）
+      "0.305,-0.21085,-0.075,0,true",      // 5 右边下（实测）
+      "0.305,0.21085,-0.075,0,true",       // 6 右边上（实测）
+      "0.21085,0.305,-0.075,90,true"       // 7 上边右（前右，实测）
     };
     const auto spec_texts = this->declare_parameter<std::vector<std::string>>("dt35_specs", default_specs);
     if (spec_texts.size() != kChannels) {
@@ -154,7 +155,7 @@ public:
     range_sigma_ = this->declare_parameter<double>("range_sigma", 0.02);
     robust_scale_ = this->declare_parameter<double>("robust_scale", 0.15);
     max_iterations_ = this->declare_parameter<int>("max_iterations", 8);
-    max_range_ = this->declare_parameter<double>("max_range", 12.0);
+    max_range_ = this->declare_parameter<double>("max_range", 5.0);
     min_inliers_ = this->declare_parameter<int>("min_inliers", 3);
     max_rms_ = this->declare_parameter<double>("max_rms", 0.05);
     lambda_min_thresh_ = this->declare_parameter<double>("lambda_min", 0.05);
@@ -294,7 +295,7 @@ private:
     const double sa0 = std::max(prior_sigma_yaw_, 1e-4);
 
     // 代价函数（Huber 加权测距残差 + 先验），用来做 LM 的接受判据。
-    // 只靠 Gauss-Newton 的步长限幅还不够：几何弱可观时（启动区贴角、过道中心）
+    // 只靠 Gauss-Newton 的步长限幅还不够：几何弱可观时（启动区贴角、贴墙停车）
     // 线性化方向会持续指向错误关联，几次迭代就能把解拖到 2 m 外。
     auto cost_at = [&](double cx, double cy, double cpsi) {
         double c = 0.0;
@@ -698,7 +699,7 @@ private:
   double inv_range_var_{2500.0};
   double robust_scale_{0.15};
   int max_iterations_{8};
-  double max_range_{12.0};
+  double max_range_{5.0};
   int min_inliers_{3};
   double max_rms_{0.05};
   double lambda_min_thresh_{0.05};

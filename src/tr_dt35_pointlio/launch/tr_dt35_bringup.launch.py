@@ -48,10 +48,10 @@ START_CENTER = {
 }
 
 INITIAL_X, INITIAL_Y = START_CENTER[TEAM_COLOR]
-# 底盘中心离地高度 [m]。注意 DT35 的绝对高度 = 这个值 + DT35_SPECS 里的 z（0.05）；
-# 高度过滤是按绝度高度判墙的：实测“离地 50 mm 能看到 80 mm 围栏和 50 mm 中央隔板”，
-# 所以底盘中心基本贴地，这里给 0。填 0.15 会让 DT35 落在 0.20 m，围栏和隔板全部看不见。
-INITIAL_Z = 0.0
+# 底盘中心离地高度 [m]。DT35 的绝对高度 = 这个值 + DT35_SPECS 里的 z。
+# 当前 4-7 实测 z=-0.075，0.11 对应传感器离地 0.035 m；
+# 高度过滤按绝对高度判墙：0.035 m 低于 80 mm 围栏和 50 mm 中央隔板，两者都能看见。
+INITIAL_Z = 0.11
 INITIAL_ROLL_DEG = 0.0
 INITIAL_PITCH_DEG = 0.0
 INITIAL_YAW_DEG = 0.0     # 车头朝 +x（北）
@@ -59,16 +59,17 @@ INITIAL_YAW_DEG = 0.0     # 车头朝 +x（北）
 # 8 路 DT35 安装参数：每项 "x,y,z,yaw_deg,enabled"
 #   底盘系：x 右 / y 前 / z 上；yaw 从底盘 +x 逆时针
 #   下标 0-7：0 左上 -> 逆时针 -> 7 上右
-# 【占位值】按 700x700 底盘外形给的，必须实测替换！
+# 底盘外形 500x500 mm（半宽 0.25 m）。槽位 4-7 为实测值，装在略外扩的支架上（最大 0.305 m）；
+# 槽位 0-3 未实测，仍是旧占位值并保持 enabled=false，启用前必须实测替换。
 DT35_SPECS = [
     "-0.25,0.35,0.05,90,false",    # 0 上边左（前左）
     "-0.35,0.25,0.05,180,false",   # 1 左边上
     "-0.35,-0.25,0.05,180,false",  # 2 左边下
     "-0.25,-0.35,0.05,-90,false",  # 3 下边左（后左）
-    "0.25,-0.35,0.05,-90,true",    # 4 下边右（后右）
-    "0.35,-0.25,0.05,0,true",      # 5 右边下
-    "0.35,0.25,0.05,0,true",       # 6 右边上
-    "0.25,0.35,0.05,90,true",      # 7 上边右（前右）
+    "0.21085,-0.305,-0.075,-90,true",    # 4 下边右（后右）
+    "0.305,-0.21085,-0.075,0,true",      # 5 右边下
+    "0.305,0.21085,-0.075,0,true",       # 6 右边上
+    "0.21085,0.305,-0.075,90,true",      # 7 上边右（前右）
 ]
 
 # UDP 下标 -> 安装槽位。主控下包顺序与上面的槽位不同时只改这里。
@@ -76,7 +77,10 @@ DT35_INDEX_MAP = [0, 1, 2, 3, 4, 5, 6, 7]
 
 DT35_UDP_PORT = 6000
 DT35_SENDER_IP = "192.168.1.48"   # 置空字符串表示不校验来源
-DT35_PLACEHOLDER_MM = 94.0        # 无回波占位值，命中判为无效；<0 关闭
+DT35_RAW_UNIT_MM = 0.1            # 原始计数单位：0.1 mm/计数（协议改回 mm 时设 1.0）
+DT35_INVALID_MM = -1.0            # 主控的无效标记（无回波/未安装）；<0 关闭
+DT35_INVALID_TOL_MM = 0.5
+DT35_PLACEHOLDER_MM = -1.0        # 旧版 94 mm 占位值过滤；新协议默认关闭（<0）
 DT35_PLACEHOLDER_TOL_MM = 2.0
 
 # 雷达驱动 / Point-LIO 是否一并启动
@@ -123,8 +127,8 @@ def generate_launch_description():
             "mount_roll_deg": 0.0,
             "mount_pitch_deg": 0.0,
             "mount_yaw_deg": 58.0,
-            "lidar_x": 0.138,
-            "lidar_y": 0.277,
+            "lidar_x": 0.1945,
+            "lidar_y": 0.0715,
             "lidar_z": 0.047,
             "trim_x": -0.011,
             "trim_y": -0.02329,
@@ -153,6 +157,11 @@ def generate_launch_description():
             "publish_rate": 20.0,
             "filter_window": 5,
             "stale_timeout": 0.5,
+            "min_valid_mm": 50.0,
+            "max_valid_mm": 5000.0,
+            "raw_unit_mm": DT35_RAW_UNIT_MM,
+            "invalid_mm": DT35_INVALID_MM,
+            "invalid_tol_mm": DT35_INVALID_TOL_MM,
             "placeholder_mm": DT35_PLACEHOLDER_MM,
             "placeholder_tol_mm": DT35_PLACEHOLDER_TOL_MM,
             "raw_dump_packets": 10,

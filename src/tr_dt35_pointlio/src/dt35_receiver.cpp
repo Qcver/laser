@@ -2,18 +2,20 @@
 //
 // 作用：接收主控（192.168.1.48）通过以太网 UDP 发来的 DT35 激光测距数据。
 //
-//   一个 UDP 包 = 8 个 DT35 的原始距离（单位 mm）。
-//   本节点负责：收包 -> 解析 -> 单位换算(mm->m) -> 占位值过滤 -> 每路中值滤波
-//              -> 过期/超量程置 NaN -> 以固定频率发布 std_msgs/Float32MultiArray。
+//   一个 UDP 包 = 8 个 DT35 的原始距离，单位【0.1 mm】（raw_unit_mm=0.1）。
+//   本节点负责：收包 -> 解析 -> 无效标记过滤 -> 单位换算(0.1mm->m) -> 占位值过滤
+//              -> 每路中值滤波 -> 过期/超量程置 NaN -> 以固定频率发布 std_msgs/Float32MultiArray。
 //
 // 输出话题：/dt35/ranges
 //   data[0..7] : 8 路距离，单位【米】；无效/超时/超量程/占位值为 NaN
 //   layout.dim[0]: label="dt35", size=8，与 data 顺序一一对应
 //
-// 与 lio_naver/dt35_receiver 的差别：
-//   主控在“该路没有回波/未安装”时会下发固定占位值 94 mm。若把它当有效距离，
-//   DT35 位姿解算会被严重污染，所以这里把 94 mm（可配）直接判为 NaN。
-//   同时按路统计占位数，便于判断“这一路是不是一直没回波”。
+// 无效值约定：
+//   主控现在用固定值 -1 表示“该路无回波/未安装”（可配 invalid_mm）。
+//   负数本来就会被有效范围 [min_valid_mm, max_valid_mm] 拒绝，这里再显式识别一次，
+//   单独统计，便于判断“某一路是不是一直没回波”。
+//   旧的 94 mm 占位值过滤仍保留（placeholder_mm），但默认关闭——新协议下 94 mm
+//   可能是一个真实的近距离回波，不能再无条件丢掉。
 //
 // 关于包布局：
 //   主控实测下发 ASCII 文本，每包形如 "94,544,94,94,94,94,94,94\r\n"（8 路，mm）。
@@ -174,11 +176,22 @@ public:
     filter_window_ = this->declare_parameter<int>("filter_window", 5);
     stale_timeout_ = this->declare_parameter<double>("stale_timeout", 0.5);
 
+    // DT35 量程 5 cm~5 m；近端 5 cm 以内、远端 5 m 以外以及不可用数据，主控统一发 -1。
     min_valid_mm_ = this->declare_parameter<double>("min_valid_mm", 50.0);
-    max_valid_mm_ = this->declare_parameter<double>("max_valid_mm", 12000.0);
+    max_valid_mm_ = this->declare_parameter<double>("max_valid_mm", 5000.0);
 
-    // 主控“无回波/未安装”的占位值（mm）。<0 表示关闭该过滤。
-    placeholder_mm_ = this->declare_parameter<double>("placeholder_mm", 94.0);
+    // 原始数据的最小单位 [mm]：主控现在按 0.1 mm 下发，1 个计数 = 0.1 mm。
+    // 若协议改回 mm，把它设为 1.0。
+    raw_unit_mm_ = this->declare_parameter<double>("raw_unit_mm", 0.1);
+
+    // 主控的显式无效标记（原始单位）。默认 -1。
+    // 注意：-1 本身就是有效哨兵值，所以“是否启用”用单独的开关，不能用 <0 判断。
+    invalid_mm_ = this->declare_parameter<double>("invalid_mm", -1.0);
+    invalid_tol_mm_ = this->declare_parameter<double>("invalid_tol_mm", 0.5);
+    invalid_enable_ = this->declare_parameter<bool>("invalid_enable", true);
+
+    // 旧协议的 94 mm 占位值。新协议改用 -1，默认关闭，避免误杀真实的 94 mm 回波。
+    placeholder_mm_ = this->declare_parameter<double>("placeholder_mm", -1.0);
     placeholder_tol_mm_ = this->declare_parameter<double>("placeholder_tol_mm", 2.0);
 
     byte_offset_ = this->declare_parameter<int>("byte_offset", 0);
@@ -199,6 +212,9 @@ public:
     }
     if (raw_dump_packets_ < 0) {
       raw_dump_packets_ = 0;
+    }
+    if (raw_unit_mm_ <= 0.0) {
+      raw_unit_mm_ = 0.1;
     }
     dump_remaining_ = raw_dump_packets_;
 
@@ -222,14 +238,19 @@ public:
       layoutName(layout_), byte_offset_, publish_rate_, output_topic_.c_str());
     RCLCPP_INFO(
       this->get_logger(),
-      "数据约定：每包 8 路距离(mm)，输出 %zu 路(m，无效为 NaN)，中值窗口=%d，超时=%.2fs，有效范围=[%.0f, %.0f] mm",
-      kChannels, filter_window_, stale_timeout_, min_valid_mm_, max_valid_mm_);
+      "数据约定：每包 8 路，原始单位 %.3f mm/计数，输出 %zu 路(m，无效为 NaN)，中值窗口=%d，超时=%.2fs，有效范围=[%.0f, %.0f] mm",
+      raw_unit_mm_, kChannels, filter_window_, stale_timeout_, min_valid_mm_, max_valid_mm_);
+    if (invalid_mm_ >= 0.0) {
+      RCLCPP_INFO(
+        this->get_logger(), "无效标记过滤：%.1f ± %.1f mm 视为无回波（置 NaN）",
+        invalid_mm_, invalid_tol_mm_);
+    }
     if (placeholder_mm_ >= 0.0) {
       RCLCPP_INFO(
         this->get_logger(), "占位值过滤：%.1f ± %.1f mm 视为无回波（置 NaN）",
         placeholder_mm_, placeholder_tol_mm_);
     } else {
-      RCLCPP_WARN(this->get_logger(), "占位值过滤已关闭（placeholder_mm < 0）");
+      RCLCPP_INFO(this->get_logger(), "旧版 94 mm 占位值过滤已关闭（placeholder_mm < 0）");
     }
   }
 
@@ -380,10 +401,17 @@ private:
     }
 
     for (size_t i = 0; i < kChannels; ++i) {
+      if (isInvalidSentinel(mm[i])) {
+        // 主控用 -1 表示“该路无回波/未安装”（此时还没缩放）
+        sentinel_hits_.fetch_add(1);
+        mm[i] = kNaN;
+        continue;
+      }
+      mm[i] *= raw_unit_mm_;  // 原始计数 -> mm
       if (!validMm(mm[i])) {
         mm[i] = kNaN;
       } else if (isPlaceholder(mm[i])) {
-        // 主控用固定值表示“无回波”，必须丢掉，否则会污染 DT35 解算
+        // 旧协议用固定值表示“无回波”，必须丢掉，否则会污染 DT35 解算
         placeholder_hits_[i].fetch_add(1);
         mm[i] = kNaN;
       }
@@ -491,7 +519,7 @@ private:
         std::memcpy(&f, &raw, sizeof(f));
         v = static_cast<double>(f);
       }
-      if (v > 0.0 && v <= 40000.0) {
+      if ((v > 0.0 && v * raw_unit_mm_ <= 40000.0) || isInvalidSentinel(v)) {
         ++score;
       }
     }
@@ -501,13 +529,21 @@ private:
   void logLayout()
   {
     RCLCPP_INFO(
-      this->get_logger(), "解析布局已确定: layout=%s, byte_offset=%d, 8 路距离(mm)",
+      this->get_logger(), "解析布局已确定: layout=%s, byte_offset=%d",
       layoutName(layout_), byte_offset_);
   }
 
   bool validMm(double v) const
   {
     return std::isfinite(v) && v >= min_valid_mm_ && v <= max_valid_mm_;
+  }
+
+  bool isInvalidSentinel(double v) const
+  {
+    if (!invalid_enable_) {
+      return false;
+    }
+    return std::fabs(v - invalid_mm_) <= invalid_tol_mm_;
   }
 
   bool isPlaceholder(double v) const
@@ -568,6 +604,7 @@ private:
     const uint64_t bad_sender = dropped_sender_.exchange(0);
     const uint64_t bad_parse = parse_fail_.exchange(0);
     const uint64_t invalid = invalid_.exchange(0);
+    const uint64_t sentinel = sentinel_hits_.exchange(0);
 
     std::string ph;
     for (size_t i = 0; i < kChannels; ++i) {
@@ -578,9 +615,10 @@ private:
     last_stats_time_ = now;
 
     RCLCPP_INFO(
-      this->get_logger(), "统计: %.1f pkt/s, 解析失败=%lu, 非预期源=%lu, 无效值=%lu, 占位值[0..7]=%s",
+      this->get_logger(), "统计: %.1f pkt/s, 解析失败=%lu, 非预期源=%lu, 无效标记=%lu, 无效值=%lu, 占位值[0..7]=%s",
       pkts / dt, static_cast<unsigned long>(bad_parse),
-      static_cast<unsigned long>(bad_sender), static_cast<unsigned long>(invalid), ph.c_str());
+      static_cast<unsigned long>(bad_sender), static_cast<unsigned long>(sentinel),
+      static_cast<unsigned long>(invalid), ph.c_str());
   }
 
   static Layout parseLayoutName(const std::string & name)
@@ -613,6 +651,10 @@ private:
   double stale_timeout_;
   double min_valid_mm_;
   double max_valid_mm_;
+  double raw_unit_mm_;
+  double invalid_mm_;
+  double invalid_tol_mm_;
+  bool invalid_enable_;
   double placeholder_mm_;
   double placeholder_tol_mm_;
   int byte_offset_;
@@ -638,6 +680,7 @@ private:
   std::atomic<uint64_t> dropped_sender_{0};
   std::atomic<uint64_t> parse_fail_{0};
   std::atomic<uint64_t> invalid_{0};
+  std::atomic<uint64_t> sentinel_hits_{0};
   std::array<std::atomic<uint64_t>, kChannels> placeholder_hits_{};
   std::chrono::steady_clock::time_point last_stats_time_{};
 
