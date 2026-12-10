@@ -40,7 +40,7 @@ void tr_dt35_pointlio__msg__CalibStatus__rosidl_typesupport_introspection_c__Cal
   tr_dt35_pointlio__msg__CalibStatus__fini(message_memory);
 }
 
-static rosidl_typesupport_introspection_c__MessageMember tr_dt35_pointlio__msg__CalibStatus__rosidl_typesupport_introspection_c__CalibStatus_message_member_array[26] = {
+static rosidl_typesupport_introspection_c__MessageMember tr_dt35_pointlio__msg__CalibStatus__rosidl_typesupport_introspection_c__CalibStatus_message_member_array[23] = {
   {
     "header",  // name
     rosidl_typesupport_introspection_c__ROS_TYPE_MESSAGE,  // type
@@ -431,64 +431,13 @@ static rosidl_typesupport_introspection_c__MessageMember tr_dt35_pointlio__msg__
     NULL,  // fetch(index, &value) function pointer
     NULL,  // assign(index, value) function pointer
     NULL  // resize(index) function pointer
-  },
-  {
-    "offset_x",  // name
-    rosidl_typesupport_introspection_c__ROS_TYPE_FLOAT,  // type
-    0,  // upper bound of string
-    NULL,  // members of sub message
-    false,  // is array
-    0,  // array size
-    false,  // is upper bound
-    offsetof(tr_dt35_pointlio__msg__CalibStatus, offset_x),  // bytes offset in struct
-    NULL,  // default value
-    NULL,  // size() function pointer
-    NULL,  // get_const(index) function pointer
-    NULL,  // get(index) function pointer
-    NULL,  // fetch(index, &value) function pointer
-    NULL,  // assign(index, value) function pointer
-    NULL  // resize(index) function pointer
-  },
-  {
-    "offset_y",  // name
-    rosidl_typesupport_introspection_c__ROS_TYPE_FLOAT,  // type
-    0,  // upper bound of string
-    NULL,  // members of sub message
-    false,  // is array
-    0,  // array size
-    false,  // is upper bound
-    offsetof(tr_dt35_pointlio__msg__CalibStatus, offset_y),  // bytes offset in struct
-    NULL,  // default value
-    NULL,  // size() function pointer
-    NULL,  // get_const(index) function pointer
-    NULL,  // get(index) function pointer
-    NULL,  // fetch(index, &value) function pointer
-    NULL,  // assign(index, value) function pointer
-    NULL  // resize(index) function pointer
-  },
-  {
-    "offset_yaw_deg",  // name
-    rosidl_typesupport_introspection_c__ROS_TYPE_FLOAT,  // type
-    0,  // upper bound of string
-    NULL,  // members of sub message
-    false,  // is array
-    0,  // array size
-    false,  // is upper bound
-    offsetof(tr_dt35_pointlio__msg__CalibStatus, offset_yaw_deg),  // bytes offset in struct
-    NULL,  // default value
-    NULL,  // size() function pointer
-    NULL,  // get_const(index) function pointer
-    NULL,  // get(index) function pointer
-    NULL,  // fetch(index, &value) function pointer
-    NULL,  // assign(index, value) function pointer
-    NULL  // resize(index) function pointer
   }
 };
 
 static const rosidl_typesupport_introspection_c__MessageMembers tr_dt35_pointlio__msg__CalibStatus__rosidl_typesupport_introspection_c__CalibStatus_message_members = {
   "tr_dt35_pointlio__msg",  // message namespace
   "CalibStatus",  // message name
-  26,  // number of fields
+  23,  // number of fields
   sizeof(tr_dt35_pointlio__msg__CalibStatus),
   tr_dt35_pointlio__msg__CalibStatus__rosidl_typesupport_introspection_c__CalibStatus_message_member_array,  // message members
   tr_dt35_pointlio__msg__CalibStatus__rosidl_typesupport_introspection_c__CalibStatus_init_function,  // function to initialize message memory (memory has to be allocated)

@@ -61,10 +61,6 @@ typedef struct tr_dt35_pointlio__msg__CalibStatus
   float after_roll_deg;
   float after_pitch_deg;
   float after_yaw_deg;
-  /// 输出相对“未纠偏雷达位姿”的累计修正量（不是相邻两帧的差）
-  float offset_x;
-  float offset_y;
-  float offset_yaw_deg;
 } tr_dt35_pointlio__msg__CalibStatus;
 
 // Struct for a sequence of tr_dt35_pointlio__msg__CalibStatus.

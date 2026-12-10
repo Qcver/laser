@@ -49,7 +49,7 @@ INITIAL_Z = 0.11                   # 底盘中心离地高度；DT35 绝对高�
 INITIAL_YAW_DEG = 0.0
 
 # 雷达安装外参（与 launch 默认值一致；仿真自己也要用它把真值反算成 Point-LIO 位姿）
-MOUNT_RPY_DEG = (0.0, 0.0, 58.0)
+MOUNT_RPY_DEG = (0.0, 0.0, 90.3)   # 2.7 m 直行标定（chassis_position_log.csv）
 LIDAR_XYZ = (0.138, 0.277, 0.047)
 TRIM_XYZ = (-0.011, -0.02329, 0.04412)
 
@@ -366,7 +366,9 @@ class SimDriver(Node):
         od.pose.pose.orientation.y = q[1]
         od.pose.pose.orientation.z = q[2]
         od.pose.pose.orientation.w = q[3]
-        od.twist.twist.linear.x = v
+        # 上游约定：twist.linear 是世界系（camera_init）下 body 原点的速度
+        od.twist.twist.linear.x = v * math.cos(psi)
+        od.twist.twist.linear.y = v * math.sin(psi)
         self.pub_odom.publish(od)
 
         arr = Float32MultiArray()

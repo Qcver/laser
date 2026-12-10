@@ -187,27 +187,6 @@ inline void to_flow_style_yaml(
   {
     out << "after_yaw_deg: ";
     rosidl_generator_traits::value_to_yaml(msg.after_yaw_deg, out);
-    out << ", ";
-  }
-
-  // member: offset_x
-  {
-    out << "offset_x: ";
-    rosidl_generator_traits::value_to_yaml(msg.offset_x, out);
-    out << ", ";
-  }
-
-  // member: offset_y
-  {
-    out << "offset_y: ";
-    rosidl_generator_traits::value_to_yaml(msg.offset_y, out);
-    out << ", ";
-  }
-
-  // member: offset_yaw_deg
-  {
-    out << "offset_yaw_deg: ";
-    rosidl_generator_traits::value_to_yaml(msg.offset_yaw_deg, out);
   }
   out << "}";
 }  // NOLINT(readability/fn_size)
@@ -442,36 +421,6 @@ inline void to_block_style_yaml(
     }
     out << "after_yaw_deg: ";
     rosidl_generator_traits::value_to_yaml(msg.after_yaw_deg, out);
-    out << "\n";
-  }
-
-  // member: offset_x
-  {
-    if (indentation > 0) {
-      out << std::string(indentation, ' ');
-    }
-    out << "offset_x: ";
-    rosidl_generator_traits::value_to_yaml(msg.offset_x, out);
-    out << "\n";
-  }
-
-  // member: offset_y
-  {
-    if (indentation > 0) {
-      out << std::string(indentation, ' ');
-    }
-    out << "offset_y: ";
-    rosidl_generator_traits::value_to_yaml(msg.offset_y, out);
-    out << "\n";
-  }
-
-  // member: offset_yaw_deg
-  {
-    if (indentation > 0) {
-      out << std::string(indentation, ' ');
-    }
-    out << "offset_yaw_deg: ";
-    rosidl_generator_traits::value_to_yaml(msg.offset_yaw_deg, out);
     out << "\n";
   }
 }  // NOLINT(readability/fn_size)

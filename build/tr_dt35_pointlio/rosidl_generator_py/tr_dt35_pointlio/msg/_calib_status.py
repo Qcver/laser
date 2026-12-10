@@ -84,9 +84,6 @@ class CalibStatus(metaclass=Metaclass_CalibStatus):
         '_after_roll_deg',
         '_after_pitch_deg',
         '_after_yaw_deg',
-        '_offset_x',
-        '_offset_y',
-        '_offset_yaw_deg',
     ]
 
     _fields_and_field_types = {
@@ -113,9 +110,6 @@ class CalibStatus(metaclass=Metaclass_CalibStatus):
         'after_roll_deg': 'float',
         'after_pitch_deg': 'float',
         'after_yaw_deg': 'float',
-        'offset_x': 'float',
-        'offset_y': 'float',
-        'offset_yaw_deg': 'float',
     }
 
     SLOT_TYPES = (
@@ -130,9 +124,6 @@ class CalibStatus(metaclass=Metaclass_CalibStatus):
         rosidl_parser.definition.BasicType('float'),  # noqa: E501
         rosidl_parser.definition.BasicType('float'),  # noqa: E501
         rosidl_parser.definition.BasicType('int32'),  # noqa: E501
-        rosidl_parser.definition.BasicType('float'),  # noqa: E501
-        rosidl_parser.definition.BasicType('float'),  # noqa: E501
-        rosidl_parser.definition.BasicType('float'),  # noqa: E501
         rosidl_parser.definition.BasicType('float'),  # noqa: E501
         rosidl_parser.definition.BasicType('float'),  # noqa: E501
         rosidl_parser.definition.BasicType('float'),  # noqa: E501
@@ -175,9 +166,6 @@ class CalibStatus(metaclass=Metaclass_CalibStatus):
         self.after_roll_deg = kwargs.get('after_roll_deg', float())
         self.after_pitch_deg = kwargs.get('after_pitch_deg', float())
         self.after_yaw_deg = kwargs.get('after_yaw_deg', float())
-        self.offset_x = kwargs.get('offset_x', float())
-        self.offset_y = kwargs.get('offset_y', float())
-        self.offset_yaw_deg = kwargs.get('offset_yaw_deg', float())
 
     def __repr__(self):
         typename = self.__class__.__module__.split('.')
@@ -253,12 +241,6 @@ class CalibStatus(metaclass=Metaclass_CalibStatus):
         if self.after_pitch_deg != other.after_pitch_deg:
             return False
         if self.after_yaw_deg != other.after_yaw_deg:
-            return False
-        if self.offset_x != other.offset_x:
-            return False
-        if self.offset_y != other.offset_y:
-            return False
-        if self.offset_yaw_deg != other.offset_yaw_deg:
             return False
         return True
 
@@ -600,48 +582,3 @@ class CalibStatus(metaclass=Metaclass_CalibStatus):
             assert not (value < -3.402823466e+38 or value > 3.402823466e+38) or math.isinf(value), \
                 "The 'after_yaw_deg' field must be a float in [-3.402823466e+38, 3.402823466e+38]"
         self._after_yaw_deg = value
-
-    @builtins.property
-    def offset_x(self):
-        """Message field 'offset_x'."""
-        return self._offset_x
-
-    @offset_x.setter
-    def offset_x(self, value):
-        if __debug__:
-            assert \
-                isinstance(value, float), \
-                "The 'offset_x' field must be of type 'float'"
-            assert not (value < -3.402823466e+38 or value > 3.402823466e+38) or math.isinf(value), \
-                "The 'offset_x' field must be a float in [-3.402823466e+38, 3.402823466e+38]"
-        self._offset_x = value
-
-    @builtins.property
-    def offset_y(self):
-        """Message field 'offset_y'."""
-        return self._offset_y
-
-    @offset_y.setter
-    def offset_y(self, value):
-        if __debug__:
-            assert \
-                isinstance(value, float), \
-                "The 'offset_y' field must be of type 'float'"
-            assert not (value < -3.402823466e+38 or value > 3.402823466e+38) or math.isinf(value), \
-                "The 'offset_y' field must be a float in [-3.402823466e+38, 3.402823466e+38]"
-        self._offset_y = value
-
-    @builtins.property
-    def offset_yaw_deg(self):
-        """Message field 'offset_yaw_deg'."""
-        return self._offset_yaw_deg
-
-    @offset_yaw_deg.setter
-    def offset_yaw_deg(self, value):
-        if __debug__:
-            assert \
-                isinstance(value, float), \
-                "The 'offset_yaw_deg' field must be of type 'float'"
-            assert not (value < -3.402823466e+38 or value > 3.402823466e+38) or math.isinf(value), \
-                "The 'offset_yaw_deg' field must be a float in [-3.402823466e+38, 3.402823466e+38]"
-        self._offset_yaw_deg = value

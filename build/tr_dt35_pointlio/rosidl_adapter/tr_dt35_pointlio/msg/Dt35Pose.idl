@@ -52,7 +52,7 @@ module tr_dt35_pointlio {
       double lambda_min;
 
       @verbatim (language="comment", text=
-        "当前所处功能区：start/retry/pick_top/pick_pearl/pick_base/corridor")
+        "当前所处功能区：start/retry/pick_top")
       string region;
     };
   };

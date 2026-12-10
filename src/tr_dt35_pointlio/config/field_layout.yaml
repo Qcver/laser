@@ -58,14 +58,16 @@ circles:
 # speed_max : 该区域内允许触发纠偏的最大线速度 [m/s]
 # mode      : override = 用 DT35 硬覆盖 x,y,ψ；fuse = 门限融合
 regions:
-  # 取塔顶：第一公共区（1200x1200）在场地南侧，红队 y >= 0 那半边，外扩 0.35 m
+  # 取塔顶：第一公共区（1200x1200）在场地南侧
+  # mode: fuse（默认，本地 C 逐帧微调）；改成 override 可下发 /tr/reanchor 硬覆盖，
+  # 此时用更严的 override_gate_xy=0.35 m / override_gate_yaw_deg=5° 兜底。
   pick_top:
-    polygon: [[-5.5, 0.05], [-3.95, 0.05], [-3.95, 0.95], [-5.5, 0.95]]
-    speed_max: 0.20
-    mode: fuse
+    polygon: [[-5.5, 0.05], [-3, 0.05], [-3, 2.5], [-5.5, 2.5]]
+    speed_max: 0.50
+    mode: override
 
 # 【已删除】pick_pearl / pick_base / corridor
 #   1) 取宝珠、取塔基：储存区可能被塔基遮挡，DT35 解大概率失败，不做纠偏；
-#   2) 狭长过道：DT35 量程只有 6 m，过道两端墙距超过量程，几何不足；
+#   2) 狭长过道：DT35 量程只有 5 m，过道两端墙距超过量程，几何不足；
 #   因此这三处只保留雷达位姿（离开校准区后雷达仍是重锚过的绝对位姿）。
 

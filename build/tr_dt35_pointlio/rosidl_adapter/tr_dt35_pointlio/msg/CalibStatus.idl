@@ -67,14 +67,6 @@ module tr_dt35_pointlio {
       float after_pitch_deg;
 
       float after_yaw_deg;
-
-      @verbatim (language="comment", text=
-        "输出相对“未纠偏雷达位姿”的累计修正量（不是相邻两帧的差）")
-      float offset_x;
-
-      float offset_y;
-
-      float offset_yaw_deg;
     };
   };
 };

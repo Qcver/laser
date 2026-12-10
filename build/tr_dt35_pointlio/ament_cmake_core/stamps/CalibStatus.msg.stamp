@@ -29,8 +29,3 @@ float32 after_z
 float32 after_roll_deg
 float32 after_pitch_deg
 float32 after_yaw_deg
-
-# 输出相对“未纠偏雷达位姿”的累计修正量（不是相邻两帧的差）
-float32 offset_x
-float32 offset_y
-float32 offset_yaw_deg

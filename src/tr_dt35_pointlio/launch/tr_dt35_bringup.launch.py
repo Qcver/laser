@@ -126,9 +126,12 @@ def generate_launch_description():
             # 雷达安装外参（沿用 lio_naver 的标定值，换车要重标）
             "mount_roll_deg": 0.0,
             "mount_pitch_deg": 0.0,
-            "mount_yaw_deg": 58.0,
-            "lidar_x": 0.1945,
-            "lidar_y": 0.0715,
+            # 雷达安装 yaw：用 chassis_position_log.csv 的 2.7 m 直行标定。
+            # 标定时该节点 mount_yaw=0，直行沿底盘 +y 2.7 m，日志却沿 -x 走了 2.70 m，
+            # 说明真实安装 yaw ≈ 90度
+            "mount_yaw_deg": 90,
+            "lidar_x": 0.196,
+            "lidar_y": 0.072,
             "lidar_z": 0.047,
             "trim_x": -0.011,
             "trim_y": -0.02329,

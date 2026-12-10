@@ -278,33 +278,6 @@ bool tr_dt35_pointlio__msg__calib_status__convert_from_py(PyObject * _pymsg, voi
     ros_message->after_yaw_deg = (float)PyFloat_AS_DOUBLE(field);
     Py_DECREF(field);
   }
-  {  // offset_x
-    PyObject * field = PyObject_GetAttrString(_pymsg, "offset_x");
-    if (!field) {
-      return false;
-    }
-    assert(PyFloat_Check(field));
-    ros_message->offset_x = (float)PyFloat_AS_DOUBLE(field);
-    Py_DECREF(field);
-  }
-  {  // offset_y
-    PyObject * field = PyObject_GetAttrString(_pymsg, "offset_y");
-    if (!field) {
-      return false;
-    }
-    assert(PyFloat_Check(field));
-    ros_message->offset_y = (float)PyFloat_AS_DOUBLE(field);
-    Py_DECREF(field);
-  }
-  {  // offset_yaw_deg
-    PyObject * field = PyObject_GetAttrString(_pymsg, "offset_yaw_deg");
-    if (!field) {
-      return false;
-    }
-    assert(PyFloat_Check(field));
-    ros_message->offset_yaw_deg = (float)PyFloat_AS_DOUBLE(field);
-    Py_DECREF(field);
-  }
 
   return true;
 }
@@ -589,39 +562,6 @@ PyObject * tr_dt35_pointlio__msg__calib_status__convert_to_py(void * raw_ros_mes
     field = PyFloat_FromDouble(ros_message->after_yaw_deg);
     {
       int rc = PyObject_SetAttrString(_pymessage, "after_yaw_deg", field);
-      Py_DECREF(field);
-      if (rc) {
-        return NULL;
-      }
-    }
-  }
-  {  // offset_x
-    PyObject * field = NULL;
-    field = PyFloat_FromDouble(ros_message->offset_x);
-    {
-      int rc = PyObject_SetAttrString(_pymessage, "offset_x", field);
-      Py_DECREF(field);
-      if (rc) {
-        return NULL;
-      }
-    }
-  }
-  {  // offset_y
-    PyObject * field = NULL;
-    field = PyFloat_FromDouble(ros_message->offset_y);
-    {
-      int rc = PyObject_SetAttrString(_pymessage, "offset_y", field);
-      Py_DECREF(field);
-      if (rc) {
-        return NULL;
-      }
-    }
-  }
-  {  // offset_yaw_deg
-    PyObject * field = NULL;
-    field = PyFloat_FromDouble(ros_message->offset_yaw_deg);
-    {
-      int rc = PyObject_SetAttrString(_pymessage, "offset_yaw_deg", field);
       Py_DECREF(field);
       if (rc) {
         return NULL;

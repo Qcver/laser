@@ -90,6 +90,11 @@ public:
     max_override_xy_ = this->declare_parameter<double>("max_override_xy", 1.5);
     max_override_yaw_ = deg2rad(
       this->declare_parameter<double>("max_override_yaw_deg", 30.0));
+    // 非 start/retry 区域若切到 override（例如 pick_top），用更严的门限，
+    // 防止一次被塔基带偏的解把整场基准拉走。
+    override_gate_xy_ = this->declare_parameter<double>("override_gate_xy", 0.35);
+    override_gate_yaw_ = deg2rad(
+      this->declare_parameter<double>("override_gate_yaw_deg", 5.0));
 
     // 重锚：把 DT35 解出的位姿发给雷达节点，由雷达在自己变换链里覆盖初值
     reanchor_topic_ = this->declare_parameter<std::string>("reanchor_topic", "/tr/reanchor");
@@ -329,17 +334,26 @@ private:
       mode = region->mode;
     }
 
-    if (!active || !dt35_ok) {
+    if (!active) {
+      // 离开区域 / 速度或航向条件不满足：清空确认窗口并重新武装硬校准
       event_active_ = false;
       trigger_.clear();
       confirm_samples_.clear();
       confirm_trigger_.clear();
-      hard_latched_ = false;  // 离开区域/条件不满足后重新武装硬校准
+      hard_latched_ = false;
+      return;
+    }
+    if (!dt35_ok) {
+      // DT35 短暂掉帧（贴盲区、解算失败）不解除 latch，
+      // 否则恢复后会原地又触发一次 retry，造成无意义的二次重锚。
+      event_active_ = false;
+      trigger_.clear();
+      confirm_samples_.clear();
+      confirm_trigger_.clear();
       return;
     }
 
     event_active_ = true;
-    trigger_ = trigger;
 
     const Pose2D target{dt35_->x, dt35_->y, deg2rad(dt35_->yaw_deg)};
     if (mode == "override") {
@@ -404,14 +418,19 @@ private:
       return;  // 解算还不稳定，继续等
     }
 
-    // 合理性校验：DT35 解与雷达差太多，说明解算本身有问题，宁可不改
+    // 合理性校验：DT35 解与雷达差太多，说明解算本身有问题，宁可不改。
+    // start/retry 是整场锚点，允许 1.5 m / 30°；其它区域（如 pick_top 切 override）
+    // 用更严的 0.35 m / 5°，避免被塔基遮挡的错解把基准拉走。
+    const bool startup = (trigger == "start" || trigger == "retry");
+    const double gate_xy = startup ? max_override_xy_ : override_gate_xy_;
+    const double gate_yaw = startup ? max_override_yaw_ : override_gate_yaw_;
     const double dxy = std::hypot(mx - raw.x, my - raw.y);
     const double dth = std::fabs(wrapAngle(myaw - raw.yaw));
-    if (dxy > max_override_xy_ || dth > max_override_yaw_) {
+    if (dxy > gate_xy || dth > gate_yaw) {
       RCLCPP_WARN_THROTTLE(
         this->get_logger(), *this->get_clock(), 2000,
         "[硬校准被拒] trigger=%s DT35 与雷达差 %.2f m / %.1f deg，超过 %.2f m / %.1f deg，保持雷达位姿",
-        trigger.c_str(), dxy, rad2deg(dth), max_override_xy_, rad2deg(max_override_yaw_));
+        trigger.c_str(), dxy, rad2deg(dth), gate_xy, rad2deg(gate_yaw));
       confirm_samples_.clear();  // 丢弃这批样本，等下一批再判
       confirm_trigger_.clear();
       return;
@@ -421,6 +440,7 @@ private:
     const bool first = !calibrated_;
     calibrated_ = true;
     hard_latched_ = true;
+    trigger_ = trigger;  // 只有真正下发重锚时才更新状态里的 trigger
     confirm_samples_.clear();
     confirm_trigger_.clear();
 
@@ -511,6 +531,7 @@ private:
       C_.y *= k;
     }
     C_.yaw = std::clamp(C_.yaw, -max_fuse_yaw_, max_fuse_yaw_);
+    trigger_ = trigger;  // 只有真正应用融合时才更新触发来源
   }
 
   // ---------------- 输出 ----------------
@@ -643,10 +664,6 @@ private:
     msg.after_pitch_deg = static_cast<float>(rad2deg(pitch));
     msg.after_yaw_deg = static_cast<float>(rad2deg(out.yaw));
 
-    msg.offset_x = static_cast<float>(out.x - raw.x);
-    msg.offset_y = static_cast<float>(out.y - raw.y);
-    msg.offset_yaw_deg = static_cast<float>(rad2deg(wrapAngle(out.yaw - raw.yaw)));
-
     status_pub_->publish(msg);
   }
 
@@ -720,6 +737,8 @@ private:
   double max_step_yaw_{0.0035};
   double max_fuse_xy_{0.6};
   double max_fuse_yaw_{0.175};
+  double override_gate_xy_{0.35};
+  double override_gate_yaw_{0.0873};
 
   // ---- 状态 ----
   Pose2D C_{0.0, 0.0, 0.0};  // 纠偏变换：P_out = C ∘ P_raw

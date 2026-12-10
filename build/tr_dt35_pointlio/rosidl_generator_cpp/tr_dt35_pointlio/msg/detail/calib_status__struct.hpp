@@ -66,9 +66,6 @@ struct CalibStatus_
       this->after_roll_deg = 0.0f;
       this->after_pitch_deg = 0.0f;
       this->after_yaw_deg = 0.0f;
-      this->offset_x = 0.0f;
-      this->offset_y = 0.0f;
-      this->offset_yaw_deg = 0.0f;
     }
   }
 
@@ -102,9 +99,6 @@ struct CalibStatus_
       this->after_roll_deg = 0.0f;
       this->after_pitch_deg = 0.0f;
       this->after_yaw_deg = 0.0f;
-      this->offset_x = 0.0f;
-      this->offset_y = 0.0f;
-      this->offset_yaw_deg = 0.0f;
     }
   }
 
@@ -178,15 +172,6 @@ struct CalibStatus_
   using _after_yaw_deg_type =
     float;
   _after_yaw_deg_type after_yaw_deg;
-  using _offset_x_type =
-    float;
-  _offset_x_type offset_x;
-  using _offset_y_type =
-    float;
-  _offset_y_type offset_y;
-  using _offset_yaw_deg_type =
-    float;
-  _offset_yaw_deg_type offset_yaw_deg;
 
   // setters for named parameter idiom
   Type & set__header(
@@ -327,24 +312,6 @@ struct CalibStatus_
     this->after_yaw_deg = _arg;
     return *this;
   }
-  Type & set__offset_x(
-    const float & _arg)
-  {
-    this->offset_x = _arg;
-    return *this;
-  }
-  Type & set__offset_y(
-    const float & _arg)
-  {
-    this->offset_y = _arg;
-    return *this;
-  }
-  Type & set__offset_yaw_deg(
-    const float & _arg)
-  {
-    this->offset_yaw_deg = _arg;
-    return *this;
-  }
 
   // constant declarations
 
@@ -455,15 +422,6 @@ struct CalibStatus_
       return false;
     }
     if (this->after_yaw_deg != other.after_yaw_deg) {
-      return false;
-    }
-    if (this->offset_x != other.offset_x) {
-      return false;
-    }
-    if (this->offset_y != other.offset_y) {
-      return false;
-    }
-    if (this->offset_yaw_deg != other.offset_yaw_deg) {
       return false;
     }
     return true;

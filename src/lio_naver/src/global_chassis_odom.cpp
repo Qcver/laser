@@ -13,8 +13,8 @@
 //   2 全局偏置：锚定之后再左乘常量 A = ( Rz(map_yaw_deg), (map_x,map_y,map_z) )
 //        T_out = A * anchor * T_WC
 //      使开机瞬间底盘中心 = (map_x, map_y, map_z)、航向 = map_yaw_deg
-//   3 twist 杠杆臂补偿：Point-LIO 的 twist.linear 是 body(IMU) 系下 body 原点的速度，
-//      先转到世界系，再给底盘中心补上 ω × r 项
+//   3 twist 杠杆臂补偿：Point-LIO 的 twist.linear 是世界系下 body 原点的速度，
+//      直接给底盘中心补上 ω × r 项后再转到 map 系；角速度仍是 body 系
 //
 // 变换链：
 //   R_BC  = Rz(-90°) * RPY(mount_roll, mount_pitch, mount_yaw)
@@ -86,10 +86,10 @@ public:
     }
 
     // ---------------- 安装姿态（已标定值）----------------
-    // 直行标定：车头方向与 body x 轴相差约 58°
+    // 2.7 m 直行标定：车头方向与 body x 轴相差约 90.3°
     mount_roll_deg_ = this->declare_parameter<double>("mount_roll_deg", 0.0);
     mount_pitch_deg_ = this->declare_parameter<double>("mount_pitch_deg", 0.0);
-    mount_yaw_deg_ = this->declare_parameter<double>("mount_yaw_deg", 58.0);
+    mount_yaw_deg_ = this->declare_parameter<double>("mount_yaw_deg", 90.3);
 
     // ---------------- 雷达中心在底盘系中的实测坐标（米，x 右 / y 前 / z 上）----------------
     lidar_x_ = this->declare_parameter<double>("lidar_x", 0.138);
@@ -220,14 +220,12 @@ private:
     output_ = A_ * (anchor_ * T_WC);
 
     if (convert_twist_) {
-      // Point-LIO 的 twist.linear 是 body(IMU) 系线速度（符合 REP-103），
-      // 且是 **body(IMU) 原点**的速度；twist.angular 也是 body 系角速度。
+      // Point-LIO 的 twist.linear 是 **世界系（camera_init）** 下 body 原点的速度，
+      // twist.angular 是 body 系角速度。线速度无需再乘 R_WB，直接补杠杆臂后转到 map。
       const auto & lin = msg->twist.twist.linear;
       const auto & ang = msg->twist.twist.angular;
       const tf2::Vector3 omega_B(ang.x, ang.y, ang.z);
-      // 先转回世界系，再做杠杆臂补偿和 map 系旋转
-      tf2::Vector3 v_center_W = tf2::quatRotate(
-        q_WB, tf2::Vector3(lin.x, lin.y, lin.z));
+      tf2::Vector3 v_center_W(lin.x, lin.y, lin.z);
 
       if (compensate_lever_arm_) {
         // r = R_WB * t_BC  : 底盘中心相对 body 原点在 W 中的位置

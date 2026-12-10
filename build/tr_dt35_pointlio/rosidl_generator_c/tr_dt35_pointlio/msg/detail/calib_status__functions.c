@@ -59,9 +59,6 @@ tr_dt35_pointlio__msg__CalibStatus__init(tr_dt35_pointlio__msg__CalibStatus * ms
   // after_roll_deg
   // after_pitch_deg
   // after_yaw_deg
-  // offset_x
-  // offset_y
-  // offset_yaw_deg
   return true;
 }
 
@@ -97,9 +94,6 @@ tr_dt35_pointlio__msg__CalibStatus__fini(tr_dt35_pointlio__msg__CalibStatus * ms
   // after_roll_deg
   // after_pitch_deg
   // after_yaw_deg
-  // offset_x
-  // offset_y
-  // offset_yaw_deg
 }
 
 bool
@@ -206,18 +200,6 @@ tr_dt35_pointlio__msg__CalibStatus__are_equal(const tr_dt35_pointlio__msg__Calib
   if (lhs->after_yaw_deg != rhs->after_yaw_deg) {
     return false;
   }
-  // offset_x
-  if (lhs->offset_x != rhs->offset_x) {
-    return false;
-  }
-  // offset_y
-  if (lhs->offset_y != rhs->offset_y) {
-    return false;
-  }
-  // offset_yaw_deg
-  if (lhs->offset_yaw_deg != rhs->offset_yaw_deg) {
-    return false;
-  }
   return true;
 }
 
@@ -287,12 +269,6 @@ tr_dt35_pointlio__msg__CalibStatus__copy(
   output->after_pitch_deg = input->after_pitch_deg;
   // after_yaw_deg
   output->after_yaw_deg = input->after_yaw_deg;
-  // offset_x
-  output->offset_x = input->offset_x;
-  // offset_y
-  output->offset_y = input->offset_y;
-  // offset_yaw_deg
-  output->offset_yaw_deg = input->offset_yaw_deg;
   return true;
 }
 

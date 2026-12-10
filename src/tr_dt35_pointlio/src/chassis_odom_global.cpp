@@ -105,7 +105,7 @@ public:
     // ---------------- 雷达安装外参（与 lio_naver 标定值一致）----------------
     mount_roll_deg_ = this->declare_parameter<double>("mount_roll_deg", 0.0);
     mount_pitch_deg_ = this->declare_parameter<double>("mount_pitch_deg", 0.0);
-    mount_yaw_deg_ = this->declare_parameter<double>("mount_yaw_deg", 58.0);
+    mount_yaw_deg_ = this->declare_parameter<double>("mount_yaw_deg", 90.3);
     lidar_x_ = this->declare_parameter<double>("lidar_x", 0.138);
     lidar_y_ = this->declare_parameter<double>("lidar_y", 0.277);
     lidar_z_ = this->declare_parameter<double>("lidar_z", 0.047);
@@ -232,11 +232,12 @@ private:
     output_ = R_ * A_ * anchor_ * T_WC_;
 
     if (convert_twist_) {
-      // Point-LIO 的 twist 是 body(IMU) 原点在 body 系下的速度/角速度
+      // Point-LIO 的 twist.linear 是 **世界系（camera_init）** 下 body 原点的速度，
+      // twist.angular 是 body 系角速度。线速度不需要再乘 R_WB，直接补杠杆臂后转到 map。
       const auto & lin = msg->twist.twist.linear;
       const auto & ang = msg->twist.twist.angular;
       const tf2::Vector3 omega_B(ang.x, ang.y, ang.z);
-      tf2::Vector3 v_center_W = tf2::quatRotate(q_WB, tf2::Vector3(lin.x, lin.y, lin.z));
+      tf2::Vector3 v_center_W(lin.x, lin.y, lin.z);
 
       if (compensate_lever_arm_) {
         const tf2::Vector3 r_arm_W = tf2::quatRotate(q_WB, T_BC_.getOrigin());

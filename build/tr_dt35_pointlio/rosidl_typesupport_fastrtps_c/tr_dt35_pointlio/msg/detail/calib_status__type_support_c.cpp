@@ -208,21 +208,6 @@ static bool _CalibStatus__cdr_serialize(
     cdr << ros_message->after_yaw_deg;
   }
 
-  // Field name: offset_x
-  {
-    cdr << ros_message->offset_x;
-  }
-
-  // Field name: offset_y
-  {
-    cdr << ros_message->offset_y;
-  }
-
-  // Field name: offset_yaw_deg
-  {
-    cdr << ros_message->offset_yaw_deg;
-  }
-
   return true;
 }
 
@@ -387,21 +372,6 @@ static bool _CalibStatus__cdr_deserialize(
     cdr >> ros_message->after_yaw_deg;
   }
 
-  // Field name: offset_x
-  {
-    cdr >> ros_message->offset_x;
-  }
-
-  // Field name: offset_y
-  {
-    cdr >> ros_message->offset_y;
-  }
-
-  // Field name: offset_yaw_deg
-  {
-    cdr >> ros_message->offset_yaw_deg;
-  }
-
   return true;
 }  // NOLINT(readability/fn_size)
 
@@ -548,24 +518,6 @@ size_t get_serialized_size_tr_dt35_pointlio__msg__CalibStatus(
   // field.name after_yaw_deg
   {
     size_t item_size = sizeof(ros_message->after_yaw_deg);
-    current_alignment += item_size +
-      eprosima::fastcdr::Cdr::alignment(current_alignment, item_size);
-  }
-  // field.name offset_x
-  {
-    size_t item_size = sizeof(ros_message->offset_x);
-    current_alignment += item_size +
-      eprosima::fastcdr::Cdr::alignment(current_alignment, item_size);
-  }
-  // field.name offset_y
-  {
-    size_t item_size = sizeof(ros_message->offset_y);
-    current_alignment += item_size +
-      eprosima::fastcdr::Cdr::alignment(current_alignment, item_size);
-  }
-  // field.name offset_yaw_deg
-  {
-    size_t item_size = sizeof(ros_message->offset_yaw_deg);
     current_alignment += item_size +
       eprosima::fastcdr::Cdr::alignment(current_alignment, item_size);
   }
@@ -798,30 +750,6 @@ size_t max_serialized_size_tr_dt35_pointlio__msg__CalibStatus(
     current_alignment += array_size * sizeof(uint32_t) +
       eprosima::fastcdr::Cdr::alignment(current_alignment, sizeof(uint32_t));
   }
-  // member: offset_x
-  {
-    size_t array_size = 1;
-
-    last_member_size = array_size * sizeof(uint32_t);
-    current_alignment += array_size * sizeof(uint32_t) +
-      eprosima::fastcdr::Cdr::alignment(current_alignment, sizeof(uint32_t));
-  }
-  // member: offset_y
-  {
-    size_t array_size = 1;
-
-    last_member_size = array_size * sizeof(uint32_t);
-    current_alignment += array_size * sizeof(uint32_t) +
-      eprosima::fastcdr::Cdr::alignment(current_alignment, sizeof(uint32_t));
-  }
-  // member: offset_yaw_deg
-  {
-    size_t array_size = 1;
-
-    last_member_size = array_size * sizeof(uint32_t);
-    current_alignment += array_size * sizeof(uint32_t) +
-      eprosima::fastcdr::Cdr::alignment(current_alignment, sizeof(uint32_t));
-  }
 
   size_t ret_val = current_alignment - initial_alignment;
   if (is_plain) {
@@ -831,7 +759,7 @@ size_t max_serialized_size_tr_dt35_pointlio__msg__CalibStatus(
     using DataType = tr_dt35_pointlio__msg__CalibStatus;
     is_plain =
       (
-      offsetof(DataType, offset_yaw_deg) +
+      offsetof(DataType, after_yaw_deg) +
       last_member_size
       ) == ret_val;
   }

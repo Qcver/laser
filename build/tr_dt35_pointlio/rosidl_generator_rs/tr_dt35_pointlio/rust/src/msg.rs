@@ -41,7 +41,7 @@ pub struct Dt35Pose {
     /// 距离残差信息矩阵 J^T J 的最小特征值（可观性）
     pub lambda_min: f64,
 
-    /// 当前所处功能区：start/retry/pick_top/pick_pearl/pick_base/corridor
+    /// 当前所处功能区：start/retry/pick_top
     pub region: std::string::String,
 
 }
@@ -216,19 +216,6 @@ pub struct CalibStatus {
     #[allow(missing_docs)]
     pub after_yaw_deg: f32,
 
-    /// 输出相对“未纠偏雷达位姿”的累计修正量（不是相邻两帧的差）
-    pub offset_x: f32,
-
-
-    // This member is not documented.
-    #[allow(missing_docs)]
-    pub offset_y: f32,
-
-
-    // This member is not documented.
-    #[allow(missing_docs)]
-    pub offset_yaw_deg: f32,
-
 }
 
 
@@ -268,9 +255,6 @@ impl rosidl_runtime_rs::Message for CalibStatus {
         after_roll_deg: msg.after_roll_deg,
         after_pitch_deg: msg.after_pitch_deg,
         after_yaw_deg: msg.after_yaw_deg,
-        offset_x: msg.offset_x,
-        offset_y: msg.offset_y,
-        offset_yaw_deg: msg.offset_yaw_deg,
       }),
       std::borrow::Cow::Borrowed(msg) => std::borrow::Cow::Owned(Self::RmwMsg {
         header: std_msgs::msg::Header::into_rmw_message(std::borrow::Cow::Borrowed(&msg.header)).into_owned(),
@@ -296,9 +280,6 @@ impl rosidl_runtime_rs::Message for CalibStatus {
       after_roll_deg: msg.after_roll_deg,
       after_pitch_deg: msg.after_pitch_deg,
       after_yaw_deg: msg.after_yaw_deg,
-      offset_x: msg.offset_x,
-      offset_y: msg.offset_y,
-      offset_yaw_deg: msg.offset_yaw_deg,
       })
     }
   }
@@ -328,9 +309,6 @@ impl rosidl_runtime_rs::Message for CalibStatus {
       after_roll_deg: msg.after_roll_deg,
       after_pitch_deg: msg.after_pitch_deg,
       after_yaw_deg: msg.after_yaw_deg,
-      offset_x: msg.offset_x,
-      offset_y: msg.offset_y,
-      offset_yaw_deg: msg.offset_yaw_deg,
     }
   }
 }

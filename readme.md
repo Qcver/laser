@@ -19,11 +19,17 @@ source ~/livox_ws/install/setup.bash
 source ~/point_lio/install/setup.bash
 ros2 launch point_lio mapping_mid360.launch.py
 
-# ③ 本项目的坐标换算
+# ③ 本项目：TR 的 DT35 解算 + 雷达重锚 + 最终位姿
 source ~/livox_ws/install/setup.bash
 source ~/point_lio/install/setup.bash
 source install/setup.bash
-ros2 launch lio_naver global_chassis_odom.launch.py
+ros2 launch tr_dt35_pointlio tr_dt35_bringup.launch.py
+```
+
+或者直接用一键脚本按顺序开三个终端（驱动 → Point-LIO → bringup）：
+
+```Shell
+cd ~/laser && ./start_tr.sh          # RVIZ=true ./start_tr.sh 可同时开 rviz
 ```
 
 # 零、基础概念：看懂本文需要的 5 件事
@@ -98,13 +104,14 @@ $$
 
 也就是：`/aft_mapped_to_init` 就是 $T_{WB}$，`/chassis/odom` 就是 $T_{chassis\_init,\ base\_link}$。
 
->  `aft_mapped` 这个名字不直观，但它指的就是**雷达壳体内的 IMU 原点**（Point-LIO 源码里点云用的 frame 名是 `body`，odom 用的是 `aft_mapped`，**两者是同一个物理刚体**）。
+> `aft_mapped` 这个名字不直观，但它指的就是**雷达壳体内的 IMU 原点**（Point-LIO 源码里点云用的 frame 名是 `body`，odom 用的是 `aft_mapped`，**两者是同一个物理刚体**）。
 > 本文为了和公式符号对上，统一把它叫 **body 系 $B$**；如果哪天想改名，改 Point-LIO 的 `odom_child_frame_id` 参数即可。
 
 TF 树上我们的节点在 `camera_init → aft_mapped` 这条链的**下游**，新发一条 `chassis_init → base_link`（或在全局方案里 `map → base_link`）。
 
->  本项目使用的 Point-LIO fork 中，`twist` **符合 REP-103**：`twist.linear` 与 `twist.angular` 都写在 child 系（body/IMU）里。
-> 本节点需要先把线速度乘 $R_{WB}$ 转回世界系，再乘 `anchor_` 搬到 `chassis_init`；角速度直接乘 `q_CB_` 搬到底盘系。
+> 本项目使用的 Point-LIO fork 中，`twist.linear` 是**世界系（camera_init）** 下 body 原点的速度，
+> `twist.angular` 是 body 系角速度（这一点与 REP-103 的“都写在 child 系”不同，是上游刻意保留的本项目约定）。
+> 本节点直接把线速度乘 `anchor_` 搬到 `chassis_init`；角速度乘 `q_CB_` 搬到底盘系。
 > 这就是第 5 节里 linear 要多乘一级旋转的原因。
 
 ## 0.6 公式速查（背下这三条就够用）
@@ -181,7 +188,7 @@ $$
 x=d\cos\varphi\cos\theta,\qquad y=d\cos\varphi\sin\theta,\qquad z=d\sin\varphi
 $$
 
->  **注意竖直视场是不对称的**：−7°（下）到 +52°（上）。而且官方手册明确写了"**越靠视场上沿，有效量程越短**"。装车时如果把"宽的那一半"朝下装，近处远处的覆盖全都不对。
+> **注意竖直视场是不对称的**：−7°（下）到 +52°（上）。而且官方手册明确写了"**越靠视场上沿，有效量程越短**"。装车时如果把"宽的那一半"朝下装，近处远处的覆盖全都不对。
 
 ## 1.2 非重复扫描：Mid-360 的独门功夫（也是必须用 Point-LIO 的原因）
 
@@ -214,7 +221,7 @@ $$
 | 内置 IMU        | ICM40609                                                             | 就是`body` / `aft_mapped` 系对应的数据源                                          |
 | 误报率          | < 0.01% @100 klx                                                     | 高反光/镜面/雨雾仍会有零星噪点                                                        |
 
->  **本项目实际跑的驱动配置**（`livox_ros_driver2/launch_ROS2/msg_MID360_launch.py`）：`xfer_format = 1`（自定义点云格式，不是标准 PointCloud2）、`publish_freq = 10.0`、`frame_id = livox_frame`。
+> **本项目实际跑的驱动配置**（`livox_ros_driver2/launch_ROS2/msg_MID360_launch.py`）：`xfer_format = 1`（自定义点云格式，不是标准 PointCloud2）、`publish_freq = 10.0`、`frame_id = livox_frame`。
 > Point-LIO 的 `lidar_type: 1` 就是为了走这个自定义格式的分支，**两者必须配套**。
 > 时间戳方面：雷达点云和 IMU 数据都来自**雷达内部时钟**（IMU 是雷达内置的），所以点云与 IMU 天然在同一条时间轴上——表里写的 PTPv2 是"要和主机/其他传感器对齐"时才需要的选项。
 
@@ -271,8 +278,8 @@ $$
 3. 摆世界系：`gravity_align: true` + `gravity: [0, 0, −9.81]` ⇒ 求一个**最小旋转**把 body 的 z 轴掰到重力反方向 ⇒ **$W$（`camera_init`）z 轴朝上**；x / y 轴则"继承"开机瞬间 body 的朝向（最小旋转不引入多余偏航）。
 4. 用**第一帧**下采样后的点建**初始 ikd-Tree 地图**（判据 `init_map_size: 10` 只是"至少 10 个点"，而一帧下采样后就有几千个点，所以等价于"第一帧即可"）；**在地图建好之前不发布 odom，也不做任何更新**。
 
->  **"原点 = 开机位置、朝向 = 开机朝向"就是这么来的**，也是全文反复强调"`/aft_mapped_to_init` 的绝对值没意义、只有差分有意义"的根本原因（附录 C 第 1、2 条）。
->  上电到第一帧 odom 大约要 **0.5 s 初始化 + 1 帧建图（≈0.1 s）**，这段时间**车必须完全静止**，否则重力与零偏就被估歪了（与本节点 `anchor_samples` 要求静止是同一个道理）。
+> **"原点 = 开机位置、朝向 = 开机朝向"就是这么来的**，也是全文反复强调"`/aft_mapped_to_init` 的绝对值没意义、只有差分有意义"的根本原因（附录 C 第 1、2 条）。
+> 上电到第一帧 odom 大约要 **0.5 s 初始化 + 1 帧建图（≈0.1 s）**，这段时间**车必须完全静止**，否则重力与零偏就被估歪了（与本节点 `anchor_samples` 要求静止是同一个道理）。
 
 ### 1.5.2 一帧 100 ms 的主循环（顺序 = `laserMapping.cpp` 里的顺序）
 
@@ -286,7 +293,7 @@ flowchart TD
 ```
 
 - **①** 每个点的 `curvature` 字段被写成"它相对帧头的时刻（ms）"——这是后面"逐点解释"的前提。
-   **2026-10-24 修复了一处会破坏这个前提的 bug**：原实现在做时间戳连续性检查时参考 `pl_full[i-1]`，而 `point_filter_num > 1` 时该索引大多未被赋值（=0），导致帧内偏移 ≥1 ms 的点全部退化成同一个 `0.0041667 ms`，整帧在 `time_compressing` 里**塌缩成一个时间组**（丢失逐点语义，且量测矩阵变成 N×N、求解退化为 O(N³)）。现改为参考"上一个被保留的点"。实测 `point_filter_num=3` 时单帧更新耗时 **221 ms → 3.8 ms**（合成数据）。
+  **2026-10-24 修复了一处会破坏这个前提的 bug**：原实现在做时间戳连续性检查时参考 `pl_full[i-1]`，而 `point_filter_num > 1` 时该索引大多未被赋值（=0），导致帧内偏移 ≥1 ms 的点全部退化成同一个 `0.0041667 ms`，整帧在 `time_compressing` 里**塌缩成一个时间组**（丢失逐点语义，且量测矩阵变成 N×N、求解退化为 O(N³)）。现改为参考"上一个被保留的点"。实测 `point_filter_num=3` 时单帧更新耗时 **221 ms → 3.8 ms**（合成数据）。
 - **②** 点云按时间排序后分成若干**组**（`time_seq`，时间戳相同的点归为一组）；**组数 ≈ 每帧要做的更新次数**（下采样后通常几百~上千次）。
 - **⑤** `/aft_mapped_to_init` 是 `nav_msgs/Odometry`：`header.frame_id = camera_init`、`child_frame_id = aft_mapped`（Point-LIO 源码默认值，本 fork 未覆盖；本文为直观把它叫 **body 系 $B$**）。
   输出频率由 `publish_odometry_without_downsample` 决定：**本项目为 `false` ⇒ 每帧发一次（10 Hz）**；改成 `true` 会变成"每处理一组发一次"（几千 Hz 级，Point-LIO 的特色功能）。
@@ -312,7 +319,7 @@ flowchart TD
 | **IMU**（`h_model_IMU_output`，6 维） | 每个 IMU 样本（200 Hz）          | 残差 = $\omega_{IMU}-\omega_{est}-b_g$ 与 $a_{IMU}-a_{est}-b_a$ | 状态里的角速度、加速度、零偏               |
 | **LiDAR**（`h_model_output`，逐点）   | 每组点（本配置约几百~上千次/帧） | 残差 = 点到地图平面的距离                                           | **位置、姿态**（真正"定位"的那一步） |
 
->  **本项目 `use_imu_as_input: false` 的关键含义**：状态量里**自带 $\omega$ 和 $a$**（30 维），传播时用的是**上一时刻估计出来的** $\omega,a$；IMU 的原始读数只是通过上面那条量测通道"把估计值往读数上拉"。
+> **本项目 `use_imu_as_input: false` 的关键含义**：状态量里**自带 $\omega$ 和 $a$**（30 维），传播时用的是**上一时刻估计出来的** $\omega,a$；IMU 的原始读数只是通过上面那条量测通道"把估计值往读数上拉"。
 > 带来的好处：IMU 某根轴饱和时，`check_satu` 会把该轴残差置 0（不参与更新），而 $\omega,a$ 就靠先前估计值继续前推 —— **不会因为"读了一个饱和的假值"把姿态直接推飞**。这就是 Point-LIO 宣称能扛剧烈运动的原因。
 
 **它的"逐点"具体体现在哪：**
@@ -321,7 +328,7 @@ flowchart TD
 2. **代价**：一帧要跑几百~上千次"预测 + 更新"，这是吃 CPU 的主因。
 3. **不提取特征**：直接对原始点算"点到平面"残差（平面拟合阈值 `plane_thr`），既省算力又天然适配 Mid-360 这种无固定线束的数据。
 
->  **关于"迭代"这个名字**：iEKF 的迭代循环在 `esekfom.hpp` 里由 `maximum_iter` 控制，且 **`init_dyn_share_modified*()` 会把它重置为 1**。
+> **关于"迭代"这个名字**：iEKF 的迭代循环在 `esekfom.hpp` 里由 `maximum_iter` 控制，且 **`init_dyn_share_modified*()` 会把它重置为 1**。
 > 本项目通过 `max_iter` 参数在 init 之后显式设置（当前 **2**），启动日志会打印 `IEKF maximum_iter = N` 供核对。
 > 另外协方差**只在最后一轮迭代更新**：否则同一个量测会把 $P$ 收缩多次，导致滤波器过度自信（`max_iter=1` 时行为与旧版完全一致）。
 > Point-LIO 相对 FAST-LIO2 的"逐点"优势来自**每个点用自己的时间戳做预测**，与迭代次数无关。
@@ -355,7 +362,7 @@ $|r_i|$ 就是"这个点离地图里的墙有多远"——**位姿对了它就�
 
 通过筛选的点一起构成量测方程 $z = h(x)$，iEKF 据此对 30 维状态做一次修正（修正量通常很小，因为 IMU 预测只错一点点）。
 
->  **整套算法唯一在优化的东西**就是"所有点到其最近平面的距离之和最小"。
+> **整套算法唯一在优化的东西**就是"所有点到其最近平面的距离之和最小"。
 > 所以精度 ≈ 平面拟合的厘米级精度（见 1.3 的测距精度），再乘上"环境够不够立体"这个系数。
 
 ### 1.5.5 第④步：地图（ikd-Tree）怎么长出来
@@ -427,7 +434,7 @@ ros2 run tf2_ros tf2_echo camera_init aft_mapped   # 看 TF 是否与话题一�
 | Point-LIO              | 几何退化（长廊/空旷/对着单面墙）、初始化时车在动、`extrinsic` 配错（尤其 `extrinsic_T` 符号反了） | 尺度慢慢漂、转弯时跳变/地图重影、整条轨迹系统性偏斜          |
 | 本节点`chassis_odom` | 安装外参、轴系假设、anchor 不是在静止时取的                                                           | 每跑一次**重复出现同一个偏差**（见第三章"重复性"判据） |
 
->  **一句话记住链路的分工**：地面 → 雷达测点 → Point-LIO 算出"**相对开机的** body 位姿" → 本节点把它变成"**底盘中心在 chassis_init/map 中的**位姿 + 速度"。
+> **一句话记住链路的分工**：地面 → 雷达测点 → Point-LIO 算出"**相对开机的** body 位姿" → 本节点把它变成"**底盘中心在 chassis_init/map 中的**位姿 + 速度"。
 > 前两级的问题**不可能**靠 `mount_*` 修好；`mount_*` 只能修第四级。
 
 ---
@@ -502,7 +509,7 @@ $$
 - 再问"body 现在在世界 $W$ 的哪里？" → 答：$T_{WB}$（Point-LIO 给的）；
 - 串起来就是"底盘在世界里"。**右乘 = 把"子物体相对父物体"的固定外参往后面挂**。
 
->  记忆法：$T_{WB}$ 描述"我（body）在哪"，$T_{BC}$ 描述"我要挂上去的那个东西（底盘）相对我装在哪"。所以外参永远挂右边。
+> 记忆法：$T_{WB}$ 描述"我（body）在哪"，$T_{BC}$ 描述"我要挂上去的那个东西（底盘）相对我装在哪"。所以外参永远挂右边。
 
 ### 2.2 第二步 `anchor = T_WC(t0)⁻¹`：锚定到底做了什么
 
@@ -590,7 +597,7 @@ $$
 | -------------- | --------------- | -------------------- |
 | body x（前）   | `(0, +1, 0)`  | 前 →**+Y**   |
 | body y（左）   | `(-1, 0, 0)`  | 左 → −X（右是 +X） |
-| body z（上）   | `(0, 0, 1)`   | 上 → +Z            |
+| body z（上）   | `(0, 0, 1)`   | 上 → +Z             |
 
 所以**前 = +Y**，这是读数据时最重要的一条。
 
@@ -625,7 +632,7 @@ $$
 
 数值上两者的差别是"安装角绕着哪个坐标轴转 90°"，**仅仅在 mount 全为 0 时才完全相同**。
 
->  实际标定时你不需要纠结这个：`mount_roll/pitch/yaw` 三个参数本来就是"标出来"的，标定过程会自动吸收掉这层歧义。
+> 实际标定时你不需要纠结这个：`mount_roll/pitch/yaw` 三个参数本来就是"标出来"的，标定过程会自动吸收掉这层歧义。
 > 只要**标定和运行用同一套乘序**（也就是别改这行代码）就没问题。
 > 但如果你把这三个角当成"URDF 里描述的那个物理安装角"直接填进来，就要小心乘序对不上。
 
@@ -670,7 +677,7 @@ $$
 | 180°    | 2.0                                             |
 | 360°    | **0**（回到 ($0,0,0$)，因为 $R_M=I$） |
 
->  注意最后一行：**原地转一整圈回到原朝向时，$t_{BC}$ 的影响自动归零。**
+> 注意最后一行：**原地转一整圈回到原朝向时，$t_{BC}$ 的影响自动归零。**
 > 所以"转一圈位置回到原点"**只能证明 LIO 没漂**，**证明不了 `mount_x/y/z` 标对了**。
 > 要标 `mount_x/y/z`，必须**转到一个姿态就停下读读数**（例如转 90° 停住），看位置漂了多少。
 
@@ -678,29 +685,29 @@ $$
 
 ## 5. twist 的换算（两处不一样，别搞混）
 
-| 量                | 物理意义                               | 换算                        | 落到哪个系       |
-| ----------------- | -------------------------------------- | --------------------------- | ---------------- |
-| `twist.linear`  | Point-LIO 给的是 **body(IMU) 系**线速度 $v_B$ | 先 `q_WB` 得 $v_W$，再乘`anchor_.getRotation()` | `chassis_init` |
-| `twist.angular` | body 系角速度                          | 乘`q_CB_`                 | `base_link`    |
+| 量                | 物理意义                                              | 换算                                                  | 落到哪个系       |
+| ----------------- | ----------------------------------------------------- | ----------------------------------------------------- | ---------------- |
+| `twist.linear`  | Point-LIO 给的是 **世界系（camera_init）** 线速度 $v_W$ | 直接乘 `anchor_.getRotation()`（不再乘 `q_WB`） | `chassis_init` |
+| `twist.angular` | body 系角速度                                         | 乘`q_CB_`                                           | `base_link`    |
 
 一个已存在的近似：`linear` 用的是 **body(IMU) 原点**的速度，但 `pose` 输出的是**底盘中心**的位置。两者差的正是 $\omega\times(R_{WB}t_{BC})$ 杠杆项。纯直行、纯平移时无影响；绕圈/急转时 twist 和 pose 会不自洽。
 
 ### 5.1 为什么这两行的换算矩阵不一样
 
-因为**它们的源坐标系相同（都是 body 系），但要落的系不同**：
+因为**它们的源坐标系不同：线速度已在世界系，角速度仍在 body 系**：
 
-|                | pose                             | twist.linear              | twist.angular             |
-| -------------- | -------------------------------- | ------------------------- | ------------------------- |
-| Point-LIO 给的 | $T_{WB}$（body 在 W 中）       | body 系速度$v_B$       | body 系角速度$\omega_B$ |
-| 我们要的       | chassis_init 中 base_link 的位姿 | chassis_init 中的速度     | base_link 系中的角速度    |
-| 所以乘         | `anchor_`（整体）              | 先`q_WB`再`anchor_.getRotation()` | `q_CB_`                 |
+|                | pose                             | twist.linear                          | twist.angular             |
+| -------------- | -------------------------------- | ------------------------------------- | ------------------------- |
+| Point-LIO 给的 | $T_{WB}$（body 在 W 中）       | **世界系**速度$v_W$                 | body 系角速度$\omega_B$ |
+| 我们要的       | chassis_init 中 base_link 的位姿 | chassis_init 中的速度                 | base_link 系中的角速度    |
+| 所以乘         | `anchor_`（整体）              | `anchor_.getRotation()`             | `q_CB_`                 |
 
 拆开看两个旋转矩阵到底是什么：
 
-- `anchor_` 的旋转部分 $=R_{WC0}^{\mathsf T}=R_{BC}^{\mathsf T}R_{WB0}^{\mathsf T}$ → 它是"**世界系 → 启动时的底盘系**"，所以正好用来把 W 系的速度搬到 `chassis_init`（前提是先用 `q_WB` 把 $v_B$ 转成 $v_W$） 
-- `q_CB_` $=R_{BC}^{-1}=R_{C\leftarrow B}$ → "**body → 底盘**"，所以用来把 body 系角速度搬到底盘系 
+- `anchor_` 的旋转部分 $=R_{WC0}^{\mathsf T}=R_{BC}^{\mathsf T}R_{WB0}^{\mathsf T}$ → 它是"**世界系 → 启动时的底盘系**"，所以正好把 W 系速度搬到 `chassis_init`
+- `q_CB_` $=R_{BC}^{-1}=R_{C\leftarrow B}$ → "**body → 底盘**"，所以用来把 body 系角速度搬到底盘系
 
-**别把这两个乘混，也别漏掉 `q_WB`**：如果 `linear` 直接乘 `anchor_.getRotation()`（少了 $R_{WB}$，等于把 body 系速度当世界系），速度方向会随当前航向错位；如果 `angular` 误乘 `anchor_.getRotation()`（把 body 系角速度当世界系处理），转弯时会算错轴。
+**别把这两个乘混**：`linear` 若再乘一次 `q_WB`，等于把世界系速度又转了一次，方向会随航向错位；`angular` 若误乘 `anchor_.getRotation()`（把 body 系角速度当世界系处理），转弯时会算错轴。
 
 ### 5.2 杠杆项到底有多大（决定你要不要在意它）
 
@@ -730,7 +737,7 @@ $$
 
 | 观测                        | 期望                          | 若不对说明                                             |
 | --------------------------- | ----------------------------- | ------------------------------------------------------ |
-| `twist.linear`            | ≈`(0, v, 0)`（只有 +Y！）  | 出现`(v,0,0)` → 用了错误的旋转矩阵 / 轴系没转过来   |
+| `twist.linear`            | ≈`(0, v, 0)`（只有 +Y！）  | 出现`(v,0,0)` → 多乘了一次 `q_WB`，或轴系没转过来   |
 | `twist.angular`           | ≈`(0,0,0)`（直行不转）     | 有明显 yaw 分量 → 车真的在偏航，或外参 yaw 有明显误差 |
 | 原地自转时`twist.angular` | ≈`(0,0,ω)`（绕底盘 z 轴） | 出现 x/y 分量 →`q_CB_` 或安装角 roll/pitch 有问题   |
 
@@ -829,7 +836,7 @@ $$
 | **`mount_roll_deg`**           | $\Delta z$                                        | $\varepsilon_{roll}\approx-\arcsin(\Delta z/L)$，校正：$roll_{true}=roll_{est}+\arcsin(\Delta z/L)$                                                                                                                   |
 | **尺度一致性**                   | $\Delta y$ 的绝对值                               | 跟卷尺/标记量出来的实际位移比，%偏大偏小反映 Point-LIO 尺度或轮子打滑                                                                                                                                                     |
 | **直行是否真的直**               | 结束 yaw、$\Delta x$ 是否随距离**线性**增长 | 线性增长像外参 yaw 误差；跳变/不可复现像打滑或 LIO 漂移                                                                                                                                                                   |
-| **速度换算对不对**               | 直行中`twist.linear ≈ (0, v, 0)`，`angular≈0` | 验证 `q_WB` → `anchor_` 两级旋转 + `q_CB_` 那几行                                                                                                                                                                                   |
+| **速度换算对不对**               | 直行中`twist.linear ≈ (0, v, 0)`，`angular≈0` | 验证 `anchor_` 旋转 + `q_CB_` 那几行                                                                                                                                                                  |
 
 > 顺带说明一个常见误解：因为 `anchor` 已经把启动姿态归零，**$yaw$ 终值不反映绝对朝向**，只看变化量；`anchor_yaw_deg` 只加一个常值偏置，不影响轨迹形状。
 
@@ -922,20 +929,20 @@ $$
 
 | 量                                                  | 值                             | 说明                                                                            |
 | --------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------- |
-| 雷达**点云原点 O** 在**底盘系**中的坐标 | (0.138, 0.277, 0.047) m        | 底盘系 x右/y前/z上 → 雷达在底盘中心**右 13.8 cm、前 27.7 cm、上 4.7 cm** |
-| 开机时底盘中心在`map` 中的位姿                    | (0.5, 0.5, 0.153) m，yaw = 0° | 地图原点由这个数反推                                                            |
-| 安装 yaw                                            | 58.0°                         | 第 3 节标定所得，**本次改造后仍然有效**                                   |
+| 雷达**点云原点 O** 在**底盘系**中的坐标 | (0.1945, 0.0715, 0.047) m        | 底盘系 x右/y前/z上 → 当前 launch 的 `lidar_x/y/z`（旧文档的 0.138/0.277 已失效） |
+| 开机时底盘中心在`map` 中的位姿                    | (0.163, 0.375, 0.15) m，yaw = 0° | `lio_naver/global_chassis_odom.launch.py` 的 `map_*` 示例；tr 包用 `initial_x/y/z` |
+| 安装 yaw                                            | 90.3°                         | 2.7 m 直行标定（`chassis_position_log.csv`）；旧文档的 58° 已失效 |
 
 ## 2. 变换链（相对 `chassis_odom` 只多三级）
 
 **① 平移外参：由实测偏移推出 $t_{BC}$**
 
 $$
-t_{BC}=-R_{BC}\,d_C=-R_z(-90°+58°)\,(0.138,\,0.277,\,0.047)^{\mathsf T}
-=(-0.264,\,-0.162,\,-0.047)^{\mathsf T},\qquad |t_{BC}|=0.313\ \text{m}
+t_{BC}=-R_{BC}\,d_C=-R_z(-90°+90.3°)\,(0.1945,\,0.0715,\,0.047)^{\mathsf T}
+=(-0.1941,\,-0.0725,\,-0.047)^{\mathsf T},\qquad |t_{BC}|=0.213\ \text{m}
 $$
 
- **这里最容易错**：$R_{BC}$ 里含 58° 安装角，所以**不能**用"$mount_x=-d_前,\;mount_y=+d_右,\;mount_z=-d_上$"那条简化规则（那是不含安装角的特例）。节点的启动日志会把算出的 $t_{BC}$ 打出来，一眼可核对。
+ **这里最容易错**：$R_{BC}$ 里含 90.3° 安装角，所以**不能**用"$mount_x=-d_前,\;mount_y=+d_右,\;mount_z=-d_上$"那条简化规则（那是不含安装角的特例）。节点的启动日志会把算出的 $t_{BC}$ 打出来，一眼可核对。
 
 物理含义：$t_{BC}$ 是**底盘中心在 body 系中的坐标**，代码里 `T_BC` 的平移量必须用它。
 
@@ -945,16 +952,17 @@ $$
 T_{out}=A\cdot\bigl(anchor\cdot T_{WC}\bigr),\qquad A=\bigl(R_z(map\_yaw\_deg),\;(map\_x,map\_y,map\_z)\bigr)
 $$
 
-开机瞬间 $anchor\cdot T_{WC}=I$，所以输出恰为 $(0.5,0.5,0.2)$、yaw $=0$。
+开机瞬间 $anchor\cdot T_{WC}=I$，所以输出恰为 `(map_x, map_y, map_z)`、yaw $=0$（示例为 $(0.163,0.375,0.15)$）。
 
-**③ twist 杠杆臂补偿**（$\lvert t_{BC}\rvert=0.313$ m，自转 1 rad/s 就差值 0.31 m/s，必须补）
+**③ twist 杠杆臂补偿**（$\lvert t_{BC}\rvert=0.213$ m，自转 1 rad/s 就差值 0.21 m/s，必须补）
 
 $$
 \omega_W=R_{WB}\,\omega_B,\qquad
-v_{body,W}=R_{WB}\,v_B,\qquad
-v_{center,W}=v_{body,W}+\omega_W\times\bigl(R_{WB}\,t_{BC}\bigr),\qquad
+v_{center,W}=v_W+\omega_W\times\bigl(R_{WB}\,t_{BC}\bigr),\qquad
 v_{map}=R_{A\cdot anchor}\,v_{center,W}
 $$
+
+其中 $v_W$ 就是 Point-LIO 的 `twist.linear`（已经是世界系，**不要再乘 $R_{WB}$**）。
 
 注意最后一步是 $R_{A\cdot anchor}$（世界系 → `map`），**不是** $R_A$。
 
@@ -964,10 +972,10 @@ $$
 | -------------------------------------------- | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `output_odom_topic`                        | `/global/chassis_odom`                 | 输出话题                                                                                                                                                                                                          |
 | `map_frame_id` / `base_frame_id`         | `map` / `base_link`                  | 父系 / 子系（`base_link` 现在指**底盘中心**）                                                                                                                                                             |
-| `mount_roll/pitch/yaw_deg`                 | 0 / 0 /**58.0**                    | 安装姿态（沿用标定值）                                                                                                                                                                                            |
-| `lidar_x/y/z`                              | 0.138 / 0.277 / 0.047                    | **雷达中心在底盘系中的坐标**（节点内部据此算 $t_{BC}$）                                                                                                                                                   |
+| `mount_roll/pitch/yaw_deg`                 | 0 / 0 / **90.3**                   | 安装姿态（2.7 m 直行标定；tr launch 当前写 90，二者差 0.3°）                                                                                                                                                                                            |
+| `lidar_x/y/z`                              | 0.1945 / 0.0715 / 0.047                    | **雷达中心在底盘系中的坐标**（节点内部据此算 $t_{BC}$）                                                                                                                                                   |
 | `trim_x/y/z`                               | **−0.011 / −0.02329 / +0.04412** | body 系微调：把参考点从**雷达点云原点 O** 挪到 **IMU 原点**（= 手册 IMU 坐标的**负值**）。**必须与 `point_lio` 的 `extrinsic_T` 填同一组数**；两者符号写反会导致转弯时地图/位姿不一致 |
-| `map_x/y/z`、`map_yaw_deg`               | 0.5 / 0.5 / 0.2 / 0.0                    | 开机时底盘中心在`map` 中的位姿                                                                                                                                                                                  |
+| `map_x/y/z`、`map_yaw_deg`               | 0.163 / 0.375 / 0.15 / 0.0                    | 开机时底盘中心在`map` 中的位姿（示例值，按实际摆放改）                                                                                                                                                                                  |
 | `anchor_on_start` / `anchor_samples`     | true / 10                                | 启动锚定（车必须静止）                                                                                                                                                                                            |
 | `convert_twist` / `compensate_lever_arm` | true /**true**                     | 速度换算 + 杠杆臂补偿                                                                                                                                                                                             |
 | `publish_tf`                               | true                                     | `map → base_link`（动态）                                                                                                                                                                                      |
@@ -1002,7 +1010,7 @@ flowchart TD
 - 这样两条树合成**一棵**，RViz 里把 Fixed Frame 设成 `map` 就能直接看点云；
 - 若改成发 `base_link → body`，`body` 就会同时有 `base_link` 和 `camera_init` 两个父系 → TF 报错。所以默认关闭。
   （顺带一提：Point-LIO 实际发的子系名是 **`aft_mapped`**，所以真要打开这个开关，得把 `body_frame_id` 也改成 `aft_mapped` 才接得上，默认值 `body` 是不接的——见第一章 1.5.2。）
--  **不要同时跑 `chassis_odom` 和 `global_chassis_odom` 且都发 TF**（`base_link` 会双父系）。要同时看，把前者的 `publish_tf` 设为 false。
+- **不要同时跑 `chassis_odom` 和 `global_chassis_odom` 且都发 TF**（`base_link` 会双父系）。要同时看，把前者的 `publish_tf` 设为 false。
 
 ## 5. 离线复核结果
 
@@ -1026,7 +1034,7 @@ flowchart TD
 
 > 这条 TF 检查等价于实车上的 `ros2 run tf2_ros tf2_echo base_link camera_init`，是**验证偏移量符号**最直接的手段。
 
->  跑这类合成数据测试时注意：`ros2 run` 启动的是中间进程，用 `terminate()` 只会杀掉 CLI，
+> 跑这类合成数据测试时注意：`ros2 run` 启动的是中间进程，用 `terminate()` 只会杀掉 CLI，
 > **真实节点会变成孤儿继续发布**（会让"首条消息来自谁"变得不可控）。要么用 `pkill -f lio_naver` 清干净，
 > 要么像测试脚本那样 `start_new_session=True` + `killpg`。
 
@@ -1039,7 +1047,7 @@ flowchart TD
 3. 终端应每 0.1 s 打一行 `X:… Y:… Z:… | R:…° P:…° Y:…°`，读数稳定在 (0.500, 0.500, 0.200) ± 1 cm；
    CSV 同频写入 `/home/qcver/laser/global_chassis_log.csv`（行数 ≈ 10 × 运行秒数）；
 4. 直行推 3 m：端点应 ≈ (0.500, 3.500, 0.200)，$\Delta x \le 2$ cm；
-5. 原地转 180°：底盘中心应移动 ≈ **0.62 m**；转 360° 回到 (0.5, 0.5, 0.2)；
+5. 原地转 180°：底盘中心应移动 ≈ **0.62 m**；转 360° 回到 `(map_x, map_y, map_z)`；
 6. `ros2 run tf2_ros tf2_echo base_link camera_init` → 平移应显示 0.138/0.277/0.047；
 7. `ros2 run tf2_tools view_frames` → 应是一棵以 `map` 为根的树，无多父系告警。
 
@@ -1082,7 +1090,7 @@ flowchart TD
 | `T_WC = T_WB * T_BC_`                    | $T_{WB}T_{BC}$              | 底盘在世界系中的位姿                  |
 | `anchor_ = T_WC0.inverse()`              | $T_{WC0}^{-1}$              | 锚定（含姿态与位置）                  |
 | `output_ = anchor_ * T_WC`               | $T_{out}$                   | 最终输出                              |
-| `quatRotate(q_WB, lin)`                  | $R_{WB}v_B$                 | body 线速度 → 世界线速度             |
+| `lin`（世界系，直接使用）                | $v_W$                       | Point-LIO 的线速度已是世界系         |
 | `quatRotate(anchor_.getRotation(), v_W)` | $R_{WC0}^{\mathsf T}v_W$    | 世界线速度 →`chassis_init`         |
 | `quatRotate(q_CB_, ang)`                 | $R_{C\leftarrow B}\omega_B$ | body 角速度 →`base_link`           |
 | `anchor_ = T(q_yaw,0) * anchor_`         | $R_z(yaw_0)\,T_{WC0}^{-1}$  | `anchor_yaw_deg` 常值偏置           |
@@ -1132,7 +1140,7 @@ if L > 0.3:             # 直行测试
     print(f"尺度检查：实际位移 {L:.3f} m（与卷尺量出的值对比）")
 ```
 
->  脚本只做**估算**：它假设整段测试本身是"直线 + 匀速"，且 LIO 没有显著漂移。
+> 脚本只做**估算**：它假设整段测试本身是"直线 + 匀速"，且 LIO 没有显著漂移。
 > 真正的判据还是**重复性**：改完参数重跑，$\Delta x$、$\Delta z$ 应该从厘米级掉到噪声级（~1 cm）。
 
 # 一页速查卡

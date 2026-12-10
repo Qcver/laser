@@ -5,6 +5,7 @@
 /home/qcver/laser/install/lio_naver/lib/lio_naver/global_chassis_printer
 /home/qcver/laser/install/lio_naver/lib/lio_naver/dt35_receiver
 /home/qcver/laser/install/lio_naver/share/lio_naver/launch/dt35_receiver.launch.py
+/home/qcver/laser/install/lio_naver/share/lio_naver/launch/__pycache__/dt35_receiver.launch.cpython-310.pyc
 /home/qcver/laser/install/lio_naver/share/lio_naver/launch/__pycache__/chassis_odom.launch.cpython-310.pyc
 /home/qcver/laser/install/lio_naver/share/lio_naver/launch/chassis_odom.launch.py
 /home/qcver/laser/install/lio_naver/share/lio_naver/launch/position_printer.launch.py

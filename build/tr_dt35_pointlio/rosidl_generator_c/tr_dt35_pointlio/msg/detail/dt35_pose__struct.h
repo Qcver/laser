@@ -50,7 +50,7 @@ typedef struct tr_dt35_pointlio__msg__Dt35Pose
   int32_t inliers;
   /// 距离残差信息矩阵 J^T J 的最小特征值（可观性）
   double lambda_min;
-  /// 当前所处功能区：start/retry/pick_top/pick_pearl/pick_base/corridor
+  /// 当前所处功能区：start/retry/pick_top
   rosidl_runtime_c__String region;
 } tr_dt35_pointlio__msg__Dt35Pose;
 

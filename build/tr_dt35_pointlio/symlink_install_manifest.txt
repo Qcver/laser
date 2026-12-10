@@ -67,6 +67,7 @@
 /home/qcver/laser/install/tr_dt35_pointlio/lib/tr_dt35_pointlio/dt35_receiver
 /home/qcver/laser/install/tr_dt35_pointlio/lib/tr_dt35_pointlio/dt35_solver
 /home/qcver/laser/install/tr_dt35_pointlio/lib/tr_dt35_pointlio/laser_ctrl
+/home/qcver/laser/install/tr_dt35_pointlio/share/tr_dt35_pointlio/launch/__pycache__/tr_dt35_bringup.launch.cpython-310.pyc
 /home/qcver/laser/install/tr_dt35_pointlio/share/tr_dt35_pointlio/launch/tr_dt35_bringup.launch.py
 /home/qcver/laser/install/tr_dt35_pointlio/share/tr_dt35_pointlio/config/field_layout.yaml
 /home/qcver/laser/install/tr_dt35_pointlio/share/ament_index/resource_index/package_run_dependencies/tr_dt35_pointlio

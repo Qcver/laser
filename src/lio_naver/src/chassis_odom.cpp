@@ -67,7 +67,7 @@ public:
     // 安装外参：底盘系在 body(LiDAR/IMU) 系中的姿态(度)与位置(m)
     mount_roll_deg_ = this->declare_parameter<double>("mount_roll_deg", 0.0);
     mount_pitch_deg_ = this->declare_parameter<double>("mount_pitch_deg", 0.0);
-    mount_yaw_deg_ = this->declare_parameter<double>("mount_yaw_deg", 0.0);
+    mount_yaw_deg_ = this->declare_parameter<double>("mount_yaw_deg", 90.3);
     mount_x_ = this->declare_parameter<double>("mount_x", 0.0);
     mount_y_ = this->declare_parameter<double>("mount_y", 0.0);
     mount_z_ = this->declare_parameter<double>("mount_z", 0.0);
@@ -152,13 +152,13 @@ private:
     output_ = anchor_ * T_WC;
 
     if (convert_twist_) {
-      // Point-LIO 的 twist.linear 是 body(IMU) 系线速度（符合 REP-103，写在 child 系），
-      // twist.angular 也是 body 系角速度。先转回世界系，再换算到 chassis_init / base_link 系：
-      //   v_W = R_WB * v_body ; v_A = R_anchor * v_W
+      // Point-LIO 的 twist.linear 是 **世界系（camera_init）** 下 body 原点的速度，
+      // twist.angular 是 body 系角速度。线速度无需再乘 R_WB，直接乘 anchor_ 搬到
+      // chassis_init；角速度乘 q_CB_ 搬到底盘系：
+      //   v_W = lin ; v_A = R_anchor * v_W
       const auto & lin = msg->twist.twist.linear;
       const auto & ang = msg->twist.twist.angular;
-      const tf2::Vector3 v_W = tf2::quatRotate(
-        q_WB, tf2::Vector3(lin.x, lin.y, lin.z));
+      const tf2::Vector3 v_W(lin.x, lin.y, lin.z);
       const tf2::Vector3 v_A = tf2::quatRotate(
         anchor_.getRotation(), v_W);
       const tf2::Vector3 w_C = tf2::quatRotate(

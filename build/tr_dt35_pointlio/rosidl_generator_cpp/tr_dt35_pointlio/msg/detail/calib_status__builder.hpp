@@ -21,64 +21,16 @@ namespace msg
 namespace builder
 {
 
-class Init_CalibStatus_offset_yaw_deg
-{
-public:
-  explicit Init_CalibStatus_offset_yaw_deg(::tr_dt35_pointlio::msg::CalibStatus & msg)
-  : msg_(msg)
-  {}
-  ::tr_dt35_pointlio::msg::CalibStatus offset_yaw_deg(::tr_dt35_pointlio::msg::CalibStatus::_offset_yaw_deg_type arg)
-  {
-    msg_.offset_yaw_deg = std::move(arg);
-    return std::move(msg_);
-  }
-
-private:
-  ::tr_dt35_pointlio::msg::CalibStatus msg_;
-};
-
-class Init_CalibStatus_offset_y
-{
-public:
-  explicit Init_CalibStatus_offset_y(::tr_dt35_pointlio::msg::CalibStatus & msg)
-  : msg_(msg)
-  {}
-  Init_CalibStatus_offset_yaw_deg offset_y(::tr_dt35_pointlio::msg::CalibStatus::_offset_y_type arg)
-  {
-    msg_.offset_y = std::move(arg);
-    return Init_CalibStatus_offset_yaw_deg(msg_);
-  }
-
-private:
-  ::tr_dt35_pointlio::msg::CalibStatus msg_;
-};
-
-class Init_CalibStatus_offset_x
-{
-public:
-  explicit Init_CalibStatus_offset_x(::tr_dt35_pointlio::msg::CalibStatus & msg)
-  : msg_(msg)
-  {}
-  Init_CalibStatus_offset_y offset_x(::tr_dt35_pointlio::msg::CalibStatus::_offset_x_type arg)
-  {
-    msg_.offset_x = std::move(arg);
-    return Init_CalibStatus_offset_y(msg_);
-  }
-
-private:
-  ::tr_dt35_pointlio::msg::CalibStatus msg_;
-};
-
 class Init_CalibStatus_after_yaw_deg
 {
 public:
   explicit Init_CalibStatus_after_yaw_deg(::tr_dt35_pointlio::msg::CalibStatus & msg)
   : msg_(msg)
   {}
-  Init_CalibStatus_offset_x after_yaw_deg(::tr_dt35_pointlio::msg::CalibStatus::_after_yaw_deg_type arg)
+  ::tr_dt35_pointlio::msg::CalibStatus after_yaw_deg(::tr_dt35_pointlio::msg::CalibStatus::_after_yaw_deg_type arg)
   {
     msg_.after_yaw_deg = std::move(arg);
-    return Init_CalibStatus_offset_x(msg_);
+    return std::move(msg_);
   }
 
 private:
