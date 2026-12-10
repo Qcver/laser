@@ -19,17 +19,11 @@ source ~/livox_ws/install/setup.bash
 source ~/point_lio/install/setup.bash
 ros2 launch point_lio mapping_mid360.launch.py
 
-# ③ 本项目：TR 的 DT35 解算 + 雷达重锚 + 最终位姿
+# ③ lio_naver：Point-LIO body 位姿 -> 底盘中心位姿（全局换算）
 source ~/livox_ws/install/setup.bash
 source ~/point_lio/install/setup.bash
 source install/setup.bash
-ros2 launch tr_dt35_pointlio tr_dt35_bringup.launch.py
-```
-
-或者直接用一键脚本按顺序开三个终端（驱动 → Point-LIO → bringup）：
-
-```Shell
-cd ~/laser && ./start_tr.sh          # RVIZ=true ./start_tr.sh 可同时开 rviz
+ros2 launch lio_naver global_chassis_odom.launch.py
 ```
 
 # 零、基础概念：看懂本文需要的 5 件事
@@ -685,10 +679,10 @@ $$
 
 ## 5. twist 的换算（两处不一样，别搞混）
 
-| 量                | 物理意义                                              | 换算                                                  | 落到哪个系       |
-| ----------------- | ----------------------------------------------------- | ----------------------------------------------------- | ---------------- |
+| 量                | 物理意义                                                        | 换算                                                | 落到哪个系       |
+| ----------------- | --------------------------------------------------------------- | --------------------------------------------------- | ---------------- |
 | `twist.linear`  | Point-LIO 给的是 **世界系（camera_init）** 线速度 $v_W$ | 直接乘 `anchor_.getRotation()`（不再乘 `q_WB`） | `chassis_init` |
-| `twist.angular` | body 系角速度                                         | 乘`q_CB_`                                           | `base_link`    |
+| `twist.angular` | body 系角速度                                                   | 乘`q_CB_`                                         | `base_link`    |
 
 一个已存在的近似：`linear` 用的是 **body(IMU) 原点**的速度，但 `pose` 输出的是**底盘中心**的位置。两者差的正是 $\omega\times(R_{WB}t_{BC})$ 杠杆项。纯直行、纯平移时无影响；绕圈/急转时 twist 和 pose 会不自洽。
 
@@ -696,11 +690,11 @@ $$
 
 因为**它们的源坐标系不同：线速度已在世界系，角速度仍在 body 系**：
 
-|                | pose                             | twist.linear                          | twist.angular             |
-| -------------- | -------------------------------- | ------------------------------------- | ------------------------- |
-| Point-LIO 给的 | $T_{WB}$（body 在 W 中）       | **世界系**速度$v_W$                 | body 系角速度$\omega_B$ |
-| 我们要的       | chassis_init 中 base_link 的位姿 | chassis_init 中的速度                 | base_link 系中的角速度    |
-| 所以乘         | `anchor_`（整体）              | `anchor_.getRotation()`             | `q_CB_`                 |
+|                | pose                             | twist.linear                | twist.angular             |
+| -------------- | -------------------------------- | --------------------------- | ------------------------- |
+| Point-LIO 给的 | $T_{WB}$（body 在 W 中）       | **世界系**速度$v_W$ | body 系角速度$\omega_B$ |
+| 我们要的       | chassis_init 中 base_link 的位姿 | chassis_init 中的速度       | base_link 系中的角速度    |
+| 所以乘         | `anchor_`（整体）              | `anchor_.getRotation()`   | `q_CB_`                 |
 
 拆开看两个旋转矩阵到底是什么：
 
@@ -737,7 +731,7 @@ $$
 
 | 观测                        | 期望                          | 若不对说明                                             |
 | --------------------------- | ----------------------------- | ------------------------------------------------------ |
-| `twist.linear`            | ≈`(0, v, 0)`（只有 +Y！）  | 出现`(v,0,0)` → 多乘了一次 `q_WB`，或轴系没转过来   |
+| `twist.linear`            | ≈`(0, v, 0)`（只有 +Y！）  | 出现`(v,0,0)` → 多乘了一次 `q_WB`，或轴系没转过来 |
 | `twist.angular`           | ≈`(0,0,0)`（直行不转）     | 有明显 yaw 分量 → 车真的在偏航，或外参 yaw 有明显误差 |
 | 原地自转时`twist.angular` | ≈`(0,0,ω)`（绕底盘 z 轴） | 出现 x/y 分量 →`q_CB_` 或安装角 roll/pitch 有问题   |
 
@@ -836,7 +830,7 @@ $$
 | **`mount_roll_deg`**           | $\Delta z$                                        | $\varepsilon_{roll}\approx-\arcsin(\Delta z/L)$，校正：$roll_{true}=roll_{est}+\arcsin(\Delta z/L)$                                                                                                                   |
 | **尺度一致性**                   | $\Delta y$ 的绝对值                               | 跟卷尺/标记量出来的实际位移比，%偏大偏小反映 Point-LIO 尺度或轮子打滑                                                                                                                                                     |
 | **直行是否真的直**               | 结束 yaw、$\Delta x$ 是否随距离**线性**增长 | 线性增长像外参 yaw 误差；跳变/不可复现像打滑或 LIO 漂移                                                                                                                                                                   |
-| **速度换算对不对**               | 直行中`twist.linear ≈ (0, v, 0)`，`angular≈0` | 验证 `anchor_` 旋转 + `q_CB_` 那几行                                                                                                                                                                  |
+| **速度换算对不对**               | 直行中`twist.linear ≈ (0, v, 0)`，`angular≈0` | 验证 `anchor_` 旋转 + `q_CB_` 那几行                                                                                                                                                                                  |
 
 > 顺带说明一个常见误解：因为 `anchor` 已经把启动姿态归零，**$yaw$ 终值不反映绝对朝向**，只看变化量；`anchor_yaw_deg` 只加一个常值偏置，不影响轨迹形状。
 
@@ -927,11 +921,11 @@ $$
 
 ## 1. 需求与已知量
 
-| 量                                                  | 值                             | 说明                                                                            |
-| --------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------- |
-| 雷达**点云原点 O** 在**底盘系**中的坐标 | (0.1945, 0.0715, 0.047) m        | 底盘系 x右/y前/z上 → 当前 launch 的 `lidar_x/y/z`（旧文档的 0.138/0.277 已失效） |
+| 量                                                  | 值                                | 说明                                                                                     |
+| --------------------------------------------------- | --------------------------------- | ---------------------------------------------------------------------------------------- |
+| 雷达**点云原点 O** 在**底盘系**中的坐标 | (0.1945, 0.0715, 0.047) m         | 底盘系 x右/y前/z上 → 当前 launch 的 `lidar_x/y/z`（旧文档的 0.138/0.277 已失效）      |
 | 开机时底盘中心在`map` 中的位姿                    | (0.163, 0.375, 0.15) m，yaw = 0° | `lio_naver/global_chassis_odom.launch.py` 的 `map_*` 示例；tr 包用 `initial_x/y/z` |
-| 安装 yaw                                            | 90.3°                         | 2.7 m 直行标定（`chassis_position_log.csv`）；旧文档的 58° 已失效 |
+| 安装 yaw                                            | 90.3°                            | 2.7 m 直行标定（`chassis_position_log.csv`）；旧文档的 58° 已失效                     |
 
 ## 2. 变换链（相对 `chassis_odom` 只多三级）
 
@@ -972,10 +966,10 @@ $$
 | -------------------------------------------- | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `output_odom_topic`                        | `/global/chassis_odom`                 | 输出话题                                                                                                                                                                                                          |
 | `map_frame_id` / `base_frame_id`         | `map` / `base_link`                  | 父系 / 子系（`base_link` 现在指**底盘中心**）                                                                                                                                                             |
-| `mount_roll/pitch/yaw_deg`                 | 0 / 0 / **90.3**                   | 安装姿态（2.7 m 直行标定；tr launch 当前写 90，二者差 0.3°）                                                                                                                                                                                            |
-| `lidar_x/y/z`                              | 0.1945 / 0.0715 / 0.047                    | **雷达中心在底盘系中的坐标**（节点内部据此算 $t_{BC}$）                                                                                                                                                   |
+| `mount_roll/pitch/yaw_deg`                 | 0 / 0 / **90.3**                   | 安装姿态（2.7 m 直行标定；tr launch 当前写 90，二者差 0.3°）                                                                                                                                                     |
+| `lidar_x/y/z`                              | 0.1945 / 0.0715 / 0.047                  | **雷达中心在底盘系中的坐标**（节点内部据此算 $t_{BC}$）                                                                                                                                                   |
 | `trim_x/y/z`                               | **−0.011 / −0.02329 / +0.04412** | body 系微调：把参考点从**雷达点云原点 O** 挪到 **IMU 原点**（= 手册 IMU 坐标的**负值**）。**必须与 `point_lio` 的 `extrinsic_T` 填同一组数**；两者符号写反会导致转弯时地图/位姿不一致 |
-| `map_x/y/z`、`map_yaw_deg`               | 0.163 / 0.375 / 0.15 / 0.0                    | 开机时底盘中心在`map` 中的位姿（示例值，按实际摆放改）                                                                                                                                                                                  |
+| `map_x/y/z`、`map_yaw_deg`               | 0.163 / 0.375 / 0.15 / 0.0               | 开机时底盘中心在`map` 中的位姿（示例值，按实际摆放改）                                                                                                                                                          |
 | `anchor_on_start` / `anchor_samples`     | true / 10                                | 启动锚定（车必须静止）                                                                                                                                                                                            |
 | `convert_twist` / `compensate_lever_arm` | true /**true**                     | 速度换算 + 杠杆臂补偿                                                                                                                                                                                             |
 | `publish_tf`                               | true                                     | `map → base_link`（动态）                                                                                                                                                                                      |
@@ -1026,7 +1020,7 @@ flowchart TD
 | 原地转 180° 底盘中心位移                       | **0.6189 m** = 2×0.3095（水平偏移的 2 倍），位置 (0.7760, 1.0540) 与手算 (0.7761, 1.0539) 一致         |
 | 转满 360°                                      | 回到 (0.5000, 0.5000)                                                                                          |
 | 自转段`twist.linear` vs pose 差分             | 最大偏差**0.0051 m/s**（关掉补偿时 **0.2292 m/s** → 证明补偿确实生效）                            |
-| 静态 TF 自洽：`base_link → camera_init` 平移 | (0.1380, 0.2770, 0.0470)，误差**0.0 mm**                                                                |
+| 静态 TF 自洽：`base_link → camera_init` 平移 | (0.1945, 0.0715, 0.0470)，误差**0.0 mm**                                                                |
 | 打印节点 CSV 表头                               | `timestamp,x,y,z,roll_deg,pitch_deg,yaw_deg`                                                                |
 | CSV 写入频率                                    | 65 行 / 6.67 s ≈**10 Hz**（与终端同频）；同一时段上游 376 条 odom → 行数约 1:5.8，证明不是"每条都写"  |
 | CSV 末行 = 同刻 odom 数值                       | 位置差**0.0 mm**，yaw 差 **0.0000°**                                                             |
@@ -1048,7 +1042,7 @@ flowchart TD
    CSV 同频写入 `/home/qcver/laser/global_chassis_log.csv`（行数 ≈ 10 × 运行秒数）；
 4. 直行推 3 m：端点应 ≈ (0.500, 3.500, 0.200)，$\Delta x \le 2$ cm；
 5. 原地转 180°：底盘中心应移动 ≈ **0.62 m**；转 360° 回到 `(map_x, map_y, map_z)`；
-6. `ros2 run tf2_ros tf2_echo base_link camera_init` → 平移应显示 0.138/0.277/0.047；
+6. `ros2 run tf2_ros tf2_echo base_link camera_init` → 平移应显示 0.1945/0.0715/0.047；
 7. `ros2 run tf2_tools view_frames` → 应是一棵以 `map` 为根的树，无多父系告警。
 
 **边界（这个方案做不到的）**
@@ -1090,7 +1084,7 @@ flowchart TD
 | `T_WC = T_WB * T_BC_`                    | $T_{WB}T_{BC}$              | 底盘在世界系中的位姿                  |
 | `anchor_ = T_WC0.inverse()`              | $T_{WC0}^{-1}$              | 锚定（含姿态与位置）                  |
 | `output_ = anchor_ * T_WC`               | $T_{out}$                   | 最终输出                              |
-| `lin`（世界系，直接使用）                | $v_W$                       | Point-LIO 的线速度已是世界系         |
+| `lin`（世界系，直接使用）                | $v_W$                       | Point-LIO 的线速度已是世界系          |
 | `quatRotate(anchor_.getRotation(), v_W)` | $R_{WC0}^{\mathsf T}v_W$    | 世界线速度 →`chassis_init`         |
 | `quatRotate(q_CB_, ang)`                 | $R_{C\leftarrow B}\omega_B$ | body 角速度 →`base_link`           |
 | `anchor_ = T(q_yaw,0) * anchor_`         | $R_z(yaw_0)\,T_{WC0}^{-1}$  | `anchor_yaw_deg` 常值偏置           |
