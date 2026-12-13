@@ -10,16 +10,16 @@
 定位链路一共三个终端，缺一不可（数据流见 1.6）：
 
 ```Shell
-# ① 雷达驱动：发 /livox/lidar（10 Hz，自定义点云格式）+ /livox/imu（200 Hz）
+# 雷达驱动：发 /livox/lidar（10 Hz，自定义点云格式）+ /livox/imu（200 Hz）
 source ~/livox_ws/install/setup.bash
 ros2 launch livox_ros_driver2 msg_MID360_launch.py
 
-# ② Point-LIO：吃上面两个话题，发 /aft_mapped_to_init（10 Hz）+ TF camera_init→aft_mapped
+# Point-LIO：吃上面两个话题，发 /aft_mapped_to_init（10 Hz）+ TF camera_init→aft_mapped
 source ~/livox_ws/install/setup.bash
 source ~/point_lio/install/setup.bash
 ros2 launch point_lio mapping_mid360.launch.py
 
-# ③ lio_naver：Point-LIO body 位姿 -> 底盘中心位姿（全局换算）
+# lio_naver：Point-LIO body 位姿 -> 底盘中心位姿（全局换算）
 source ~/livox_ws/install/setup.bash
 source ~/point_lio/install/setup.bash
 source install/setup.bash
@@ -925,18 +925,19 @@ $$
 | --------------------------------------------------- | --------------------------------- | ---------------------------------------------------------------------------------------- |
 | 雷达**点云原点 O** 在**底盘系**中的坐标 | (0.1945, 0.0715, 0.047) m         | 底盘系 x右/y前/z上 → 当前 launch 的 `lidar_x/y/z`（旧文档的 0.138/0.277 已失效）      |
 | 开机时底盘中心在`map` 中的位姿                    | (0.163, 0.375, 0.15) m，yaw = 0° | `lio_naver/global_chassis_odom.launch.py` 的 `map_*` 示例；tr 包用 `initial_x/y/z` |
-| 安装 yaw                                            | 90.3°                            | 2.7 m 直行标定（`chassis_position_log.csv`）；旧文档的 58° 已失效                     |
+| 安装 yaw                                            | 90°                              | 2.7 m 直行标定（`chassis_position_log.csv`，实测约 90.3°，launch 取 90）；旧文档的 58° 已失效 |
 
 ## 2. 变换链（相对 `chassis_odom` 只多三级）
 
 **① 平移外参：由实测偏移推出 $t_{BC}$**
 
 $$
-t_{BC}=-R_{BC}\,d_C=-R_z(-90°+90.3°)\,(0.1945,\,0.0715,\,0.047)^{\mathsf T}
-=(-0.1941,\,-0.0725,\,-0.047)^{\mathsf T},\qquad |t_{BC}|=0.213\ \text{m}
+t_{BC}=-R_{BC}\,d_C=-R_z(-90°+90°)\,(0.1945,\,0.0715,\,0.047)^{\mathsf T}
+=(-0.1945,\,-0.0715,\,-0.047)^{\mathsf T},\qquad |t_{BC}|=0.213\ \text{m}
 $$
 
- **这里最容易错**：$R_{BC}$ 里含 90.3° 安装角，所以**不能**用"$mount_x=-d_前,\;mount_y=+d_右,\;mount_z=-d_上$"那条简化规则（那是不含安装角的特例）。节点的启动日志会把算出的 $t_{BC}$ 打出来，一眼可核对。
+ **这里最容易错**：当前 `mount_yaw = 90°` 时 $R_{BC}=R_z(-90°+90°)=I$，所以 $t_{BC}=-d_C$ 直接成立；
+一旦改动 `mount_yaw`，必须按 $t_{BC}=-R_{BC}d_C$ 重算，不能沿用某个固定的符号规则。节点的启动日志会把算出的 $t_{BC}$ 打出来，一眼可核对。
 
 物理含义：$t_{BC}$ 是**底盘中心在 body 系中的坐标**，代码里 `T_BC` 的平移量必须用它。
 
@@ -966,7 +967,7 @@ $$
 | -------------------------------------------- | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `output_odom_topic`                        | `/global/chassis_odom`                 | 输出话题                                                                                                                                                                                                          |
 | `map_frame_id` / `base_frame_id`         | `map` / `base_link`                  | 父系 / 子系（`base_link` 现在指**底盘中心**）                                                                                                                                                             |
-| `mount_roll/pitch/yaw_deg`                 | 0 / 0 / **90.3**                   | 安装姿态（2.7 m 直行标定；tr launch 当前写 90，二者差 0.3°）                                                                                                                                                     |
+| `mount_roll/pitch/yaw_deg`                 | 0 / 0 / **90**                     | 安装姿态（2.7 m 直行标定约 90.3°，launch 取 90；tr launch 同为 90）                                                                                                                                               |
 | `lidar_x/y/z`                              | 0.1945 / 0.0715 / 0.047                  | **雷达中心在底盘系中的坐标**（节点内部据此算 $t_{BC}$）                                                                                                                                                   |
 | `trim_x/y/z`                               | **−0.011 / −0.02329 / +0.04412** | body 系微调：把参考点从**雷达点云原点 O** 挪到 **IMU 原点**（= 手册 IMU 坐标的**负值**）。**必须与 `point_lio` 的 `extrinsic_T` 填同一组数**；两者符号写反会导致转弯时地图/位姿不一致 |
 | `map_x/y/z`、`map_yaw_deg`               | 0.163 / 0.375 / 0.15 / 0.0               | 开机时底盘中心在`map` 中的位姿（示例值，按实际摆放改）                                                                                                                                                          |
