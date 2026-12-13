@@ -6,17 +6,17 @@
 //     /radar/chassis_odom_raw  nav_msgs/Odometry        雷达（Point-LIO）全局位姿（已重锚）
 //     /dt35/pose               tr_dt35_pointlio/Dt35Pose DT35 解算出的绝对位姿
 //   输出：
-//     /global/chassis_odom     nav_msgs/Odometry        最终底盘位姿（仍为底盘系姿态）
+//     /global/chassis_odom     tr_dt35_pointlio/ChassisPose  最终底盘位姿（10 Hz，x/y/z + RPY）
 //     /tr/calib_status         tr_dt35_pointlio/CalibStatus  是否校准 + 校准前后 6 自由度位姿
 //     /tr/reanchor             geometry_msgs/PoseWithCovarianceStamped 重锚指令
 //     TF map->base_link                                 只由本节点发布
 //
 // 纠偏分两层：
-//   · 硬覆盖（start / retry）：不在本地改坐标，而是把 DT35 解出的位姿发到
-//     /tr/reanchor，让雷达节点覆盖自己的 initial_x/initial_y/initial_yaw_deg。
-//     这样雷达话题本身就是准的，离开校准区也不会回退。等待期内先按住上一帧，
-//     避免旧 C 与已重锚的雷达数据叠加；超时（雷达没响应）则退回本地纠偏。
-//   · 门限融合（pick_top）：本地平面刚性变换 C，P_out = C ∘ P_raw。
+//   · 硬覆盖（start / retry；pick_top 也可由 YAML mode=override 启用）：不在本地改坐标，
+//     而是把 DT35 解出的位姿发到 /tr/reanchor，让雷达节点覆盖自己的
+//     initial_x/initial_y/initial_yaw_deg。这样雷达话题本身就是准的，离开校准区也不会回退。
+//     等待期内先按住上一帧，避免旧 C 与已重锚的雷达数据叠加；超时（雷达没响应）则退回本地纠偏。
+//   · 门限融合（YAML mode=fuse 的区域）：本地平面刚性变换 C，P_out = C ∘ P_raw。
 //     先按 gate 卡住“偏差过大”的解，再按 alpha 向 C_target 靠拢，并对每帧变化
 //     限幅，避免控制环抖动。
 //   · z / roll / pitch 永远来自雷达，只改 x, y, ψ。
@@ -40,6 +40,7 @@
 
 #include "tr_dt35_pointlio/field_model.hpp"
 #include "tr_dt35_pointlio/msg/calib_status.hpp"
+#include "tr_dt35_pointlio/msg/chassis_pose.hpp"
 #include "tr_dt35_pointlio/msg/dt35_pose.hpp"
 
 namespace tr_dt35_pointlio
@@ -54,16 +55,16 @@ public:
     odom_topic_ = this->declare_parameter<std::string>(
       "radar_odom_topic", "/radar/chassis_odom_raw");
     dt35_topic_ = this->declare_parameter<std::string>("dt35_pose_topic", "/dt35/pose");
-    // 最终对外位姿就直接发在 /global/chassis_odom 上：
-    // 下游（控制/导航/建图）订阅这一个话题即可，它永远是被 DT35 修正过的。
+    // 最终对外位姿直接发在 /global/chassis_odom 上（ChassisPose：x/y/z + RPY）：
+    // 下游（控制/导航）订阅这一个话题即可，它永远是被 DT35 修正过的。
     output_topic_ = this->declare_parameter<std::string>(
-      "output_odom_topic", "/global/chassis_odom");
+      "output_pose_topic", "/global/chassis_odom");
     status_topic_ = this->declare_parameter<std::string>("status_topic", "/tr/calib_status");
     map_frame_id_ = this->declare_parameter<std::string>("map_frame_id", "map");
     base_frame_id_ = this->declare_parameter<std::string>("base_frame_id", "base_link");
     publish_tf_ = this->declare_parameter<bool>("publish_tf", true);
 
-    publish_rate_ = this->declare_parameter<double>("publish_rate", 50.0);
+    publish_rate_ = this->declare_parameter<double>("publish_rate", 10.0);
     status_rate_ = this->declare_parameter<double>("status_rate", 5.0);
     print_rate_ = this->declare_parameter<double>("print_rate", 2.0);
     stale_timeout_ = this->declare_parameter<double>("stale_timeout", 0.5);
@@ -81,7 +82,9 @@ public:
 
     // ---------------- 校准参数 ----------------
     confirm_frames_ = this->declare_parameter<int>("confirm_frames", 10);
-    start_confirm_frames_ = this->declare_parameter<int>("start_confirm_frames", 10);
+    // 开机位姿是整场锚点：用 20 帧（20 Hz 下 1 s）均值，比 10 帧更稳；
+    // 再长收益递减（相邻解高度相关，且系统性偏差不随帧数减小）。
+    start_confirm_frames_ = this->declare_parameter<int>("start_confirm_frames", 20);
     confirm_pos_std_ = this->declare_parameter<double>("confirm_pos_std", 0.02);
     confirm_yaw_std_ = deg2rad(
       this->declare_parameter<double>("confirm_yaw_std_deg", 0.5));
@@ -128,7 +131,7 @@ public:
       speed_filter_window_ = 1;
     }
     if (publish_rate_ <= 0.0) {
-      publish_rate_ = 50.0;
+      publish_rate_ = 10.0;
     }
     if (status_rate_ <= 0.0) {
       status_rate_ = 5.0;
@@ -146,7 +149,7 @@ public:
       dt35_topic_, rclcpp::QoS(rclcpp::KeepLast(20)),
       std::bind(&LaserCtrl::onDt35Pose, this, std::placeholders::_1));
 
-    odom_pub_ = this->create_publisher<nav_msgs::msg::Odometry>(output_topic_, 50);
+    odom_pub_ = this->create_publisher<tr_dt35_pointlio::msg::ChassisPose>(output_topic_, 10);
     status_pub_ = this->create_publisher<tr_dt35_pointlio::msg::CalibStatus>(status_topic_, 10);
     reanchor_pub_ = this->create_publisher<geometry_msgs::msg::PoseWithCovarianceStamped>(
       reanchor_topic_, 10);
@@ -174,7 +177,8 @@ public:
       this->get_logger(),
       "校准：start 硬覆盖（连续 %d 帧 = %.2f s，取均值，不看速度）；retry 硬覆盖（连续 %d 帧 = %.2f s）；"
       "两者均要求位置 std<%.3f m、航向 std<%.1f deg，且与雷达偏差 <%.2f m / %.1f deg；"
-      "pick_top 门限融合（gate %.2f m / %.1f deg，alpha=%.2f，每帧限幅 %.3f m / %.2f deg）",
+      "pick_top 等其它区域按 YAML mode（fuse=门限融合 / override=硬覆盖）；"
+      "fuse 门限 %.2f m / %.1f deg，alpha=%.2f，每帧限幅 %.3f m / %.2f deg",
       start_confirm_frames_, start_confirm_frames_ / 20.0,
       confirm_frames_, confirm_frames_ / 20.0,
       confirm_pos_std_, rad2deg(confirm_yaw_std_),
@@ -589,16 +593,16 @@ private:
     const double oroll = hold ? last_pub_roll_ : roll;
     const double opitch = hold ? last_pub_pitch_ : pitch;
 
-    nav_msgs::msg::Odometry msg;
+    tr_dt35_pointlio::msg::ChassisPose msg;
     msg.header.stamp = odom_->header.stamp;
     msg.header.frame_id = map_frame_id_;
-    msg.child_frame_id = base_frame_id_;
-    msg.pose.pose.position.x = out.x;
-    msg.pose.pose.position.y = out.y;
-    msg.pose.pose.position.z = oz;  // z 永远来自雷达
-    msg.pose.pose.orientation = quaternionFromHeading(out.yaw, oroll, opitch);
-    msg.pose.covariance = odom_->pose.covariance;
-    msg.twist = odom_->twist;
+    msg.x = static_cast<float>(out.x);
+    msg.y = static_cast<float>(out.y);
+    msg.z = static_cast<float>(oz);  // z 永远来自雷达
+    msg.roll_deg = static_cast<float>(rad2deg(oroll));
+    msg.pitch_deg = static_cast<float>(rad2deg(opitch));
+    // yaw_deg 是 RPY 的 θ（底盘 x 轴方位角）；场地航向 ψ = yaw_deg + 90°
+    msg.yaw_deg = static_cast<float>(rad2deg(wrapAngle(out.yaw - 0.5 * kPi)));
     odom_pub_->publish(msg);
     last_pub_x_ = out.x;
     last_pub_y_ = out.y;
@@ -612,10 +616,10 @@ private:
       geometry_msgs::msg::TransformStamped tf;
       tf.header = msg.header;
       tf.child_frame_id = base_frame_id_;
-      tf.transform.translation.x = msg.pose.pose.position.x;
-      tf.transform.translation.y = msg.pose.pose.position.y;
-      tf.transform.translation.z = msg.pose.pose.position.z;
-      tf.transform.rotation = msg.pose.pose.orientation;
+      tf.transform.translation.x = out.x;
+      tf.transform.translation.y = out.y;
+      tf.transform.translation.z = oz;
+      tf.transform.rotation = quaternionFromHeading(out.yaw, oroll, opitch);
       tf_broadcaster_->sendTransform(tf);
     }
   }
@@ -718,7 +722,7 @@ private:
   std::vector<Region> regions_;
 
   int confirm_frames_{10};
-  int start_confirm_frames_{10};
+  int start_confirm_frames_{20};
   double confirm_pos_std_{0.02};
   double confirm_yaw_std_{0.01};
   double max_override_xy_{1.5};
@@ -780,7 +784,7 @@ private:
 
   rclcpp::Subscription<nav_msgs::msg::Odometry>::SharedPtr odom_sub_;
   rclcpp::Subscription<tr_dt35_pointlio::msg::Dt35Pose>::SharedPtr dt35_sub_;
-  rclcpp::Publisher<nav_msgs::msg::Odometry>::SharedPtr odom_pub_;
+  rclcpp::Publisher<tr_dt35_pointlio::msg::ChassisPose>::SharedPtr odom_pub_;
   rclcpp::Publisher<tr_dt35_pointlio::msg::CalibStatus>::SharedPtr status_pub_;
   rclcpp::Publisher<geometry_msgs::msg::PoseWithCovarianceStamped>::SharedPtr reanchor_pub_;
   std::unique_ptr<tf2_ros::TransformBroadcaster> tf_broadcaster_;

@@ -201,7 +201,9 @@ def generate_launch_description():
             "initial_x": INITIAL_X,
             "initial_y": INITIAL_Y,
             "radar_odom_topic": "/radar/chassis_odom_raw",
-            "output_odom_topic": "/global/chassis_odom",
+            "output_pose_topic": "/global/chassis_odom",
+            "publish_rate": 10.0,          # 对外位姿 + TF 10 Hz（源数据本身 10 Hz）
+            "start_confirm_frames": 20,    # 开机取 20 帧（1 s）均值，提升初始锚点稳定性
             "reanchor_topic": "/tr/reanchor",
             "reanchor_timeout": 0.3,
             "publish_tf": PUBLISH_TF,

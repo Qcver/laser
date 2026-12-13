@@ -4,7 +4,7 @@
 //       在场地系中的绝对位姿 (x, y, ψ)。
 //
 // 输入：
-//   /global/chassis_odom  nav_msgs/Odometry  （本包 chassis_odom_global，雷达原始位姿，场地系）
+//   /radar/chassis_odom_raw  nav_msgs/Odometry  （本包 chassis_odom_global，雷达原始位姿，场地系）
 //   /dt35/ranges          std_msgs/Float32MultiArray（8 路，m，NaN=无效）
 // 输出：
 //   /dt35/pose            tr_dt35_pointlio/Dt35Pose

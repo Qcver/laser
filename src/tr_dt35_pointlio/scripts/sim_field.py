@@ -36,7 +36,7 @@ import rclpy
 from rclpy.node import Node
 from nav_msgs.msg import Odometry
 from std_msgs.msg import Float32MultiArray
-from tr_dt35_pointlio.msg import CalibStatus, Dt35Pose
+from tr_dt35_pointlio.msg import CalibStatus, ChassisPose, Dt35Pose
 
 # ==============================================================================
 # 与 launch 一致的常量
@@ -50,7 +50,7 @@ INITIAL_YAW_DEG = 0.0
 
 # 雷达安装外参（与 launch 默认值一致；仿真自己也要用它把真值反算成 Point-LIO 位姿）
 MOUNT_RPY_DEG = (0.0, 0.0, 90.3)   # 2.7 m 直行标定（chassis_position_log.csv）
-LIDAR_XYZ = (0.138, 0.277, 0.047)
+LIDAR_XYZ = (0.196, 0.072, 0.047)
 TRIM_XYZ = (-0.011, -0.02329, 0.04412)
 
 # 8 路 DT35 安装：x,y,z,yaw_deg,enabled（与 launch 的 DT35_SPECS 一致：4-7 实测，0-3 未装）
@@ -285,7 +285,7 @@ class SimDriver(Node):
 
         self.pub_odom = self.create_publisher(Odometry, "/aft_mapped_to_init", 50)
         self.pub_ranges = self.create_publisher(Float32MultiArray, "/dt35/ranges", 50)
-        self.create_subscription(Odometry, "/global/chassis_odom", self.on_out, 50)
+        self.create_subscription(ChassisPose, "/global/chassis_odom", self.on_out, 20)
         self.create_subscription(Odometry, "/radar/chassis_odom_raw", self.on_raw, 50)
         self.create_subscription(CalibStatus, "/tr/calib_status", self.on_status, 20)
         self.create_subscription(Dt35Pose, "/dt35/pose", self.on_dt35, 20)
@@ -312,9 +312,8 @@ class SimDriver(Node):
 
     # ---------------- 订阅 ----------------
     def on_out(self, msg):
-        p, q = msg.pose.pose.position, msg.pose.pose.orientation
-        self.out = (p.x, p.y, p.z, math.atan2(2 * (q.w * q.z + q.x * q.y),
-                                              1 - 2 * (q.y * q.y + q.z * q.z)) + 0.5 * math.pi)
+        # ChassisPose：yaw_deg 是 RPY 的 θ，场地航向 ψ = θ + 90°
+        self.out = (msg.x, msg.y, msg.z, math.radians(msg.yaw_deg) + 0.5 * math.pi)
 
     def on_raw(self, msg):
         p, q = msg.pose.pose.position, msg.pose.pose.orientation
@@ -467,7 +466,9 @@ def start_nodes(scene_path):
             publish_rate=20.0, debug_log=os.environ.get("SIM_SOLVER_DEBUG", "") != "", **common),
         "laser_ctrl": dict(
             radar_odom_topic="/radar/chassis_odom_raw",
-            output_odom_topic="/global/chassis_odom",
+            output_pose_topic="/global/chassis_odom",
+            publish_rate=10.0,
+            start_confirm_frames=20,
             status_topic="/tr/calib_status",
             reanchor_topic="/tr/reanchor",
             publish_tf=False, **common),

@@ -21,6 +21,7 @@ find_package(Threads REQUIRED)
 rosidl_generate_interfaces(${PROJECT_NAME}
   "msg/Dt35Pose.msg"
   "msg/CalibStatus.msg"
+  "msg/ChassisPose.msg"
   DEPENDENCIES std_msgs
 )
 
