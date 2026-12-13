@@ -25,8 +25,8 @@ def generate_launch_description():
             'mount_roll_deg': 0.0,
             'mount_pitch_deg': 0.0,
             # 2.7 m 直行标定（chassis_position_log.csv）：本节点置 0 时日志沿 -x 走，
-            # 说明真实安装 yaw ≈ 90.3°（直行应沿底盘 +y）。
-            'mount_yaw_deg': 90.3,
+            # 说明真实安装 yaw ≈ 90°（直行应沿底盘 +y）。
+            'mount_yaw_deg': 90,
             # 位置：假设雷达即底盘中心（平移到 0 时任何运动输出都不受影响）
             'mount_x': 0.0,
             'mount_y': 0.0,

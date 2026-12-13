@@ -33,7 +33,7 @@ def generate_launch_description():
             # ---- 安装姿态（2.7 m 直行标定：车头方向在 body 系里约 +90.3°）----
             'mount_roll_deg': 0.0,
             'mount_pitch_deg': 0.0,
-            'mount_yaw_deg': 90.3,
+            'mount_yaw_deg': 90,
 
             # ---- 雷达【点云坐标系原点 O】在底盘系中的实测坐标（米，x 右 / y 前 / z 上）----
             #      注意：这里量的是手册《坐标系》一节图上标的那个 O 点，不是 IMU 原点！
