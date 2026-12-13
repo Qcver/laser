@@ -79,6 +79,7 @@ rosidl_typesupport_introspection_cpp/tr_dt35_pointlio/msg/detail/dt35_pose__rosi
 rosidl_typesupport_introspection_cpp/tr_dt35_pointlio/msg/detail/dt35_pose__rosidl_typesupport_introspection_cpp.hpp: /opt/ros/humble/share/rosidl_typesupport_introspection_cpp/resource/srv__type_support.cpp.em
 rosidl_typesupport_introspection_cpp/tr_dt35_pointlio/msg/detail/dt35_pose__rosidl_typesupport_introspection_cpp.hpp: rosidl_adapter/tr_dt35_pointlio/msg/Dt35Pose.idl
 rosidl_typesupport_introspection_cpp/tr_dt35_pointlio/msg/detail/dt35_pose__rosidl_typesupport_introspection_cpp.hpp: rosidl_adapter/tr_dt35_pointlio/msg/CalibStatus.idl
+rosidl_typesupport_introspection_cpp/tr_dt35_pointlio/msg/detail/dt35_pose__rosidl_typesupport_introspection_cpp.hpp: rosidl_adapter/tr_dt35_pointlio/msg/ChassisPose.idl
 rosidl_typesupport_introspection_cpp/tr_dt35_pointlio/msg/detail/dt35_pose__rosidl_typesupport_introspection_cpp.hpp: /opt/ros/humble/share/std_msgs/msg/Bool.idl
 rosidl_typesupport_introspection_cpp/tr_dt35_pointlio/msg/detail/dt35_pose__rosidl_typesupport_introspection_cpp.hpp: /opt/ros/humble/share/std_msgs/msg/Byte.idl
 rosidl_typesupport_introspection_cpp/tr_dt35_pointlio/msg/detail/dt35_pose__rosidl_typesupport_introspection_cpp.hpp: /opt/ros/humble/share/std_msgs/msg/ByteMultiArray.idl
@@ -117,11 +118,17 @@ rosidl_typesupport_introspection_cpp/tr_dt35_pointlio/msg/detail/dt35_pose__rosi
 rosidl_typesupport_introspection_cpp/tr_dt35_pointlio/msg/detail/calib_status__rosidl_typesupport_introspection_cpp.hpp: rosidl_typesupport_introspection_cpp/tr_dt35_pointlio/msg/detail/dt35_pose__rosidl_typesupport_introspection_cpp.hpp
 	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_typesupport_introspection_cpp/tr_dt35_pointlio/msg/detail/calib_status__rosidl_typesupport_introspection_cpp.hpp
 
+rosidl_typesupport_introspection_cpp/tr_dt35_pointlio/msg/detail/chassis_pose__rosidl_typesupport_introspection_cpp.hpp: rosidl_typesupport_introspection_cpp/tr_dt35_pointlio/msg/detail/dt35_pose__rosidl_typesupport_introspection_cpp.hpp
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_typesupport_introspection_cpp/tr_dt35_pointlio/msg/detail/chassis_pose__rosidl_typesupport_introspection_cpp.hpp
+
 rosidl_typesupport_introspection_cpp/tr_dt35_pointlio/msg/detail/dt35_pose__type_support.cpp: rosidl_typesupport_introspection_cpp/tr_dt35_pointlio/msg/detail/dt35_pose__rosidl_typesupport_introspection_cpp.hpp
 	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_typesupport_introspection_cpp/tr_dt35_pointlio/msg/detail/dt35_pose__type_support.cpp
 
 rosidl_typesupport_introspection_cpp/tr_dt35_pointlio/msg/detail/calib_status__type_support.cpp: rosidl_typesupport_introspection_cpp/tr_dt35_pointlio/msg/detail/dt35_pose__rosidl_typesupport_introspection_cpp.hpp
 	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_typesupport_introspection_cpp/tr_dt35_pointlio/msg/detail/calib_status__type_support.cpp
+
+rosidl_typesupport_introspection_cpp/tr_dt35_pointlio/msg/detail/chassis_pose__type_support.cpp: rosidl_typesupport_introspection_cpp/tr_dt35_pointlio/msg/detail/dt35_pose__rosidl_typesupport_introspection_cpp.hpp
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_typesupport_introspection_cpp/tr_dt35_pointlio/msg/detail/chassis_pose__type_support.cpp
 
 CMakeFiles/tr_dt35_pointlio__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/tr_dt35_pointlio/msg/detail/dt35_pose__type_support.cpp.o: CMakeFiles/tr_dt35_pointlio__rosidl_typesupport_introspection_cpp.dir/flags.make
 CMakeFiles/tr_dt35_pointlio__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/tr_dt35_pointlio/msg/detail/dt35_pose__type_support.cpp.o: rosidl_typesupport_introspection_cpp/tr_dt35_pointlio/msg/detail/dt35_pose__type_support.cpp
@@ -151,16 +158,32 @@ CMakeFiles/tr_dt35_pointlio__rosidl_typesupport_introspection_cpp.dir/rosidl_typ
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/tr_dt35_pointlio__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/tr_dt35_pointlio/msg/detail/calib_status__type_support.cpp.s"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/qcver/laser/build/tr_dt35_pointlio/rosidl_typesupport_introspection_cpp/tr_dt35_pointlio/msg/detail/calib_status__type_support.cpp -o CMakeFiles/tr_dt35_pointlio__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/tr_dt35_pointlio/msg/detail/calib_status__type_support.cpp.s
 
+CMakeFiles/tr_dt35_pointlio__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/tr_dt35_pointlio/msg/detail/chassis_pose__type_support.cpp.o: CMakeFiles/tr_dt35_pointlio__rosidl_typesupport_introspection_cpp.dir/flags.make
+CMakeFiles/tr_dt35_pointlio__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/tr_dt35_pointlio/msg/detail/chassis_pose__type_support.cpp.o: rosidl_typesupport_introspection_cpp/tr_dt35_pointlio/msg/detail/chassis_pose__type_support.cpp
+CMakeFiles/tr_dt35_pointlio__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/tr_dt35_pointlio/msg/detail/chassis_pose__type_support.cpp.o: CMakeFiles/tr_dt35_pointlio__rosidl_typesupport_introspection_cpp.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/qcver/laser/build/tr_dt35_pointlio/CMakeFiles --progress-num=$(CMAKE_PROGRESS_4) "Building CXX object CMakeFiles/tr_dt35_pointlio__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/tr_dt35_pointlio/msg/detail/chassis_pose__type_support.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/tr_dt35_pointlio__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/tr_dt35_pointlio/msg/detail/chassis_pose__type_support.cpp.o -MF CMakeFiles/tr_dt35_pointlio__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/tr_dt35_pointlio/msg/detail/chassis_pose__type_support.cpp.o.d -o CMakeFiles/tr_dt35_pointlio__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/tr_dt35_pointlio/msg/detail/chassis_pose__type_support.cpp.o -c /home/qcver/laser/build/tr_dt35_pointlio/rosidl_typesupport_introspection_cpp/tr_dt35_pointlio/msg/detail/chassis_pose__type_support.cpp
+
+CMakeFiles/tr_dt35_pointlio__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/tr_dt35_pointlio/msg/detail/chassis_pose__type_support.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing CXX source to CMakeFiles/tr_dt35_pointlio__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/tr_dt35_pointlio/msg/detail/chassis_pose__type_support.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/qcver/laser/build/tr_dt35_pointlio/rosidl_typesupport_introspection_cpp/tr_dt35_pointlio/msg/detail/chassis_pose__type_support.cpp > CMakeFiles/tr_dt35_pointlio__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/tr_dt35_pointlio/msg/detail/chassis_pose__type_support.cpp.i
+
+CMakeFiles/tr_dt35_pointlio__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/tr_dt35_pointlio/msg/detail/chassis_pose__type_support.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/tr_dt35_pointlio__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/tr_dt35_pointlio/msg/detail/chassis_pose__type_support.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/qcver/laser/build/tr_dt35_pointlio/rosidl_typesupport_introspection_cpp/tr_dt35_pointlio/msg/detail/chassis_pose__type_support.cpp -o CMakeFiles/tr_dt35_pointlio__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/tr_dt35_pointlio/msg/detail/chassis_pose__type_support.cpp.s
+
 # Object files for target tr_dt35_pointlio__rosidl_typesupport_introspection_cpp
 tr_dt35_pointlio__rosidl_typesupport_introspection_cpp_OBJECTS = \
 "CMakeFiles/tr_dt35_pointlio__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/tr_dt35_pointlio/msg/detail/dt35_pose__type_support.cpp.o" \
-"CMakeFiles/tr_dt35_pointlio__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/tr_dt35_pointlio/msg/detail/calib_status__type_support.cpp.o"
+"CMakeFiles/tr_dt35_pointlio__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/tr_dt35_pointlio/msg/detail/calib_status__type_support.cpp.o" \
+"CMakeFiles/tr_dt35_pointlio__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/tr_dt35_pointlio/msg/detail/chassis_pose__type_support.cpp.o"
 
 # External object files for target tr_dt35_pointlio__rosidl_typesupport_introspection_cpp
 tr_dt35_pointlio__rosidl_typesupport_introspection_cpp_EXTERNAL_OBJECTS =
 
 libtr_dt35_pointlio__rosidl_typesupport_introspection_cpp.so: CMakeFiles/tr_dt35_pointlio__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/tr_dt35_pointlio/msg/detail/dt35_pose__type_support.cpp.o
 libtr_dt35_pointlio__rosidl_typesupport_introspection_cpp.so: CMakeFiles/tr_dt35_pointlio__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/tr_dt35_pointlio/msg/detail/calib_status__type_support.cpp.o
+libtr_dt35_pointlio__rosidl_typesupport_introspection_cpp.so: CMakeFiles/tr_dt35_pointlio__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/tr_dt35_pointlio/msg/detail/chassis_pose__type_support.cpp.o
 libtr_dt35_pointlio__rosidl_typesupport_introspection_cpp.so: CMakeFiles/tr_dt35_pointlio__rosidl_typesupport_introspection_cpp.dir/build.make
 libtr_dt35_pointlio__rosidl_typesupport_introspection_cpp.so: /opt/ros/humble/lib/libstd_msgs__rosidl_typesupport_introspection_cpp.so
 libtr_dt35_pointlio__rosidl_typesupport_introspection_cpp.so: /opt/ros/humble/lib/libbuiltin_interfaces__rosidl_typesupport_introspection_cpp.so
@@ -169,7 +192,7 @@ libtr_dt35_pointlio__rosidl_typesupport_introspection_cpp.so: /opt/ros/humble/li
 libtr_dt35_pointlio__rosidl_typesupport_introspection_cpp.so: /opt/ros/humble/lib/librosidl_runtime_c.so
 libtr_dt35_pointlio__rosidl_typesupport_introspection_cpp.so: /opt/ros/humble/lib/librcutils.so
 libtr_dt35_pointlio__rosidl_typesupport_introspection_cpp.so: CMakeFiles/tr_dt35_pointlio__rosidl_typesupport_introspection_cpp.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir=/home/qcver/laser/build/tr_dt35_pointlio/CMakeFiles --progress-num=$(CMAKE_PROGRESS_4) "Linking CXX shared library libtr_dt35_pointlio__rosidl_typesupport_introspection_cpp.so"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir=/home/qcver/laser/build/tr_dt35_pointlio/CMakeFiles --progress-num=$(CMAKE_PROGRESS_5) "Linking CXX shared library libtr_dt35_pointlio__rosidl_typesupport_introspection_cpp.so"
 	$(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/tr_dt35_pointlio__rosidl_typesupport_introspection_cpp.dir/link.txt --verbose=$(VERBOSE)
 
 # Rule to build all files generated by this target.
@@ -182,6 +205,8 @@ CMakeFiles/tr_dt35_pointlio__rosidl_typesupport_introspection_cpp.dir/clean:
 
 CMakeFiles/tr_dt35_pointlio__rosidl_typesupport_introspection_cpp.dir/depend: rosidl_typesupport_introspection_cpp/tr_dt35_pointlio/msg/detail/calib_status__rosidl_typesupport_introspection_cpp.hpp
 CMakeFiles/tr_dt35_pointlio__rosidl_typesupport_introspection_cpp.dir/depend: rosidl_typesupport_introspection_cpp/tr_dt35_pointlio/msg/detail/calib_status__type_support.cpp
+CMakeFiles/tr_dt35_pointlio__rosidl_typesupport_introspection_cpp.dir/depend: rosidl_typesupport_introspection_cpp/tr_dt35_pointlio/msg/detail/chassis_pose__rosidl_typesupport_introspection_cpp.hpp
+CMakeFiles/tr_dt35_pointlio__rosidl_typesupport_introspection_cpp.dir/depend: rosidl_typesupport_introspection_cpp/tr_dt35_pointlio/msg/detail/chassis_pose__type_support.cpp
 CMakeFiles/tr_dt35_pointlio__rosidl_typesupport_introspection_cpp.dir/depend: rosidl_typesupport_introspection_cpp/tr_dt35_pointlio/msg/detail/dt35_pose__rosidl_typesupport_introspection_cpp.hpp
 CMakeFiles/tr_dt35_pointlio__rosidl_typesupport_introspection_cpp.dir/depend: rosidl_typesupport_introspection_cpp/tr_dt35_pointlio/msg/detail/dt35_pose__type_support.cpp
 	cd /home/qcver/laser/build/tr_dt35_pointlio && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /home/qcver/laser/src/tr_dt35_pointlio /home/qcver/laser/src/tr_dt35_pointlio /home/qcver/laser/build/tr_dt35_pointlio /home/qcver/laser/build/tr_dt35_pointlio /home/qcver/laser/build/tr_dt35_pointlio/CMakeFiles/tr_dt35_pointlio__rosidl_typesupport_introspection_cpp.dir/DependInfo.cmake --color=$(COLOR)

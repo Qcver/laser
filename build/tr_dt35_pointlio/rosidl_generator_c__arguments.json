@@ -4,7 +4,8 @@
   "template_dir": "/opt/ros/humble/share/rosidl_generator_c/cmake/../resource",
   "idl_tuples": [
     "/home/qcver/laser/build/tr_dt35_pointlio/rosidl_adapter/tr_dt35_pointlio:msg/Dt35Pose.idl",
-    "/home/qcver/laser/build/tr_dt35_pointlio/rosidl_adapter/tr_dt35_pointlio:msg/CalibStatus.idl"
+    "/home/qcver/laser/build/tr_dt35_pointlio/rosidl_adapter/tr_dt35_pointlio:msg/CalibStatus.idl",
+    "/home/qcver/laser/build/tr_dt35_pointlio/rosidl_adapter/tr_dt35_pointlio:msg/ChassisPose.idl"
   ],
   "ros_interface_dependencies": [
     "std_msgs:/opt/ros/humble/share/std_msgs/msg/Bool.idl",
@@ -56,6 +57,7 @@
     "/opt/ros/humble/share/rosidl_generator_c/cmake/../resource/srv__type_support.h.em",
     "/home/qcver/laser/build/tr_dt35_pointlio/rosidl_adapter/tr_dt35_pointlio/msg/Dt35Pose.idl",
     "/home/qcver/laser/build/tr_dt35_pointlio/rosidl_adapter/tr_dt35_pointlio/msg/CalibStatus.idl",
+    "/home/qcver/laser/build/tr_dt35_pointlio/rosidl_adapter/tr_dt35_pointlio/msg/ChassisPose.idl",
     "/opt/ros/humble/share/std_msgs/msg/Bool.idl",
     "/opt/ros/humble/share/std_msgs/msg/Byte.idl",
     "/opt/ros/humble/share/std_msgs/msg/ByteMultiArray.idl",

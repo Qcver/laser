@@ -71,9 +71,11 @@ tr_dt35_pointlio__py/CMakeFiles/tr_dt35_pointlio__py: rosidl_generator_py/tr_dt3
 tr_dt35_pointlio__py/CMakeFiles/tr_dt35_pointlio__py: rosidl_generator_py/tr_dt35_pointlio/_tr_dt35_pointlio_s.ep.rosidl_typesupport_c.c
 tr_dt35_pointlio__py/CMakeFiles/tr_dt35_pointlio__py: rosidl_generator_py/tr_dt35_pointlio/msg/_dt35_pose.py
 tr_dt35_pointlio__py/CMakeFiles/tr_dt35_pointlio__py: rosidl_generator_py/tr_dt35_pointlio/msg/_calib_status.py
+tr_dt35_pointlio__py/CMakeFiles/tr_dt35_pointlio__py: rosidl_generator_py/tr_dt35_pointlio/msg/_chassis_pose.py
 tr_dt35_pointlio__py/CMakeFiles/tr_dt35_pointlio__py: rosidl_generator_py/tr_dt35_pointlio/msg/__init__.py
 tr_dt35_pointlio__py/CMakeFiles/tr_dt35_pointlio__py: rosidl_generator_py/tr_dt35_pointlio/msg/_dt35_pose_s.c
 tr_dt35_pointlio__py/CMakeFiles/tr_dt35_pointlio__py: rosidl_generator_py/tr_dt35_pointlio/msg/_calib_status_s.c
+tr_dt35_pointlio__py/CMakeFiles/tr_dt35_pointlio__py: rosidl_generator_py/tr_dt35_pointlio/msg/_chassis_pose_s.c
 
 rosidl_generator_py/tr_dt35_pointlio/_tr_dt35_pointlio_s.ep.rosidl_typesupport_fastrtps_c.c: /opt/ros/humble/lib/rosidl_generator_py/rosidl_generator_py
 rosidl_generator_py/tr_dt35_pointlio/_tr_dt35_pointlio_s.ep.rosidl_typesupport_fastrtps_c.c: /opt/ros/humble/local/lib/python3.10/dist-packages/rosidl_generator_py/__init__.py
@@ -90,6 +92,7 @@ rosidl_generator_py/tr_dt35_pointlio/_tr_dt35_pointlio_s.ep.rosidl_typesupport_f
 rosidl_generator_py/tr_dt35_pointlio/_tr_dt35_pointlio_s.ep.rosidl_typesupport_fastrtps_c.c: /opt/ros/humble/share/rosidl_generator_py/resource/_srv.py.em
 rosidl_generator_py/tr_dt35_pointlio/_tr_dt35_pointlio_s.ep.rosidl_typesupport_fastrtps_c.c: rosidl_adapter/tr_dt35_pointlio/msg/Dt35Pose.idl
 rosidl_generator_py/tr_dt35_pointlio/_tr_dt35_pointlio_s.ep.rosidl_typesupport_fastrtps_c.c: rosidl_adapter/tr_dt35_pointlio/msg/CalibStatus.idl
+rosidl_generator_py/tr_dt35_pointlio/_tr_dt35_pointlio_s.ep.rosidl_typesupport_fastrtps_c.c: rosidl_adapter/tr_dt35_pointlio/msg/ChassisPose.idl
 rosidl_generator_py/tr_dt35_pointlio/_tr_dt35_pointlio_s.ep.rosidl_typesupport_fastrtps_c.c: /opt/ros/humble/share/std_msgs/msg/Bool.idl
 rosidl_generator_py/tr_dt35_pointlio/_tr_dt35_pointlio_s.ep.rosidl_typesupport_fastrtps_c.c: /opt/ros/humble/share/std_msgs/msg/Byte.idl
 rosidl_generator_py/tr_dt35_pointlio/_tr_dt35_pointlio_s.ep.rosidl_typesupport_fastrtps_c.c: /opt/ros/humble/share/std_msgs/msg/ByteMultiArray.idl
@@ -137,6 +140,9 @@ rosidl_generator_py/tr_dt35_pointlio/msg/_dt35_pose.py: rosidl_generator_py/tr_d
 rosidl_generator_py/tr_dt35_pointlio/msg/_calib_status.py: rosidl_generator_py/tr_dt35_pointlio/_tr_dt35_pointlio_s.ep.rosidl_typesupport_fastrtps_c.c
 	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_py/tr_dt35_pointlio/msg/_calib_status.py
 
+rosidl_generator_py/tr_dt35_pointlio/msg/_chassis_pose.py: rosidl_generator_py/tr_dt35_pointlio/_tr_dt35_pointlio_s.ep.rosidl_typesupport_fastrtps_c.c
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_py/tr_dt35_pointlio/msg/_chassis_pose.py
+
 rosidl_generator_py/tr_dt35_pointlio/msg/__init__.py: rosidl_generator_py/tr_dt35_pointlio/_tr_dt35_pointlio_s.ep.rosidl_typesupport_fastrtps_c.c
 	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_py/tr_dt35_pointlio/msg/__init__.py
 
@@ -146,12 +152,17 @@ rosidl_generator_py/tr_dt35_pointlio/msg/_dt35_pose_s.c: rosidl_generator_py/tr_
 rosidl_generator_py/tr_dt35_pointlio/msg/_calib_status_s.c: rosidl_generator_py/tr_dt35_pointlio/_tr_dt35_pointlio_s.ep.rosidl_typesupport_fastrtps_c.c
 	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_py/tr_dt35_pointlio/msg/_calib_status_s.c
 
+rosidl_generator_py/tr_dt35_pointlio/msg/_chassis_pose_s.c: rosidl_generator_py/tr_dt35_pointlio/_tr_dt35_pointlio_s.ep.rosidl_typesupport_fastrtps_c.c
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_py/tr_dt35_pointlio/msg/_chassis_pose_s.c
+
 tr_dt35_pointlio__py: rosidl_generator_py/tr_dt35_pointlio/_tr_dt35_pointlio_s.ep.rosidl_typesupport_c.c
 tr_dt35_pointlio__py: rosidl_generator_py/tr_dt35_pointlio/_tr_dt35_pointlio_s.ep.rosidl_typesupport_fastrtps_c.c
 tr_dt35_pointlio__py: rosidl_generator_py/tr_dt35_pointlio/_tr_dt35_pointlio_s.ep.rosidl_typesupport_introspection_c.c
 tr_dt35_pointlio__py: rosidl_generator_py/tr_dt35_pointlio/msg/__init__.py
 tr_dt35_pointlio__py: rosidl_generator_py/tr_dt35_pointlio/msg/_calib_status.py
 tr_dt35_pointlio__py: rosidl_generator_py/tr_dt35_pointlio/msg/_calib_status_s.c
+tr_dt35_pointlio__py: rosidl_generator_py/tr_dt35_pointlio/msg/_chassis_pose.py
+tr_dt35_pointlio__py: rosidl_generator_py/tr_dt35_pointlio/msg/_chassis_pose_s.c
 tr_dt35_pointlio__py: rosidl_generator_py/tr_dt35_pointlio/msg/_dt35_pose.py
 tr_dt35_pointlio__py: rosidl_generator_py/tr_dt35_pointlio/msg/_dt35_pose_s.c
 tr_dt35_pointlio__py: tr_dt35_pointlio__py/CMakeFiles/tr_dt35_pointlio__py

@@ -76,6 +76,11 @@ CMakeFiles/tr_dt35_pointlio__cpp: rosidl_generator_cpp/tr_dt35_pointlio/msg/deta
 CMakeFiles/tr_dt35_pointlio__cpp: rosidl_generator_cpp/tr_dt35_pointlio/msg/detail/calib_status__struct.hpp
 CMakeFiles/tr_dt35_pointlio__cpp: rosidl_generator_cpp/tr_dt35_pointlio/msg/detail/calib_status__traits.hpp
 CMakeFiles/tr_dt35_pointlio__cpp: rosidl_generator_cpp/tr_dt35_pointlio/msg/detail/calib_status__type_support.hpp
+CMakeFiles/tr_dt35_pointlio__cpp: rosidl_generator_cpp/tr_dt35_pointlio/msg/chassis_pose.hpp
+CMakeFiles/tr_dt35_pointlio__cpp: rosidl_generator_cpp/tr_dt35_pointlio/msg/detail/chassis_pose__builder.hpp
+CMakeFiles/tr_dt35_pointlio__cpp: rosidl_generator_cpp/tr_dt35_pointlio/msg/detail/chassis_pose__struct.hpp
+CMakeFiles/tr_dt35_pointlio__cpp: rosidl_generator_cpp/tr_dt35_pointlio/msg/detail/chassis_pose__traits.hpp
+CMakeFiles/tr_dt35_pointlio__cpp: rosidl_generator_cpp/tr_dt35_pointlio/msg/detail/chassis_pose__type_support.hpp
 CMakeFiles/tr_dt35_pointlio__cpp: rosidl_generator_cpp/tr_dt35_pointlio/msg/rosidl_generator_cpp__visibility_control.hpp
 
 rosidl_generator_cpp/tr_dt35_pointlio/msg/dt35_pose.hpp: /opt/ros/humble/lib/rosidl_generator_cpp/rosidl_generator_cpp
@@ -95,6 +100,7 @@ rosidl_generator_cpp/tr_dt35_pointlio/msg/dt35_pose.hpp: /opt/ros/humble/share/r
 rosidl_generator_cpp/tr_dt35_pointlio/msg/dt35_pose.hpp: /opt/ros/humble/share/rosidl_generator_cpp/resource/srv__traits.hpp.em
 rosidl_generator_cpp/tr_dt35_pointlio/msg/dt35_pose.hpp: rosidl_adapter/tr_dt35_pointlio/msg/Dt35Pose.idl
 rosidl_generator_cpp/tr_dt35_pointlio/msg/dt35_pose.hpp: rosidl_adapter/tr_dt35_pointlio/msg/CalibStatus.idl
+rosidl_generator_cpp/tr_dt35_pointlio/msg/dt35_pose.hpp: rosidl_adapter/tr_dt35_pointlio/msg/ChassisPose.idl
 rosidl_generator_cpp/tr_dt35_pointlio/msg/dt35_pose.hpp: /opt/ros/humble/share/std_msgs/msg/Bool.idl
 rosidl_generator_cpp/tr_dt35_pointlio/msg/dt35_pose.hpp: /opt/ros/humble/share/std_msgs/msg/Byte.idl
 rosidl_generator_cpp/tr_dt35_pointlio/msg/dt35_pose.hpp: /opt/ros/humble/share/std_msgs/msg/ByteMultiArray.idl
@@ -157,12 +163,32 @@ rosidl_generator_cpp/tr_dt35_pointlio/msg/detail/calib_status__traits.hpp: rosid
 rosidl_generator_cpp/tr_dt35_pointlio/msg/detail/calib_status__type_support.hpp: rosidl_generator_cpp/tr_dt35_pointlio/msg/dt35_pose.hpp
 	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_cpp/tr_dt35_pointlio/msg/detail/calib_status__type_support.hpp
 
+rosidl_generator_cpp/tr_dt35_pointlio/msg/chassis_pose.hpp: rosidl_generator_cpp/tr_dt35_pointlio/msg/dt35_pose.hpp
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_cpp/tr_dt35_pointlio/msg/chassis_pose.hpp
+
+rosidl_generator_cpp/tr_dt35_pointlio/msg/detail/chassis_pose__builder.hpp: rosidl_generator_cpp/tr_dt35_pointlio/msg/dt35_pose.hpp
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_cpp/tr_dt35_pointlio/msg/detail/chassis_pose__builder.hpp
+
+rosidl_generator_cpp/tr_dt35_pointlio/msg/detail/chassis_pose__struct.hpp: rosidl_generator_cpp/tr_dt35_pointlio/msg/dt35_pose.hpp
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_cpp/tr_dt35_pointlio/msg/detail/chassis_pose__struct.hpp
+
+rosidl_generator_cpp/tr_dt35_pointlio/msg/detail/chassis_pose__traits.hpp: rosidl_generator_cpp/tr_dt35_pointlio/msg/dt35_pose.hpp
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_cpp/tr_dt35_pointlio/msg/detail/chassis_pose__traits.hpp
+
+rosidl_generator_cpp/tr_dt35_pointlio/msg/detail/chassis_pose__type_support.hpp: rosidl_generator_cpp/tr_dt35_pointlio/msg/dt35_pose.hpp
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_cpp/tr_dt35_pointlio/msg/detail/chassis_pose__type_support.hpp
+
 tr_dt35_pointlio__cpp: CMakeFiles/tr_dt35_pointlio__cpp
 tr_dt35_pointlio__cpp: rosidl_generator_cpp/tr_dt35_pointlio/msg/calib_status.hpp
+tr_dt35_pointlio__cpp: rosidl_generator_cpp/tr_dt35_pointlio/msg/chassis_pose.hpp
 tr_dt35_pointlio__cpp: rosidl_generator_cpp/tr_dt35_pointlio/msg/detail/calib_status__builder.hpp
 tr_dt35_pointlio__cpp: rosidl_generator_cpp/tr_dt35_pointlio/msg/detail/calib_status__struct.hpp
 tr_dt35_pointlio__cpp: rosidl_generator_cpp/tr_dt35_pointlio/msg/detail/calib_status__traits.hpp
 tr_dt35_pointlio__cpp: rosidl_generator_cpp/tr_dt35_pointlio/msg/detail/calib_status__type_support.hpp
+tr_dt35_pointlio__cpp: rosidl_generator_cpp/tr_dt35_pointlio/msg/detail/chassis_pose__builder.hpp
+tr_dt35_pointlio__cpp: rosidl_generator_cpp/tr_dt35_pointlio/msg/detail/chassis_pose__struct.hpp
+tr_dt35_pointlio__cpp: rosidl_generator_cpp/tr_dt35_pointlio/msg/detail/chassis_pose__traits.hpp
+tr_dt35_pointlio__cpp: rosidl_generator_cpp/tr_dt35_pointlio/msg/detail/chassis_pose__type_support.hpp
 tr_dt35_pointlio__cpp: rosidl_generator_cpp/tr_dt35_pointlio/msg/detail/dt35_pose__builder.hpp
 tr_dt35_pointlio__cpp: rosidl_generator_cpp/tr_dt35_pointlio/msg/detail/dt35_pose__struct.hpp
 tr_dt35_pointlio__cpp: rosidl_generator_cpp/tr_dt35_pointlio/msg/detail/dt35_pose__traits.hpp

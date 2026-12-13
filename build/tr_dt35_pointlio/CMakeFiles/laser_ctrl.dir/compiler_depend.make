@@ -784,6 +784,11 @@ CMakeFiles/laser_ctrl.dir/src/laser_ctrl.cpp.o: /home/qcver/laser/src/tr_dt35_po
   rosidl_generator_cpp/tr_dt35_pointlio/msg/detail/calib_status__traits.hpp \
   rosidl_generator_cpp/tr_dt35_pointlio/msg/detail/calib_status__type_support.hpp \
   rosidl_generator_cpp/tr_dt35_pointlio/msg/rosidl_generator_cpp__visibility_control.hpp \
+  rosidl_generator_cpp/tr_dt35_pointlio/msg/chassis_pose.hpp \
+  rosidl_generator_cpp/tr_dt35_pointlio/msg/detail/chassis_pose__struct.hpp \
+  rosidl_generator_cpp/tr_dt35_pointlio/msg/detail/chassis_pose__builder.hpp \
+  rosidl_generator_cpp/tr_dt35_pointlio/msg/detail/chassis_pose__traits.hpp \
+  rosidl_generator_cpp/tr_dt35_pointlio/msg/detail/chassis_pose__type_support.hpp \
   rosidl_generator_cpp/tr_dt35_pointlio/msg/dt35_pose.hpp \
   rosidl_generator_cpp/tr_dt35_pointlio/msg/detail/dt35_pose__struct.hpp \
   rosidl_generator_cpp/tr_dt35_pointlio/msg/detail/dt35_pose__builder.hpp \
@@ -796,6 +801,12 @@ rosidl_generator_cpp/tr_dt35_pointlio/msg/detail/dt35_pose__type_support.hpp:
 rosidl_generator_cpp/tr_dt35_pointlio/msg/detail/dt35_pose__traits.hpp:
 
 rosidl_generator_cpp/tr_dt35_pointlio/msg/detail/dt35_pose__builder.hpp:
+
+rosidl_generator_cpp/tr_dt35_pointlio/msg/detail/chassis_pose__type_support.hpp:
+
+rosidl_generator_cpp/tr_dt35_pointlio/msg/detail/chassis_pose__struct.hpp:
+
+rosidl_generator_cpp/tr_dt35_pointlio/msg/chassis_pose.hpp:
 
 rosidl_generator_cpp/tr_dt35_pointlio/msg/calib_status.hpp:
 
@@ -1645,6 +1656,8 @@ rosidl_generator_cpp/tr_dt35_pointlio/msg/detail/calib_status__struct.hpp:
 
 /usr/include/c++/11/bits/unique_ptr.h:
 
+rosidl_generator_cpp/tr_dt35_pointlio/msg/detail/chassis_pose__builder.hpp:
+
 /usr/include/c++/11/bits/stl_relops.h:
 
 /usr/include/c++/11/bits/stl_tree.h:
@@ -1702,6 +1715,8 @@ rosidl_generator_cpp/tr_dt35_pointlio/msg/detail/calib_status__struct.hpp:
 /usr/include/c++/11/iterator:
 
 /usr/include/c++/11/bits/exception.h:
+
+rosidl_generator_cpp/tr_dt35_pointlio/msg/detail/chassis_pose__traits.hpp:
 
 /opt/ros/humble/include/rclcpp/rclcpp/detail/subscription_callback_type_helper.hpp:
 

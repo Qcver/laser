@@ -84,6 +84,7 @@ rosidl_generator_c/tr_dt35_pointlio/msg/dt35_pose.h: /opt/ros/humble/share/rosid
 rosidl_generator_c/tr_dt35_pointlio/msg/dt35_pose.h: /opt/ros/humble/share/rosidl_generator_c/resource/srv__type_support.h.em
 rosidl_generator_c/tr_dt35_pointlio/msg/dt35_pose.h: rosidl_adapter/tr_dt35_pointlio/msg/Dt35Pose.idl
 rosidl_generator_c/tr_dt35_pointlio/msg/dt35_pose.h: rosidl_adapter/tr_dt35_pointlio/msg/CalibStatus.idl
+rosidl_generator_c/tr_dt35_pointlio/msg/dt35_pose.h: rosidl_adapter/tr_dt35_pointlio/msg/ChassisPose.idl
 rosidl_generator_c/tr_dt35_pointlio/msg/dt35_pose.h: /opt/ros/humble/share/std_msgs/msg/Bool.idl
 rosidl_generator_c/tr_dt35_pointlio/msg/dt35_pose.h: /opt/ros/humble/share/std_msgs/msg/Byte.idl
 rosidl_generator_c/tr_dt35_pointlio/msg/dt35_pose.h: /opt/ros/humble/share/std_msgs/msg/ByteMultiArray.idl
@@ -140,11 +141,26 @@ rosidl_generator_c/tr_dt35_pointlio/msg/detail/calib_status__struct.h: rosidl_ge
 rosidl_generator_c/tr_dt35_pointlio/msg/detail/calib_status__type_support.h: rosidl_generator_c/tr_dt35_pointlio/msg/dt35_pose.h
 	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_c/tr_dt35_pointlio/msg/detail/calib_status__type_support.h
 
+rosidl_generator_c/tr_dt35_pointlio/msg/chassis_pose.h: rosidl_generator_c/tr_dt35_pointlio/msg/dt35_pose.h
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_c/tr_dt35_pointlio/msg/chassis_pose.h
+
+rosidl_generator_c/tr_dt35_pointlio/msg/detail/chassis_pose__functions.h: rosidl_generator_c/tr_dt35_pointlio/msg/dt35_pose.h
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_c/tr_dt35_pointlio/msg/detail/chassis_pose__functions.h
+
+rosidl_generator_c/tr_dt35_pointlio/msg/detail/chassis_pose__struct.h: rosidl_generator_c/tr_dt35_pointlio/msg/dt35_pose.h
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_c/tr_dt35_pointlio/msg/detail/chassis_pose__struct.h
+
+rosidl_generator_c/tr_dt35_pointlio/msg/detail/chassis_pose__type_support.h: rosidl_generator_c/tr_dt35_pointlio/msg/dt35_pose.h
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_c/tr_dt35_pointlio/msg/detail/chassis_pose__type_support.h
+
 rosidl_generator_c/tr_dt35_pointlio/msg/detail/dt35_pose__functions.c: rosidl_generator_c/tr_dt35_pointlio/msg/dt35_pose.h
 	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_c/tr_dt35_pointlio/msg/detail/dt35_pose__functions.c
 
 rosidl_generator_c/tr_dt35_pointlio/msg/detail/calib_status__functions.c: rosidl_generator_c/tr_dt35_pointlio/msg/dt35_pose.h
 	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_c/tr_dt35_pointlio/msg/detail/calib_status__functions.c
+
+rosidl_generator_c/tr_dt35_pointlio/msg/detail/chassis_pose__functions.c: rosidl_generator_c/tr_dt35_pointlio/msg/dt35_pose.h
+	@$(CMAKE_COMMAND) -E touch_nocreate rosidl_generator_c/tr_dt35_pointlio/msg/detail/chassis_pose__functions.c
 
 CMakeFiles/tr_dt35_pointlio__rosidl_generator_c.dir/rosidl_generator_c/tr_dt35_pointlio/msg/detail/dt35_pose__functions.c.o: CMakeFiles/tr_dt35_pointlio__rosidl_generator_c.dir/flags.make
 CMakeFiles/tr_dt35_pointlio__rosidl_generator_c.dir/rosidl_generator_c/tr_dt35_pointlio/msg/detail/dt35_pose__functions.c.o: rosidl_generator_c/tr_dt35_pointlio/msg/detail/dt35_pose__functions.c
@@ -174,23 +190,39 @@ CMakeFiles/tr_dt35_pointlio__rosidl_generator_c.dir/rosidl_generator_c/tr_dt35_p
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/tr_dt35_pointlio__rosidl_generator_c.dir/rosidl_generator_c/tr_dt35_pointlio/msg/detail/calib_status__functions.c.s"
 	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/qcver/laser/build/tr_dt35_pointlio/rosidl_generator_c/tr_dt35_pointlio/msg/detail/calib_status__functions.c -o CMakeFiles/tr_dt35_pointlio__rosidl_generator_c.dir/rosidl_generator_c/tr_dt35_pointlio/msg/detail/calib_status__functions.c.s
 
+CMakeFiles/tr_dt35_pointlio__rosidl_generator_c.dir/rosidl_generator_c/tr_dt35_pointlio/msg/detail/chassis_pose__functions.c.o: CMakeFiles/tr_dt35_pointlio__rosidl_generator_c.dir/flags.make
+CMakeFiles/tr_dt35_pointlio__rosidl_generator_c.dir/rosidl_generator_c/tr_dt35_pointlio/msg/detail/chassis_pose__functions.c.o: rosidl_generator_c/tr_dt35_pointlio/msg/detail/chassis_pose__functions.c
+CMakeFiles/tr_dt35_pointlio__rosidl_generator_c.dir/rosidl_generator_c/tr_dt35_pointlio/msg/detail/chassis_pose__functions.c.o: CMakeFiles/tr_dt35_pointlio__rosidl_generator_c.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/qcver/laser/build/tr_dt35_pointlio/CMakeFiles --progress-num=$(CMAKE_PROGRESS_4) "Building C object CMakeFiles/tr_dt35_pointlio__rosidl_generator_c.dir/rosidl_generator_c/tr_dt35_pointlio/msg/detail/chassis_pose__functions.c.o"
+	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT CMakeFiles/tr_dt35_pointlio__rosidl_generator_c.dir/rosidl_generator_c/tr_dt35_pointlio/msg/detail/chassis_pose__functions.c.o -MF CMakeFiles/tr_dt35_pointlio__rosidl_generator_c.dir/rosidl_generator_c/tr_dt35_pointlio/msg/detail/chassis_pose__functions.c.o.d -o CMakeFiles/tr_dt35_pointlio__rosidl_generator_c.dir/rosidl_generator_c/tr_dt35_pointlio/msg/detail/chassis_pose__functions.c.o -c /home/qcver/laser/build/tr_dt35_pointlio/rosidl_generator_c/tr_dt35_pointlio/msg/detail/chassis_pose__functions.c
+
+CMakeFiles/tr_dt35_pointlio__rosidl_generator_c.dir/rosidl_generator_c/tr_dt35_pointlio/msg/detail/chassis_pose__functions.c.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/tr_dt35_pointlio__rosidl_generator_c.dir/rosidl_generator_c/tr_dt35_pointlio/msg/detail/chassis_pose__functions.c.i"
+	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/qcver/laser/build/tr_dt35_pointlio/rosidl_generator_c/tr_dt35_pointlio/msg/detail/chassis_pose__functions.c > CMakeFiles/tr_dt35_pointlio__rosidl_generator_c.dir/rosidl_generator_c/tr_dt35_pointlio/msg/detail/chassis_pose__functions.c.i
+
+CMakeFiles/tr_dt35_pointlio__rosidl_generator_c.dir/rosidl_generator_c/tr_dt35_pointlio/msg/detail/chassis_pose__functions.c.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/tr_dt35_pointlio__rosidl_generator_c.dir/rosidl_generator_c/tr_dt35_pointlio/msg/detail/chassis_pose__functions.c.s"
+	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/qcver/laser/build/tr_dt35_pointlio/rosidl_generator_c/tr_dt35_pointlio/msg/detail/chassis_pose__functions.c -o CMakeFiles/tr_dt35_pointlio__rosidl_generator_c.dir/rosidl_generator_c/tr_dt35_pointlio/msg/detail/chassis_pose__functions.c.s
+
 # Object files for target tr_dt35_pointlio__rosidl_generator_c
 tr_dt35_pointlio__rosidl_generator_c_OBJECTS = \
 "CMakeFiles/tr_dt35_pointlio__rosidl_generator_c.dir/rosidl_generator_c/tr_dt35_pointlio/msg/detail/dt35_pose__functions.c.o" \
-"CMakeFiles/tr_dt35_pointlio__rosidl_generator_c.dir/rosidl_generator_c/tr_dt35_pointlio/msg/detail/calib_status__functions.c.o"
+"CMakeFiles/tr_dt35_pointlio__rosidl_generator_c.dir/rosidl_generator_c/tr_dt35_pointlio/msg/detail/calib_status__functions.c.o" \
+"CMakeFiles/tr_dt35_pointlio__rosidl_generator_c.dir/rosidl_generator_c/tr_dt35_pointlio/msg/detail/chassis_pose__functions.c.o"
 
 # External object files for target tr_dt35_pointlio__rosidl_generator_c
 tr_dt35_pointlio__rosidl_generator_c_EXTERNAL_OBJECTS =
 
 libtr_dt35_pointlio__rosidl_generator_c.so: CMakeFiles/tr_dt35_pointlio__rosidl_generator_c.dir/rosidl_generator_c/tr_dt35_pointlio/msg/detail/dt35_pose__functions.c.o
 libtr_dt35_pointlio__rosidl_generator_c.so: CMakeFiles/tr_dt35_pointlio__rosidl_generator_c.dir/rosidl_generator_c/tr_dt35_pointlio/msg/detail/calib_status__functions.c.o
+libtr_dt35_pointlio__rosidl_generator_c.so: CMakeFiles/tr_dt35_pointlio__rosidl_generator_c.dir/rosidl_generator_c/tr_dt35_pointlio/msg/detail/chassis_pose__functions.c.o
 libtr_dt35_pointlio__rosidl_generator_c.so: CMakeFiles/tr_dt35_pointlio__rosidl_generator_c.dir/build.make
 libtr_dt35_pointlio__rosidl_generator_c.so: /opt/ros/humble/lib/libstd_msgs__rosidl_generator_c.so
 libtr_dt35_pointlio__rosidl_generator_c.so: /opt/ros/humble/lib/libbuiltin_interfaces__rosidl_generator_c.so
 libtr_dt35_pointlio__rosidl_generator_c.so: /opt/ros/humble/lib/librosidl_runtime_c.so
 libtr_dt35_pointlio__rosidl_generator_c.so: /opt/ros/humble/lib/librcutils.so
 libtr_dt35_pointlio__rosidl_generator_c.so: CMakeFiles/tr_dt35_pointlio__rosidl_generator_c.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir=/home/qcver/laser/build/tr_dt35_pointlio/CMakeFiles --progress-num=$(CMAKE_PROGRESS_4) "Linking C shared library libtr_dt35_pointlio__rosidl_generator_c.so"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir=/home/qcver/laser/build/tr_dt35_pointlio/CMakeFiles --progress-num=$(CMAKE_PROGRESS_5) "Linking C shared library libtr_dt35_pointlio__rosidl_generator_c.so"
 	$(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/tr_dt35_pointlio__rosidl_generator_c.dir/link.txt --verbose=$(VERBOSE)
 
 # Rule to build all files generated by this target.
@@ -202,10 +234,15 @@ CMakeFiles/tr_dt35_pointlio__rosidl_generator_c.dir/clean:
 .PHONY : CMakeFiles/tr_dt35_pointlio__rosidl_generator_c.dir/clean
 
 CMakeFiles/tr_dt35_pointlio__rosidl_generator_c.dir/depend: rosidl_generator_c/tr_dt35_pointlio/msg/calib_status.h
+CMakeFiles/tr_dt35_pointlio__rosidl_generator_c.dir/depend: rosidl_generator_c/tr_dt35_pointlio/msg/chassis_pose.h
 CMakeFiles/tr_dt35_pointlio__rosidl_generator_c.dir/depend: rosidl_generator_c/tr_dt35_pointlio/msg/detail/calib_status__functions.c
 CMakeFiles/tr_dt35_pointlio__rosidl_generator_c.dir/depend: rosidl_generator_c/tr_dt35_pointlio/msg/detail/calib_status__functions.h
 CMakeFiles/tr_dt35_pointlio__rosidl_generator_c.dir/depend: rosidl_generator_c/tr_dt35_pointlio/msg/detail/calib_status__struct.h
 CMakeFiles/tr_dt35_pointlio__rosidl_generator_c.dir/depend: rosidl_generator_c/tr_dt35_pointlio/msg/detail/calib_status__type_support.h
+CMakeFiles/tr_dt35_pointlio__rosidl_generator_c.dir/depend: rosidl_generator_c/tr_dt35_pointlio/msg/detail/chassis_pose__functions.c
+CMakeFiles/tr_dt35_pointlio__rosidl_generator_c.dir/depend: rosidl_generator_c/tr_dt35_pointlio/msg/detail/chassis_pose__functions.h
+CMakeFiles/tr_dt35_pointlio__rosidl_generator_c.dir/depend: rosidl_generator_c/tr_dt35_pointlio/msg/detail/chassis_pose__struct.h
+CMakeFiles/tr_dt35_pointlio__rosidl_generator_c.dir/depend: rosidl_generator_c/tr_dt35_pointlio/msg/detail/chassis_pose__type_support.h
 CMakeFiles/tr_dt35_pointlio__rosidl_generator_c.dir/depend: rosidl_generator_c/tr_dt35_pointlio/msg/detail/dt35_pose__functions.c
 CMakeFiles/tr_dt35_pointlio__rosidl_generator_c.dir/depend: rosidl_generator_c/tr_dt35_pointlio/msg/detail/dt35_pose__functions.h
 CMakeFiles/tr_dt35_pointlio__rosidl_generator_c.dir/depend: rosidl_generator_c/tr_dt35_pointlio/msg/detail/dt35_pose__struct.h

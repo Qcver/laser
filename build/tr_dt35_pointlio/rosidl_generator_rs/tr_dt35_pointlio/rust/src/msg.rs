@@ -314,3 +314,96 @@ impl rosidl_runtime_rs::Message for CalibStatus {
 }
 
 
+// Corresponds to tr_dt35_pointlio__msg__ChassisPose
+/// 底盘在场地系（map）中的位姿，laser_ctrl 对外的唯一输出。
+/// 位置单位 m；姿态为底盘系 RPY，单位度。
+/// yaw_deg 是 RPY 的 θ（底盘 x 轴的方位角），场地航向 ψ = yaw_deg + 90°。
+
+#[cfg_attr(feature = "serde", derive(Deserialize, Serialize))]
+#[derive(Clone, Debug, PartialEq, PartialOrd)]
+pub struct ChassisPose {
+
+    // This member is not documented.
+    #[allow(missing_docs)]
+    pub header: std_msgs::msg::Header,
+
+
+    // This member is not documented.
+    #[allow(missing_docs)]
+    pub x: f32,
+
+
+    // This member is not documented.
+    #[allow(missing_docs)]
+    pub y: f32,
+
+
+    // This member is not documented.
+    #[allow(missing_docs)]
+    pub z: f32,
+
+
+    // This member is not documented.
+    #[allow(missing_docs)]
+    pub roll_deg: f32,
+
+
+    // This member is not documented.
+    #[allow(missing_docs)]
+    pub pitch_deg: f32,
+
+
+    // This member is not documented.
+    #[allow(missing_docs)]
+    pub yaw_deg: f32,
+
+}
+
+
+
+impl Default for ChassisPose {
+  fn default() -> Self {
+    <Self as rosidl_runtime_rs::Message>::from_rmw_message(super::msg::rmw::ChassisPose::default())
+  }
+}
+
+impl rosidl_runtime_rs::Message for ChassisPose {
+  type RmwMsg = super::msg::rmw::ChassisPose;
+
+  fn into_rmw_message(msg_cow: std::borrow::Cow<'_, Self>) -> std::borrow::Cow<'_, Self::RmwMsg> {
+    match msg_cow {
+      std::borrow::Cow::Owned(msg) => std::borrow::Cow::Owned(Self::RmwMsg {
+        header: std_msgs::msg::Header::into_rmw_message(std::borrow::Cow::Owned(msg.header)).into_owned(),
+        x: msg.x,
+        y: msg.y,
+        z: msg.z,
+        roll_deg: msg.roll_deg,
+        pitch_deg: msg.pitch_deg,
+        yaw_deg: msg.yaw_deg,
+      }),
+      std::borrow::Cow::Borrowed(msg) => std::borrow::Cow::Owned(Self::RmwMsg {
+        header: std_msgs::msg::Header::into_rmw_message(std::borrow::Cow::Borrowed(&msg.header)).into_owned(),
+      x: msg.x,
+      y: msg.y,
+      z: msg.z,
+      roll_deg: msg.roll_deg,
+      pitch_deg: msg.pitch_deg,
+      yaw_deg: msg.yaw_deg,
+      })
+    }
+  }
+
+  fn from_rmw_message(msg: Self::RmwMsg) -> Self {
+    Self {
+      header: std_msgs::msg::Header::from_rmw_message(msg.header),
+      x: msg.x,
+      y: msg.y,
+      z: msg.z,
+      roll_deg: msg.roll_deg,
+      pitch_deg: msg.pitch_deg,
+      yaw_deg: msg.yaw_deg,
+    }
+  }
+}
+
+

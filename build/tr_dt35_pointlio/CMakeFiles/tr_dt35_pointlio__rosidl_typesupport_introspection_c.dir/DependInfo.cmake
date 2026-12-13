@@ -9,6 +9,7 @@ set(CMAKE_DEPENDS_LANGUAGES
 # The set of dependency files which are needed:
 set(CMAKE_DEPENDS_DEPENDENCY_FILES
   "/home/qcver/laser/build/tr_dt35_pointlio/rosidl_typesupport_introspection_c/tr_dt35_pointlio/msg/detail/calib_status__type_support.c" "CMakeFiles/tr_dt35_pointlio__rosidl_typesupport_introspection_c.dir/rosidl_typesupport_introspection_c/tr_dt35_pointlio/msg/detail/calib_status__type_support.c.o" "gcc" "CMakeFiles/tr_dt35_pointlio__rosidl_typesupport_introspection_c.dir/rosidl_typesupport_introspection_c/tr_dt35_pointlio/msg/detail/calib_status__type_support.c.o.d"
+  "/home/qcver/laser/build/tr_dt35_pointlio/rosidl_typesupport_introspection_c/tr_dt35_pointlio/msg/detail/chassis_pose__type_support.c" "CMakeFiles/tr_dt35_pointlio__rosidl_typesupport_introspection_c.dir/rosidl_typesupport_introspection_c/tr_dt35_pointlio/msg/detail/chassis_pose__type_support.c.o" "gcc" "CMakeFiles/tr_dt35_pointlio__rosidl_typesupport_introspection_c.dir/rosidl_typesupport_introspection_c/tr_dt35_pointlio/msg/detail/chassis_pose__type_support.c.o.d"
   "/home/qcver/laser/build/tr_dt35_pointlio/rosidl_typesupport_introspection_c/tr_dt35_pointlio/msg/detail/dt35_pose__type_support.c" "CMakeFiles/tr_dt35_pointlio__rosidl_typesupport_introspection_c.dir/rosidl_typesupport_introspection_c/tr_dt35_pointlio/msg/detail/dt35_pose__type_support.c.o" "gcc" "CMakeFiles/tr_dt35_pointlio__rosidl_typesupport_introspection_c.dir/rosidl_typesupport_introspection_c/tr_dt35_pointlio/msg/detail/dt35_pose__type_support.c.o.d"
   )
 
@@ -16,6 +17,8 @@ set(CMAKE_DEPENDS_DEPENDENCY_FILES
 set(CMAKE_MULTIPLE_OUTPUT_PAIRS
   "/home/qcver/laser/build/tr_dt35_pointlio/rosidl_typesupport_introspection_c/tr_dt35_pointlio/msg/detail/calib_status__rosidl_typesupport_introspection_c.h" "/home/qcver/laser/build/tr_dt35_pointlio/rosidl_typesupport_introspection_c/tr_dt35_pointlio/msg/detail/dt35_pose__rosidl_typesupport_introspection_c.h"
   "/home/qcver/laser/build/tr_dt35_pointlio/rosidl_typesupport_introspection_c/tr_dt35_pointlio/msg/detail/calib_status__type_support.c" "/home/qcver/laser/build/tr_dt35_pointlio/rosidl_typesupport_introspection_c/tr_dt35_pointlio/msg/detail/dt35_pose__rosidl_typesupport_introspection_c.h"
+  "/home/qcver/laser/build/tr_dt35_pointlio/rosidl_typesupport_introspection_c/tr_dt35_pointlio/msg/detail/chassis_pose__rosidl_typesupport_introspection_c.h" "/home/qcver/laser/build/tr_dt35_pointlio/rosidl_typesupport_introspection_c/tr_dt35_pointlio/msg/detail/dt35_pose__rosidl_typesupport_introspection_c.h"
+  "/home/qcver/laser/build/tr_dt35_pointlio/rosidl_typesupport_introspection_c/tr_dt35_pointlio/msg/detail/chassis_pose__type_support.c" "/home/qcver/laser/build/tr_dt35_pointlio/rosidl_typesupport_introspection_c/tr_dt35_pointlio/msg/detail/dt35_pose__rosidl_typesupport_introspection_c.h"
   "/home/qcver/laser/build/tr_dt35_pointlio/rosidl_typesupport_introspection_c/tr_dt35_pointlio/msg/detail/dt35_pose__type_support.c" "/home/qcver/laser/build/tr_dt35_pointlio/rosidl_typesupport_introspection_c/tr_dt35_pointlio/msg/detail/dt35_pose__rosidl_typesupport_introspection_c.h"
   )
 

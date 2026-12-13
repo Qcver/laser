@@ -372,11 +372,17 @@ ament_cmake_symlink_install_files("/home/qcver/laser/src/tr_dt35_pointlio" FILES
 # install(FILES "/home/qcver/laser/build/tr_dt35_pointlio/rosidl_adapter/tr_dt35_pointlio/msg/CalibStatus.idl" "DESTINATION" "share/tr_dt35_pointlio/msg")
 ament_cmake_symlink_install_files("/home/qcver/laser/src/tr_dt35_pointlio" FILES "/home/qcver/laser/build/tr_dt35_pointlio/rosidl_adapter/tr_dt35_pointlio/msg/CalibStatus.idl" "DESTINATION" "share/tr_dt35_pointlio/msg")
 
+# install(FILES "/home/qcver/laser/build/tr_dt35_pointlio/rosidl_adapter/tr_dt35_pointlio/msg/ChassisPose.idl" "DESTINATION" "share/tr_dt35_pointlio/msg")
+ament_cmake_symlink_install_files("/home/qcver/laser/src/tr_dt35_pointlio" FILES "/home/qcver/laser/build/tr_dt35_pointlio/rosidl_adapter/tr_dt35_pointlio/msg/ChassisPose.idl" "DESTINATION" "share/tr_dt35_pointlio/msg")
+
 # install(FILES "/home/qcver/laser/src/tr_dt35_pointlio/msg/Dt35Pose.msg" "DESTINATION" "share/tr_dt35_pointlio/msg")
 ament_cmake_symlink_install_files("/home/qcver/laser/src/tr_dt35_pointlio" FILES "/home/qcver/laser/src/tr_dt35_pointlio/msg/Dt35Pose.msg" "DESTINATION" "share/tr_dt35_pointlio/msg")
 
 # install(FILES "/home/qcver/laser/src/tr_dt35_pointlio/msg/CalibStatus.msg" "DESTINATION" "share/tr_dt35_pointlio/msg")
 ament_cmake_symlink_install_files("/home/qcver/laser/src/tr_dt35_pointlio" FILES "/home/qcver/laser/src/tr_dt35_pointlio/msg/CalibStatus.msg" "DESTINATION" "share/tr_dt35_pointlio/msg")
+
+# install(FILES "/home/qcver/laser/src/tr_dt35_pointlio/msg/ChassisPose.msg" "DESTINATION" "share/tr_dt35_pointlio/msg")
+ament_cmake_symlink_install_files("/home/qcver/laser/src/tr_dt35_pointlio" FILES "/home/qcver/laser/src/tr_dt35_pointlio/msg/ChassisPose.msg" "DESTINATION" "share/tr_dt35_pointlio/msg")
 
 # install("TARGETS" "chassis_odom_global" "dt35_receiver" "dt35_solver" "laser_ctrl" "DESTINATION" "lib/tr_dt35_pointlio")
 include("/home/qcver/laser/build/tr_dt35_pointlio/ament_cmake_symlink_install_targets_3_${CMAKE_INSTALL_CONFIG_NAME}.cmake")

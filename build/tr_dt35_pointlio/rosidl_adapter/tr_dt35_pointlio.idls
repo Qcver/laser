@@ -1,2 +1,3 @@
 /home/qcver/laser/build/tr_dt35_pointlio/rosidl_adapter/tr_dt35_pointlio:msg/Dt35Pose.idl
 /home/qcver/laser/build/tr_dt35_pointlio/rosidl_adapter/tr_dt35_pointlio:msg/CalibStatus.idl
+/home/qcver/laser/build/tr_dt35_pointlio/rosidl_adapter/tr_dt35_pointlio:msg/ChassisPose.idl

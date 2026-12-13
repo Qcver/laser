@@ -68,6 +68,7 @@ include CMakeFiles/tr_dt35_pointlio.dir/progress.make
 
 CMakeFiles/tr_dt35_pointlio: /home/qcver/laser/src/tr_dt35_pointlio/msg/Dt35Pose.msg
 CMakeFiles/tr_dt35_pointlio: /home/qcver/laser/src/tr_dt35_pointlio/msg/CalibStatus.msg
+CMakeFiles/tr_dt35_pointlio: /home/qcver/laser/src/tr_dt35_pointlio/msg/ChassisPose.msg
 CMakeFiles/tr_dt35_pointlio: /opt/ros/humble/share/std_msgs/msg/Bool.idl
 CMakeFiles/tr_dt35_pointlio: /opt/ros/humble/share/std_msgs/msg/Byte.idl
 CMakeFiles/tr_dt35_pointlio: /opt/ros/humble/share/std_msgs/msg/ByteMultiArray.idl

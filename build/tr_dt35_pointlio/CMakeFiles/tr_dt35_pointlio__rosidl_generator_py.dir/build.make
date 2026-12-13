@@ -97,16 +97,32 @@ CMakeFiles/tr_dt35_pointlio__rosidl_generator_py.dir/rosidl_generator_py/tr_dt35
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/tr_dt35_pointlio__rosidl_generator_py.dir/rosidl_generator_py/tr_dt35_pointlio/msg/_calib_status_s.c.s"
 	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/qcver/laser/build/tr_dt35_pointlio/rosidl_generator_py/tr_dt35_pointlio/msg/_calib_status_s.c -o CMakeFiles/tr_dt35_pointlio__rosidl_generator_py.dir/rosidl_generator_py/tr_dt35_pointlio/msg/_calib_status_s.c.s
 
+CMakeFiles/tr_dt35_pointlio__rosidl_generator_py.dir/rosidl_generator_py/tr_dt35_pointlio/msg/_chassis_pose_s.c.o: CMakeFiles/tr_dt35_pointlio__rosidl_generator_py.dir/flags.make
+CMakeFiles/tr_dt35_pointlio__rosidl_generator_py.dir/rosidl_generator_py/tr_dt35_pointlio/msg/_chassis_pose_s.c.o: rosidl_generator_py/tr_dt35_pointlio/msg/_chassis_pose_s.c
+CMakeFiles/tr_dt35_pointlio__rosidl_generator_py.dir/rosidl_generator_py/tr_dt35_pointlio/msg/_chassis_pose_s.c.o: CMakeFiles/tr_dt35_pointlio__rosidl_generator_py.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/qcver/laser/build/tr_dt35_pointlio/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Building C object CMakeFiles/tr_dt35_pointlio__rosidl_generator_py.dir/rosidl_generator_py/tr_dt35_pointlio/msg/_chassis_pose_s.c.o"
+	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT CMakeFiles/tr_dt35_pointlio__rosidl_generator_py.dir/rosidl_generator_py/tr_dt35_pointlio/msg/_chassis_pose_s.c.o -MF CMakeFiles/tr_dt35_pointlio__rosidl_generator_py.dir/rosidl_generator_py/tr_dt35_pointlio/msg/_chassis_pose_s.c.o.d -o CMakeFiles/tr_dt35_pointlio__rosidl_generator_py.dir/rosidl_generator_py/tr_dt35_pointlio/msg/_chassis_pose_s.c.o -c /home/qcver/laser/build/tr_dt35_pointlio/rosidl_generator_py/tr_dt35_pointlio/msg/_chassis_pose_s.c
+
+CMakeFiles/tr_dt35_pointlio__rosidl_generator_py.dir/rosidl_generator_py/tr_dt35_pointlio/msg/_chassis_pose_s.c.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/tr_dt35_pointlio__rosidl_generator_py.dir/rosidl_generator_py/tr_dt35_pointlio/msg/_chassis_pose_s.c.i"
+	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/qcver/laser/build/tr_dt35_pointlio/rosidl_generator_py/tr_dt35_pointlio/msg/_chassis_pose_s.c > CMakeFiles/tr_dt35_pointlio__rosidl_generator_py.dir/rosidl_generator_py/tr_dt35_pointlio/msg/_chassis_pose_s.c.i
+
+CMakeFiles/tr_dt35_pointlio__rosidl_generator_py.dir/rosidl_generator_py/tr_dt35_pointlio/msg/_chassis_pose_s.c.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/tr_dt35_pointlio__rosidl_generator_py.dir/rosidl_generator_py/tr_dt35_pointlio/msg/_chassis_pose_s.c.s"
+	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/qcver/laser/build/tr_dt35_pointlio/rosidl_generator_py/tr_dt35_pointlio/msg/_chassis_pose_s.c -o CMakeFiles/tr_dt35_pointlio__rosidl_generator_py.dir/rosidl_generator_py/tr_dt35_pointlio/msg/_chassis_pose_s.c.s
+
 # Object files for target tr_dt35_pointlio__rosidl_generator_py
 tr_dt35_pointlio__rosidl_generator_py_OBJECTS = \
 "CMakeFiles/tr_dt35_pointlio__rosidl_generator_py.dir/rosidl_generator_py/tr_dt35_pointlio/msg/_dt35_pose_s.c.o" \
-"CMakeFiles/tr_dt35_pointlio__rosidl_generator_py.dir/rosidl_generator_py/tr_dt35_pointlio/msg/_calib_status_s.c.o"
+"CMakeFiles/tr_dt35_pointlio__rosidl_generator_py.dir/rosidl_generator_py/tr_dt35_pointlio/msg/_calib_status_s.c.o" \
+"CMakeFiles/tr_dt35_pointlio__rosidl_generator_py.dir/rosidl_generator_py/tr_dt35_pointlio/msg/_chassis_pose_s.c.o"
 
 # External object files for target tr_dt35_pointlio__rosidl_generator_py
 tr_dt35_pointlio__rosidl_generator_py_EXTERNAL_OBJECTS =
 
 rosidl_generator_py/tr_dt35_pointlio/libtr_dt35_pointlio__rosidl_generator_py.so: CMakeFiles/tr_dt35_pointlio__rosidl_generator_py.dir/rosidl_generator_py/tr_dt35_pointlio/msg/_dt35_pose_s.c.o
 rosidl_generator_py/tr_dt35_pointlio/libtr_dt35_pointlio__rosidl_generator_py.so: CMakeFiles/tr_dt35_pointlio__rosidl_generator_py.dir/rosidl_generator_py/tr_dt35_pointlio/msg/_calib_status_s.c.o
+rosidl_generator_py/tr_dt35_pointlio/libtr_dt35_pointlio__rosidl_generator_py.so: CMakeFiles/tr_dt35_pointlio__rosidl_generator_py.dir/rosidl_generator_py/tr_dt35_pointlio/msg/_chassis_pose_s.c.o
 rosidl_generator_py/tr_dt35_pointlio/libtr_dt35_pointlio__rosidl_generator_py.so: CMakeFiles/tr_dt35_pointlio__rosidl_generator_py.dir/build.make
 rosidl_generator_py/tr_dt35_pointlio/libtr_dt35_pointlio__rosidl_generator_py.so: /usr/lib/x86_64-linux-gnu/libpython3.10.so
 rosidl_generator_py/tr_dt35_pointlio/libtr_dt35_pointlio__rosidl_generator_py.so: libtr_dt35_pointlio__rosidl_typesupport_c.so
@@ -121,7 +137,7 @@ rosidl_generator_py/tr_dt35_pointlio/libtr_dt35_pointlio__rosidl_generator_py.so
 rosidl_generator_py/tr_dt35_pointlio/libtr_dt35_pointlio__rosidl_generator_py.so: /opt/ros/humble/lib/librosidl_runtime_c.so
 rosidl_generator_py/tr_dt35_pointlio/libtr_dt35_pointlio__rosidl_generator_py.so: /opt/ros/humble/lib/librcutils.so
 rosidl_generator_py/tr_dt35_pointlio/libtr_dt35_pointlio__rosidl_generator_py.so: CMakeFiles/tr_dt35_pointlio__rosidl_generator_py.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir=/home/qcver/laser/build/tr_dt35_pointlio/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Linking C shared library rosidl_generator_py/tr_dt35_pointlio/libtr_dt35_pointlio__rosidl_generator_py.so"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir=/home/qcver/laser/build/tr_dt35_pointlio/CMakeFiles --progress-num=$(CMAKE_PROGRESS_4) "Linking C shared library rosidl_generator_py/tr_dt35_pointlio/libtr_dt35_pointlio__rosidl_generator_py.so"
 	$(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/tr_dt35_pointlio__rosidl_generator_py.dir/link.txt --verbose=$(VERBOSE)
 
 # Rule to build all files generated by this target.

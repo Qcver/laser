@@ -17,6 +17,8 @@ set(CMAKE_MULTIPLE_OUTPUT_PAIRS
   "/home/qcver/laser/build/tr_dt35_pointlio/rosidl_generator_py/tr_dt35_pointlio/msg/__init__.py" "/home/qcver/laser/build/tr_dt35_pointlio/rosidl_generator_py/tr_dt35_pointlio/_tr_dt35_pointlio_s.ep.rosidl_typesupport_fastrtps_c.c"
   "/home/qcver/laser/build/tr_dt35_pointlio/rosidl_generator_py/tr_dt35_pointlio/msg/_calib_status.py" "/home/qcver/laser/build/tr_dt35_pointlio/rosidl_generator_py/tr_dt35_pointlio/_tr_dt35_pointlio_s.ep.rosidl_typesupport_fastrtps_c.c"
   "/home/qcver/laser/build/tr_dt35_pointlio/rosidl_generator_py/tr_dt35_pointlio/msg/_calib_status_s.c" "/home/qcver/laser/build/tr_dt35_pointlio/rosidl_generator_py/tr_dt35_pointlio/_tr_dt35_pointlio_s.ep.rosidl_typesupport_fastrtps_c.c"
+  "/home/qcver/laser/build/tr_dt35_pointlio/rosidl_generator_py/tr_dt35_pointlio/msg/_chassis_pose.py" "/home/qcver/laser/build/tr_dt35_pointlio/rosidl_generator_py/tr_dt35_pointlio/_tr_dt35_pointlio_s.ep.rosidl_typesupport_fastrtps_c.c"
+  "/home/qcver/laser/build/tr_dt35_pointlio/rosidl_generator_py/tr_dt35_pointlio/msg/_chassis_pose_s.c" "/home/qcver/laser/build/tr_dt35_pointlio/rosidl_generator_py/tr_dt35_pointlio/_tr_dt35_pointlio_s.ep.rosidl_typesupport_fastrtps_c.c"
   "/home/qcver/laser/build/tr_dt35_pointlio/rosidl_generator_py/tr_dt35_pointlio/msg/_dt35_pose.py" "/home/qcver/laser/build/tr_dt35_pointlio/rosidl_generator_py/tr_dt35_pointlio/_tr_dt35_pointlio_s.ep.rosidl_typesupport_fastrtps_c.c"
   "/home/qcver/laser/build/tr_dt35_pointlio/rosidl_generator_py/tr_dt35_pointlio/msg/_dt35_pose_s.c" "/home/qcver/laser/build/tr_dt35_pointlio/rosidl_generator_py/tr_dt35_pointlio/_tr_dt35_pointlio_s.ep.rosidl_typesupport_fastrtps_c.c"
   )

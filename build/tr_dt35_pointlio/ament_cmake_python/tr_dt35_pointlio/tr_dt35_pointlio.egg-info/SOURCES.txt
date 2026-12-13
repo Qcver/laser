@@ -6,4 +6,5 @@ tr_dt35_pointlio.egg-info/dependency_links.txt
 tr_dt35_pointlio.egg-info/top_level.txt
 tr_dt35_pointlio/msg/__init__.py
 tr_dt35_pointlio/msg/_calib_status.py
+tr_dt35_pointlio/msg/_chassis_pose.py
 tr_dt35_pointlio/msg/_dt35_pose.py

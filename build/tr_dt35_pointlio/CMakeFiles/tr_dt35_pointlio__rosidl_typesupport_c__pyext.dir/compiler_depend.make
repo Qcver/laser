@@ -261,8 +261,15 @@ CMakeFiles/tr_dt35_pointlio__rosidl_typesupport_c__pyext.dir/rosidl_generator_py
   rosidl_generator_c/tr_dt35_pointlio/msg/detail/dt35_pose__functions.h \
   rosidl_generator_c/tr_dt35_pointlio/msg/detail/calib_status__type_support.h \
   rosidl_generator_c/tr_dt35_pointlio/msg/detail/calib_status__struct.h \
-  rosidl_generator_c/tr_dt35_pointlio/msg/detail/calib_status__functions.h
+  rosidl_generator_c/tr_dt35_pointlio/msg/detail/calib_status__functions.h \
+  rosidl_generator_c/tr_dt35_pointlio/msg/detail/chassis_pose__type_support.h \
+  rosidl_generator_c/tr_dt35_pointlio/msg/detail/chassis_pose__struct.h \
+  rosidl_generator_c/tr_dt35_pointlio/msg/detail/chassis_pose__functions.h
 
+
+rosidl_generator_c/tr_dt35_pointlio/msg/detail/chassis_pose__functions.h:
+
+rosidl_generator_c/tr_dt35_pointlio/msg/detail/chassis_pose__struct.h:
 
 rosidl_generator_c/tr_dt35_pointlio/msg/detail/calib_status__struct.h:
 
@@ -463,6 +470,8 @@ rosidl_generator_py/tr_dt35_pointlio/_tr_dt35_pointlio_s.ep.rosidl_typesupport_c
 /usr/include/x86_64-linux-gnu/bits/pthreadtypes.h:
 
 /usr/include/limits.h:
+
+rosidl_generator_c/tr_dt35_pointlio/msg/detail/chassis_pose__type_support.h:
 
 /usr/include/x86_64-linux-gnu/bits/stdio2.h:
 

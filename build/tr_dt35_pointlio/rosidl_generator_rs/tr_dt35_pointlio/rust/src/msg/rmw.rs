@@ -275,3 +275,107 @@ impl rosidl_runtime_rs::RmwMessage for CalibStatus where Self: Sized {
 }
 
 
+#[link(name = "tr_dt35_pointlio__rosidl_typesupport_c")]
+extern "C" {
+    fn rosidl_typesupport_c__get_message_type_support_handle__tr_dt35_pointlio__msg__ChassisPose() -> *const std::ffi::c_void;
+}
+
+#[link(name = "tr_dt35_pointlio__rosidl_generator_c")]
+extern "C" {
+    fn tr_dt35_pointlio__msg__ChassisPose__init(msg: *mut ChassisPose) -> bool;
+    fn tr_dt35_pointlio__msg__ChassisPose__Sequence__init(seq: *mut rosidl_runtime_rs::Sequence<ChassisPose>, size: usize) -> bool;
+    fn tr_dt35_pointlio__msg__ChassisPose__Sequence__fini(seq: *mut rosidl_runtime_rs::Sequence<ChassisPose>);
+    fn tr_dt35_pointlio__msg__ChassisPose__Sequence__copy(in_seq: &rosidl_runtime_rs::Sequence<ChassisPose>, out_seq: *mut rosidl_runtime_rs::Sequence<ChassisPose>) -> bool;
+}
+
+// Corresponds to tr_dt35_pointlio__msg__ChassisPose
+#[cfg_attr(feature = "serde", derive(Deserialize, Serialize))]
+
+/// 底盘在场地系（map）中的位姿，laser_ctrl 对外的唯一输出。
+/// 位置单位 m；姿态为底盘系 RPY，单位度。
+/// yaw_deg 是 RPY 的 θ（底盘 x 轴的方位角），场地航向 ψ = yaw_deg + 90°。
+
+#[repr(C)]
+#[derive(Clone, Debug, PartialEq, PartialOrd)]
+pub struct ChassisPose {
+
+    // This member is not documented.
+    #[allow(missing_docs)]
+    pub header: std_msgs::msg::rmw::Header,
+
+
+    // This member is not documented.
+    #[allow(missing_docs)]
+    pub x: f32,
+
+
+    // This member is not documented.
+    #[allow(missing_docs)]
+    pub y: f32,
+
+
+    // This member is not documented.
+    #[allow(missing_docs)]
+    pub z: f32,
+
+
+    // This member is not documented.
+    #[allow(missing_docs)]
+    pub roll_deg: f32,
+
+
+    // This member is not documented.
+    #[allow(missing_docs)]
+    pub pitch_deg: f32,
+
+
+    // This member is not documented.
+    #[allow(missing_docs)]
+    pub yaw_deg: f32,
+
+}
+
+
+
+impl Default for ChassisPose {
+  fn default() -> Self {
+    unsafe {
+      let mut msg = std::mem::zeroed();
+      if !tr_dt35_pointlio__msg__ChassisPose__init(&mut msg as *mut _) {
+        panic!("Call to tr_dt35_pointlio__msg__ChassisPose__init() failed");
+      }
+      msg
+    }
+  }
+}
+
+impl rosidl_runtime_rs::SequenceAlloc for ChassisPose {
+  fn sequence_init(seq: &mut rosidl_runtime_rs::Sequence<Self>, size: usize) -> bool {
+    // SAFETY: This is safe since the pointer is guaranteed to be valid/initialized.
+    unsafe { tr_dt35_pointlio__msg__ChassisPose__Sequence__init(seq as *mut _, size) }
+  }
+  fn sequence_fini(seq: &mut rosidl_runtime_rs::Sequence<Self>) {
+    // SAFETY: This is safe since the pointer is guaranteed to be valid/initialized.
+    unsafe { tr_dt35_pointlio__msg__ChassisPose__Sequence__fini(seq as *mut _) }
+  }
+  fn sequence_copy(in_seq: &rosidl_runtime_rs::Sequence<Self>, out_seq: &mut rosidl_runtime_rs::Sequence<Self>) -> bool {
+    // SAFETY: This is safe since the pointer is guaranteed to be valid/initialized.
+    unsafe { tr_dt35_pointlio__msg__ChassisPose__Sequence__copy(in_seq, out_seq as *mut _) }
+  }
+}
+
+impl rosidl_runtime_rs::Message for ChassisPose {
+  type RmwMsg = Self;
+  fn into_rmw_message(msg_cow: std::borrow::Cow<'_, Self>) -> std::borrow::Cow<'_, Self::RmwMsg> { msg_cow }
+  fn from_rmw_message(msg: Self::RmwMsg) -> Self { msg }
+}
+
+impl rosidl_runtime_rs::RmwMessage for ChassisPose where Self: Sized {
+  const TYPE_NAME: &'static str = "tr_dt35_pointlio/msg/ChassisPose";
+  fn get_type_support() -> *const std::ffi::c_void {
+    // SAFETY: No preconditions for this function.
+    unsafe { rosidl_typesupport_c__get_message_type_support_handle__tr_dt35_pointlio__msg__ChassisPose() }
+  }
+}
+
+

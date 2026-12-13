@@ -87,6 +87,7 @@ rosidl_generator_rs/tr_dt35_pointlio/rust/src/lib.rs: /opt/ros/humble/share/rosi
 rosidl_generator_rs/tr_dt35_pointlio/rust/src/lib.rs: /opt/ros/humble/share/rosidl_generator_rs/resource/templates/srv_rmw.rs.em
 rosidl_generator_rs/tr_dt35_pointlio/rust/src/lib.rs: rosidl_adapter/tr_dt35_pointlio/msg/Dt35Pose.idl
 rosidl_generator_rs/tr_dt35_pointlio/rust/src/lib.rs: rosidl_adapter/tr_dt35_pointlio/msg/CalibStatus.idl
+rosidl_generator_rs/tr_dt35_pointlio/rust/src/lib.rs: rosidl_adapter/tr_dt35_pointlio/msg/ChassisPose.idl
 rosidl_generator_rs/tr_dt35_pointlio/rust/src/lib.rs: /opt/ros/humble/share/std_msgs/msg/Bool.idl
 rosidl_generator_rs/tr_dt35_pointlio/rust/src/lib.rs: /opt/ros/humble/share/std_msgs/msg/Byte.idl
 rosidl_generator_rs/tr_dt35_pointlio/rust/src/lib.rs: /opt/ros/humble/share/std_msgs/msg/ByteMultiArray.idl
