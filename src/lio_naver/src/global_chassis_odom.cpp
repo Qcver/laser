@@ -89,7 +89,7 @@ public:
     // 2.7 m 直行标定：车头方向与 body x 轴相差约 90.3°
     mount_roll_deg_ = this->declare_parameter<double>("mount_roll_deg", 0.0);
     mount_pitch_deg_ = this->declare_parameter<double>("mount_pitch_deg", 0.0);
-    mount_yaw_deg_ = this->declare_parameter<double>("mount_yaw_deg", 90.3);
+    mount_yaw_deg_ = this->declare_parameter<double>("mount_yaw_deg", 90.0);
 
     // ---------------- 雷达中心在底盘系中的实测坐标（米，x 右 / y 前 / z 上）----------------
     lidar_x_ = this->declare_parameter<double>("lidar_x", 0.138);

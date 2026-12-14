@@ -67,7 +67,7 @@ public:
     // 安装外参：底盘系在 body(LiDAR/IMU) 系中的姿态(度)与位置(m)
     mount_roll_deg_ = this->declare_parameter<double>("mount_roll_deg", 0.0);
     mount_pitch_deg_ = this->declare_parameter<double>("mount_pitch_deg", 0.0);
-    mount_yaw_deg_ = this->declare_parameter<double>("mount_yaw_deg", 90.3);
+    mount_yaw_deg_ = this->declare_parameter<double>("mount_yaw_deg", 90.0);
     mount_x_ = this->declare_parameter<double>("mount_x", 0.0);
     mount_y_ = this->declare_parameter<double>("mount_y", 0.0);
     mount_z_ = this->declare_parameter<double>("mount_z", 0.0);

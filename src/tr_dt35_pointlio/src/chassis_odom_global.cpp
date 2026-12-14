@@ -105,7 +105,7 @@ public:
     // ---------------- 雷达安装外参（与 lio_naver 标定值一致）----------------
     mount_roll_deg_ = this->declare_parameter<double>("mount_roll_deg", 0.0);
     mount_pitch_deg_ = this->declare_parameter<double>("mount_pitch_deg", 0.0);
-    mount_yaw_deg_ = this->declare_parameter<double>("mount_yaw_deg", 90.3);
+    mount_yaw_deg_ = this->declare_parameter<double>("mount_yaw_deg", 90.0);
     lidar_x_ = this->declare_parameter<double>("lidar_x", 0.138);
     lidar_y_ = this->declare_parameter<double>("lidar_y", 0.277);
     lidar_z_ = this->declare_parameter<double>("lidar_z", 0.047);
