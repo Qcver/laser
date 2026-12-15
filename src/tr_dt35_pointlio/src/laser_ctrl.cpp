@@ -327,9 +327,18 @@ private:
         trigger = "start";
         required = start_confirm_frames_;
       } else {
-        active = speed <= cfg_.retry_speed_max &&
+        // 已校准后的 retry 必须落到更小的 retry 区（默认 ±0.35 m，即启动方块内），
+        // 不能沿用 start 的 ±0.8 m 外圈：否则车中心离方块还有 0.5 m 就会触发重锚。
+        const Region * retry_region = findRegion("retry");
+        const bool in_retry = retry_region &&
+          pointInRegion(retry_region->polygon, cur.x, cur.y, cfg_.region_margin);
+        active = in_retry &&
+          speed <= cfg_.retry_speed_max &&
           std::fabs(cur.yaw) <= deg2rad(cfg_.retry_yaw_max_deg);
         trigger = "retry";
+        if (in_retry) {
+          current_region_ = "retry";
+        }
       }
       mode = "override";
     } else {

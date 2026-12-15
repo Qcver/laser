@@ -17,11 +17,11 @@ field:
 
 # ---------------- 开机 / 重试区（中心由 launch 的 initial_x/initial_y 给出）----------------
 start_zone:
-  half_size: 0.8          # 正方形半边长 [m]，700x700 启动区 + 余量
+  half_size: 0.8          # 正方形半边长 [m]：开机解算覆盖范围；已校准后不在此触发 retry
   speed_max: 0.05         # 【已不使用】开机不看速度，保留字段仅为兼容
 
 retry_zone:
-  half_size: 0.7          # 正方形半边长 [m]
+  half_size: 0.35         # 正方形半边长 [m]：车中心必须进入 700x700 启动方块内才允许 retry
   speed_max: 0.20         # 触发硬校准的最大线速度 [m/s]
   yaw_max_deg: 5.0        # 触发硬校准的最大航向偏差 [deg]
 
@@ -60,13 +60,14 @@ circles:
 regions:
   # 取塔顶：第一公共区（1200x1200）在场地南侧；TR 当前把多边形扩到
   # x∈[-5.5,-3]、y∈[0.05,2.5]（红队），覆盖转向/停靠的整段行程。
-  # mode: override = 停在区内时把 DT35 解经 /tr/reanchor 硬覆盖到雷达内部；
-  #   用更严的 override_gate_xy=0.35 m / override_gate_yaw_deg=5° 兜底，
-  #   防止一次被塔基/近墙带偏的解把整场基准拉走。改成 fuse 可退回本地 C 微调。
+  # mode: fuse = 门限融合（本地 C_ 每帧按 fuse_alpha 靠拢，不跳变）；
+  #   之前用 override（经 /tr/reanchor 硬覆盖雷达内部 R_），现按实测改为 fuse。
+  #   fuse 的闸门是 fuse_gate_xy=0.5 m / fuse_gate_yaw_deg=10°，
+  #   单帧最大步长 max_step_xy=0.01 m / max_step_yaw_deg=0.2°，不会一次性拉偏。
   pick_top:
     polygon: [[-5.5, 0.05], [-3, 0.05], [-3, 2.5], [-5.5, 2.5]]
     speed_max: 0.50
-    mode: override
+    mode: fuse
 
 # 【已删除】pick_pearl / pick_base / corridor
 #   1) 取宝珠、取塔基：储存区可能被塔基遮挡，DT35 解大概率失败，不做纠偏；
