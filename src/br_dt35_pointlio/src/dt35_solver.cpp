@@ -156,7 +156,9 @@ public:
     robust_scale_ = this->declare_parameter<double>("robust_scale", 0.15);
     max_iterations_ = this->declare_parameter<int>("max_iterations", 8);
     max_range_ = this->declare_parameter<double>("max_range", 5.0);
-    min_inliers_ = this->declare_parameter<int>("min_inliers", 3);
+    // L1 重试区可能只有两面墙（2 路），允许 2 自由度解；地面/融合区仍按 3 路
+    // 内点要求，误解会被 max_rms / lambda / 区域 z 门限挡住。
+    min_inliers_ = this->declare_parameter<int>("min_inliers", 2);
     max_rms_ = this->declare_parameter<double>("max_rms", 0.05);
     lambda_min_thresh_ = this->declare_parameter<double>("lambda_min", 0.05);
     max_iter_step_xy_ = this->declare_parameter<double>("max_iter_step_xy", 0.25);
@@ -510,8 +512,18 @@ private:
     }
     res.inliers = inliers;
 
-    Eigen::SelfAdjointEigenSolver<Eigen::Matrix3d> es(Hr);
-    res.lambda_min = es.eigenvalues()(0);
+    // 2 自由度解（yaw 固定）时 J(2)=0，3x3 信息矩阵必然有一个 0 特征值；
+    // 必须只看 x/y 的 2x2 子块，否则 lambda_min 永远为 0，2 自由度解会被误杀。
+    double lambda_min = 0.0;
+    if (with_yaw) {
+      Eigen::SelfAdjointEigenSolver<Eigen::Matrix3d> es(Hr);
+      lambda_min = es.eigenvalues()(0);
+    } else {
+      const Eigen::Matrix2d H2 = Hr.topLeftCorner<2, 2>();
+      Eigen::SelfAdjointEigenSolver<Eigen::Matrix2d> es(H2);
+      lambda_min = es.eigenvalues()(0);
+    }
+    res.lambda_min = lambda_min;
 
     if (res.inliers < min_inliers_) {
       res.reason = "inliers";

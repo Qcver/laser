@@ -186,6 +186,9 @@ def generate_launch_description():
             "initial_x": INITIAL_X,
             "initial_y": INITIAL_Y,
             "publish_rate": 50.0,
+            # L1 重试区只有两面墙可被 5/6/7 看到；允许 2 路退化为
+            # 2 自由度解（yaw 固定为雷达值），否则 inliers<3 会一直 invalid。
+            "min_inliers": 2,
             "debug_log": DEBUG_LOG,
         }],
     )
