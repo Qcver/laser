@@ -294,7 +294,7 @@ private:
     // 区域判定必须用“纠偏后的位姿”，因为 field_layout.yaml 里的多边形是场地坐标；
     // 用纯雷达位姿会在 C_ 有几十厘米偏置时把边界判错。
     const Pose2D cur = compose(C_, raw);
-    current_region_ = classifyRegion(regions_, cur.x, cur.y, cfg_.region_margin);
+    current_region_ = classifyRegion(regions_, cur.x, cur.y, z, cfg_.region_margin);
     const Region * region = findRegion(current_region_);
     if (region == nullptr) {
       event_active_ = false;
@@ -329,9 +329,8 @@ private:
       } else {
         // 已校准后的 retry 必须落到更小的 retry 区（默认 ±0.35 m，即启动方块内），
         // 不能沿用 start 的 ±0.8 m 外圈：否则车中心离方块还有 0.5 m 就会触发重锚。
-        const Region * retry_region = findRegion("retry");
-        const bool in_retry = retry_region &&
-          pointInRegion(retry_region->polygon, cur.x, cur.y, cfg_.region_margin);
+        const bool in_retry = anyRegionContains(
+          regions_, "retry", cur.x, cur.y, z, cfg_.region_margin);
         active = in_retry &&
           speed <= cfg_.retry_speed_max &&
           std::fabs(cur.yaw) <= deg2rad(cfg_.retry_yaw_max_deg);

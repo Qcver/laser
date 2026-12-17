@@ -19,11 +19,15 @@ field:
 start_zone:
   half_size: 0.8          # 正方形半边长 [m]：开机解算覆盖范围；已校准后不在此触发 retry
   speed_max: 0.05         # 【已不使用】开机不看速度，保留字段仅为兼容
+  z_min: -0.20            # TR 只在地面区运行（底盘中心 z≈0.11 m）
+  z_max: 0.40
 
 retry_zone:
   half_size: 0.35         # 正方形半边长 [m]：车中心必须进入 700x700 启动方块内才允许 retry
   speed_max: 0.20         # 触发硬校准的最大线速度 [m/s]
   yaw_max_deg: 5.0        # 触发硬校准的最大航向偏差 [deg]
+  z_min: -0.20
+  z_max: 0.40
 
 # 额外的重试/启动区中心（场地系绝对坐标）。默认空：只用 initial_x/initial_y。
 # 若第二次重试落在另一个 700x700 启动区，把该区中心追加进来，例如：
@@ -68,6 +72,8 @@ regions:
     polygon: [[-5.5, 0.05], [-3, 0.05], [-3, 2.5], [-5.5, 2.5]]
     speed_max: 0.50
     mode: fuse
+    z_min: -0.20          # 只在地面层触发（TR 不得进入 L1/L2）
+    z_max: 0.40
 
 # 【已删除】pick_pearl / pick_base / corridor
 #   1) 取宝珠、取塔基：储存区可能被塔基遮挡，DT35 解大概率失败，不做纠偏；

@@ -115,6 +115,10 @@ struct Region
   std::vector<Point2> polygon;
   double speed_max{0.2};
   std::string mode{"fuse"};  // override / fuse
+  // 该功能区允许的底盘中心高度范围 [m]（场地系 z，不是 DT35 传感器高度）。
+  // 默认不限制；用于把同一 x/y 的地面区和 L1/L2 区分开。
+  double z_min{-std::numeric_limits<double>::infinity()};
+  double z_max{std::numeric_limits<double>::infinity()};
 };
 
 struct FieldConfig
@@ -129,10 +133,15 @@ struct FieldConfig
 
   double start_half_size{0.8};
   double start_speed_max{0.05};
+  double start_z_min{-std::numeric_limits<double>::infinity()};
+  double start_z_max{std::numeric_limits<double>::infinity()};
 
   double retry_half_size{0.7};
   double retry_speed_max{0.2};
   double retry_yaw_max_deg{5.0};
+  double retry_z_min{-std::numeric_limits<double>::infinity()};
+  double retry_z_max{std::numeric_limits<double>::infinity()};
+  bool retry_at_start{true};   // false：开机格不再兼作重试区，只用 retry_centers
 
   std::vector<Point2> retry_centers;
 };
@@ -281,6 +290,8 @@ inline std::vector<Region> buildRegions(
   start.polygon = makeSquare(initial_x, initial_y, cfg.start_half_size);
   start.speed_max = cfg.start_speed_max;
   start.mode = "override";
+  start.z_min = cfg.start_z_min;
+  start.z_max = cfg.start_z_max;
   out.push_back(start);
 
   Region retry;
@@ -288,7 +299,11 @@ inline std::vector<Region> buildRegions(
   retry.polygon = makeSquare(initial_x, initial_y, cfg.retry_half_size);
   retry.speed_max = cfg.retry_speed_max;
   retry.mode = "override";
-  out.push_back(retry);
+  retry.z_min = cfg.retry_z_min;
+  retry.z_max = cfg.retry_z_max;
+  if (cfg.retry_at_start) {
+    out.push_back(retry);
+  }
 
   for (const auto & c : cfg.retry_centers) {
     Region extra = retry;
@@ -302,16 +317,39 @@ inline std::vector<Region> buildRegions(
   return out;
 }
 
-// 返回命中的第一个区域名（按 buildRegions 的顺序，优先级即顺序）；无命中返回空串
+// 返回命中的第一个区域名（按 buildRegions 的顺序，优先级即顺序）；无命中返回空串。
+// z 为底盘中心在场地系中的高度，用来区分地面 / L1 / L2 的同名 x/y 区域。
 inline std::string classifyRegion(
-  const std::vector<Region> & regions, double x, double y, double margin)
+  const std::vector<Region> & regions, double x, double y, double z, double margin)
 {
   for (const auto & r : regions) {
+    if (z < r.z_min || z > r.z_max) {
+      continue;
+    }
     if (pointInRegion(r.polygon, x, y, margin)) {
       return r.name;
     }
   }
   return std::string();
+}
+
+// 是否存在名为 name 的区域包含 (x,y,z)；用于 retry 可能有多块（地面 + L1）的情况。
+inline bool anyRegionContains(
+  const std::vector<Region> & regions, const std::string & name,
+  double x, double y, double z, double margin)
+{
+  for (const auto & r : regions) {
+    if (r.name != name) {
+      continue;
+    }
+    if (z < r.z_min || z > r.z_max) {
+      continue;
+    }
+    if (pointInRegion(r.polygon, x, y, margin)) {
+      return true;
+    }
+  }
+  return false;
 }
 
 // ---------------- 四元数 / RPY ----------------
@@ -430,6 +468,12 @@ inline FieldConfig loadFieldConfig(const std::string & path, bool mirror_y)
     if (z["speed_max"]) {
       cfg.start_speed_max = detail::asDouble(z["speed_max"], "start_zone.speed_max");
     }
+    if (z["z_min"]) {
+      cfg.start_z_min = detail::asDouble(z["z_min"], "start_zone.z_min");
+    }
+    if (z["z_max"]) {
+      cfg.start_z_max = detail::asDouble(z["z_max"], "start_zone.z_max");
+    }
   }
 
   if (root["retry_zone"]) {
@@ -443,12 +487,21 @@ inline FieldConfig loadFieldConfig(const std::string & path, bool mirror_y)
     if (z["yaw_max_deg"]) {
       cfg.retry_yaw_max_deg = detail::asDouble(z["yaw_max_deg"], "retry_zone.yaw_max_deg");
     }
+    if (z["z_min"]) {
+      cfg.retry_z_min = detail::asDouble(z["z_min"], "retry_zone.z_min");
+    }
+    if (z["z_max"]) {
+      cfg.retry_z_max = detail::asDouble(z["z_max"], "retry_zone.z_max");
+    }
+    if (z["at_start"]) {
+      cfg.retry_at_start = z["at_start"].as<bool>();
+    }
   }
 
   if (root["retry_centers"]) {
     for (const auto & item : root["retry_centers"]) {
       const auto v = detail::asDoubleList(item, 2, "retry_centers[]");
-      cfg.retry_centers.push_back(Point2{v[0], v[1]});
+      cfg.retry_centers.push_back(Point2{v[0], mirror_y ? -v[1] : v[1]});
     }
   }
 
@@ -482,6 +535,12 @@ inline FieldConfig loadFieldConfig(const std::string & path, bool mirror_y)
       }
       if (body["speed_max"]) {
         r.speed_max = detail::asDouble(body["speed_max"], "regions." + name + ".speed_max");
+      }
+      if (body["z_min"]) {
+        r.z_min = detail::asDouble(body["z_min"], "regions." + name + ".z_min");
+      }
+      if (body["z_max"]) {
+        r.z_max = detail::asDouble(body["z_max"], "regions." + name + ".z_max");
       }
       if (body["mode"]) {
         r.mode = body["mode"].as<std::string>();

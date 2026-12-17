@@ -562,10 +562,11 @@ private:
 
     // 区域判断（带迟滞）
     const double margin = cfg_.region_margin;
-    std::string region = classifyRegion(regions_, p.x, p.y, margin);
+    std::string region = classifyRegion(regions_, p.x, p.y, p.z, margin);
     if (region.empty() && !active_region_.empty()) {
       for (const auto & r : regions_) {
         if (r.name == active_region_ &&
+          p.z >= r.z_min && p.z <= r.z_max &&
           pointInRegion(r.polygon, p.x, p.y, margin + region_hysteresis_))
         {
           region = r.name;
