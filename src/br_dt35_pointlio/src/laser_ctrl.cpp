@@ -81,10 +81,10 @@ public:
     regions_ = buildRegions(cfg_, initial_x_, initial_y_);
 
     // ---------------- 校准参数 ----------------
-    confirm_frames_ = this->declare_parameter<int>("confirm_frames", 10);
+    confirm_frames_ = this->declare_parameter<int>("confirm_frames", 100);
     // 开机位姿是整场锚点：用 20 帧（20 Hz 下 1 s）均值，比 10 帧更稳；
     // 再长收益递减（相邻解高度相关，且系统性偏差不随帧数减小）。
-    start_confirm_frames_ = this->declare_parameter<int>("start_confirm_frames", 20);
+    start_confirm_frames_ = this->declare_parameter<int>("start_confirm_frames", 100);
     confirm_pos_std_ = this->declare_parameter<double>("confirm_pos_std", 0.02);
     confirm_yaw_std_ = deg2rad(
       this->declare_parameter<double>("confirm_yaw_std_deg", 0.5));
@@ -179,8 +179,8 @@ public:
       "两者均要求位置 std<%.3f m、航向 std<%.1f deg，且与雷达偏差 <%.2f m / %.1f deg；"
       "br_fusion 等其它区域按 YAML mode（fuse=门限融合 / override=硬覆盖）；"
       "fuse 门限 %.2f m / %.1f deg，alpha=%.2f，每帧限幅 %.3f m / %.2f deg",
-      start_confirm_frames_, start_confirm_frames_ / 50.0,
-      confirm_frames_, confirm_frames_ / 50.0,
+      start_confirm_frames_, start_confirm_frames_ / 100.0,
+      confirm_frames_, confirm_frames_ / 100.0,
       confirm_pos_std_, rad2deg(confirm_yaw_std_),
       max_override_xy_, rad2deg(max_override_yaw_),
       fuse_gate_xy_, rad2deg(fuse_gate_yaw_), fuse_alpha_,
@@ -191,7 +191,7 @@ public:
       "不再在本地叠加 C_", reanchor_topic_.c_str(), reanchor_timeout_);
     RCLCPP_INFO(
       this->get_logger(), "速度判据：雷达 twists 取 %d 帧中值（50 Hz 下 %.0f ms），再与各区域速度上限比较",
-      speed_filter_window_, speed_filter_window_ * 20.0);
+      speed_filter_window_, speed_filter_window_ * 100.0);
     for (const auto & r : regions_) {
       char speed_text[32] = {0};
       if (r.name == "start") {
@@ -301,6 +301,8 @@ private:
       trigger_.clear();
       confirm_samples_.clear();
       confirm_trigger_.clear();
+      fuse_samples_.clear();
+      fuse_trigger_.clear();
       // 不在任何功能区也要重新武装：否则开机那一次硬校准的 latch 会一直挂着，
       // 之后回到启动区重试时就不肯再覆盖了。
       hard_latched_ = false;
@@ -341,6 +343,7 @@ private:
       }
       mode = "override";
     } else {
+      required = region->confirm_frames > 0 ? region->confirm_frames : confirm_frames_;
       active = speed <= region->speed_max;
       trigger = region->name;
       mode = region->mode;
@@ -352,6 +355,8 @@ private:
       trigger_.clear();
       confirm_samples_.clear();
       confirm_trigger_.clear();
+      fuse_samples_.clear();
+      fuse_trigger_.clear();
       hard_latched_ = false;
       return;
     }
@@ -362,6 +367,8 @@ private:
       trigger_.clear();
       confirm_samples_.clear();
       confirm_trigger_.clear();
+      fuse_samples_.clear();
+      fuse_trigger_.clear();
       return;
     }
 
@@ -371,7 +378,7 @@ private:
     if (mode == "override") {
       tryHardOverride(trigger, raw, target, required);
     } else {
-      tryFuse(trigger, raw, target);
+      tryFuseConfirmed(trigger, raw, target, required);
     }
   }
 
@@ -491,6 +498,39 @@ private:
     const double dxy = std::hypot(raw.x - reanchor_target_.x, raw.y - reanchor_target_.y);
     const double dth = std::fabs(wrapAngle(raw.yaw - reanchor_target_.yaw));
     return dxy <= reanchor_pos_tol_ && dth <= reanchor_yaw_tol_;
+  }
+
+  // 融合前先攒 required 帧 DT35 解，取均值再融合：
+  // 单帧解可能被近墙/遮挡带偏，25 帧均值比逐帧 alpha 更稳。
+  void tryFuseConfirmed(
+    const std::string & trigger, const Pose2D & raw, const Pose2D & target, int required)
+  {
+    if (required < 1) {
+      required = 1;
+    }
+    if (fuse_trigger_ != trigger) {
+      fuse_samples_.clear();
+      fuse_trigger_ = trigger;
+    }
+    fuse_samples_.push_back(target);
+    while (static_cast<int>(fuse_samples_.size()) > required) {
+      fuse_samples_.pop_front();
+    }
+    if (static_cast<int>(fuse_samples_.size()) < required) {
+      return;
+    }
+    const double n = static_cast<double>(fuse_samples_.size());
+    double mx = 0.0;
+    double my = 0.0;
+    double cs = 0.0;
+    double sn = 0.0;
+    for (const auto & s : fuse_samples_) {
+      mx += s.x;
+      my += s.y;
+      cs += std::cos(s.yaw);
+      sn += std::sin(s.yaw);
+    }
+    tryFuse(trigger, raw, Pose2D{mx / n, my / n, std::atan2(sn, cs)});
   }
 
   // 门限融合：偏差太离谱就拒绝；否则按 alpha 靠拢并限幅
@@ -761,6 +801,8 @@ private:
   std::string trigger_;
   std::string confirm_trigger_;
   std::deque<Pose2D> confirm_samples_;
+  std::deque<Pose2D> fuse_samples_;
+  std::string fuse_trigger_;
 
   nav_msgs::msg::Odometry::SharedPtr odom_;
   br_dt35_pointlio::msg::Dt35Pose::SharedPtr dt35_;

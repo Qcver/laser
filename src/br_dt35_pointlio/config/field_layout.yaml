@@ -84,6 +84,7 @@ regions:
     polygon: [[-3.0, 0.0], [-1.5, 0.0], [-1.5, 1.5], [-3.0, 1.5]]
     speed_max: 0.50
     mode: fuse
+    confirm_frames: 25    # 融合前先攒 25 帧 DT35 解取均值（100 Hz 下 0.25 s）
     z_min: 0.50             # 只允许在 L1 上触发（底盘中心约 0.71 m）
     z_max: 0.90
 

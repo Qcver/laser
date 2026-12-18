@@ -129,9 +129,9 @@ def generate_launch_description():
             # 雷达安装 yaw：用 chassis_position_log.csv 的 2.7 m 直行标定。
             # 标定时该节点 mount_yaw=0，直行沿底盘 +y 2.7 m，日志却沿 -x 走了 2.70 m，
             # 说明真实安装 yaw ≈ 90度
-            "mount_yaw_deg": 90.0,
-            "lidar_x": 0.196,
-            "lidar_y": 0.072,
+            "mount_yaw_deg": 90.5,
+            "lidar_x": 0.19457,
+            "lidar_y": 0.077,
             "lidar_z": 0.047,
             "trim_x": -0.011,
             "trim_y": -0.02329,
@@ -157,7 +157,7 @@ def generate_launch_description():
             "udp_port": DT35_UDP_PORT,
             "expected_sender_ip": DT35_SENDER_IP,
             "output_topic": "/dt35/ranges",
-            "publish_rate": 50.0,          # 50 Hz 发布（UDP 300 Hz 到达，中值窗取最近 5 包）
+            "publish_rate": 100.0,         # 100 Hz 发布（UDP 300 Hz 到达，中值窗取最近 5 包）
             "filter_window": 5,
             "stale_timeout": 0.5,
             "min_valid_mm": 50.0,
@@ -184,7 +184,7 @@ def generate_launch_description():
             "team_color": TEAM_COLOR,
             "initial_x": INITIAL_X,
             "initial_y": INITIAL_Y,
-            "publish_rate": 50.0,
+            "publish_rate": 100.0,
             "debug_log": DEBUG_LOG,
         }],
     )
@@ -203,7 +203,8 @@ def generate_launch_description():
             "radar_odom_topic": "/radar/chassis_odom_raw",
             "output_pose_topic": "/global/chassis_odom",
             "publish_rate": 10.0,          # 对外位姿 + TF 10 Hz（源数据本身 10 Hz）
-            "start_confirm_frames": 25,    # 开机取 25 帧（50 Hz 下 0.5 s）均值，提升初始锚点稳定性
+            "start_confirm_frames": 100,   # 开机取 100 帧（100 Hz 下 1 s）均值
+            "confirm_frames": 100,         # 重试取 100 帧（100 Hz 下 1 s）均值
             "reanchor_topic": "/tr/reanchor",
             "reanchor_timeout": 0.3,
             "publish_tf": PUBLISH_TF,

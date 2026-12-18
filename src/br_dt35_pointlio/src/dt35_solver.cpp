@@ -173,7 +173,7 @@ public:
     wall_height_tol_ = this->declare_parameter<double>("wall_height_tol", 0.0);
     stale_timeout_ = this->declare_parameter<double>("stale_timeout", 0.5);
     region_hysteresis_ = this->declare_parameter<double>("region_hysteresis", 0.1);
-    publish_rate_ = this->declare_parameter<double>("publish_rate", 20.0);
+    publish_rate_ = this->declare_parameter<double>("publish_rate", 100.0);
     debug_log_ = this->declare_parameter<bool>("debug_log", true);
 
     if (max_iterations_ < 1) {

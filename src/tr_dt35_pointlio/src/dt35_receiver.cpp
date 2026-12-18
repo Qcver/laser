@@ -172,7 +172,7 @@ public:
     expected_sender_ip_ = this->declare_parameter<std::string>("expected_sender_ip", "192.168.1.48");
     output_topic_ = this->declare_parameter<std::string>("output_topic", "/dt35/ranges");
 
-    publish_rate_ = this->declare_parameter<double>("publish_rate", 20.0);
+    publish_rate_ = this->declare_parameter<double>("publish_rate", 100.0);
     filter_window_ = this->declare_parameter<int>("filter_window", 5);
     stale_timeout_ = this->declare_parameter<double>("stale_timeout", 0.5);
 

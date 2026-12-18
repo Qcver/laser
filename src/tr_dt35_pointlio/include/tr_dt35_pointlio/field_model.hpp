@@ -115,6 +115,7 @@ struct Region
   std::vector<Point2> polygon;
   double speed_max{0.2};
   std::string mode{"fuse"};  // override / fuse
+  int confirm_frames{0};      // >0 时覆盖全局 confirm_frames（融合区用 25，重试区用 100）
   // 该功能区允许的底盘中心高度范围 [m]（场地系 z，不是 DT35 传感器高度）。
   // 默认不限制；用于把同一 x/y 的地面区和 L1/L2 区分开。
   double z_min{-std::numeric_limits<double>::infinity()};
@@ -541,6 +542,9 @@ inline FieldConfig loadFieldConfig(const std::string & path, bool mirror_y)
       }
       if (body["z_max"]) {
         r.z_max = detail::asDouble(body["z_max"], "regions." + name + ".z_max");
+      }
+      if (body["confirm_frames"]) {
+        r.confirm_frames = body["confirm_frames"].as<int>();
       }
       if (body["mode"]) {
         r.mode = body["mode"].as<std::string>();

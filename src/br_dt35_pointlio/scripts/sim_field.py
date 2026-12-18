@@ -470,12 +470,13 @@ def start_nodes(scene_path):
             dt35_specs=[",".join([f"{v:.4f}" for v in s[:4]] + ["true" if s[4] else "false"])
                         for s in DT35_SPECS],
             dt35_index_map=[0, 1, 2, 3, 4, 5, 6, 7],
-            publish_rate=50.0, debug_log=os.environ.get("SIM_SOLVER_DEBUG", "") != "", **common),
+            publish_rate=100.0, debug_log=os.environ.get("SIM_SOLVER_DEBUG", "") != "", **common),
         "laser_ctrl": dict(
             radar_odom_topic="/radar/chassis_odom_raw",
             output_pose_topic="/global/chassis_odom",
             publish_rate=10.0,
-            start_confirm_frames=25,
+            start_confirm_frames=100,
+            confirm_frames=100,
             status_topic="/tr/calib_status",
             reanchor_topic="/tr/reanchor",
             publish_tf=False, **common),
