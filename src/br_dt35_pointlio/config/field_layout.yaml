@@ -88,7 +88,3 @@ regions:
     z_min: 0.50             # 只允许在 L1 上触发（底盘中心约 0.71 m）
     z_max: 0.90
 
-# 【已删除】tr 的 pick_top / pick_pearl / pick_base / corridor
-#   br 只保留 start、retry 和上面的 br_fusion 三个功能区；
-#   离开这三个区域后只输出雷达位姿（雷达仍保持最后一次重锚的绝对基准）。
-
