@@ -200,6 +200,7 @@ def generate_launch_description():
             "radar_odom_topic": "/radar/chassis_odom_raw",
             "output_pose_topic": "/global/chassis_odom",
             "publish_rate": 10.0,          # 对外位姿 + TF 10 Hz（源数据本身 10 Hz）
+            "output_filter_window": 5,     # 对外输出滑动均值窗口 n=5
             "start_confirm_frames": 100,   # 开机取 100 帧（100 Hz 下 1 s）均值
             "confirm_frames": 100,         # 重试取 100 帧（100 Hz 下 1 s）均值
             "reanchor_topic": "/tr/reanchor",

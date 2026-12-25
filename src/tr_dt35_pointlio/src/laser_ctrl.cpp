@@ -65,6 +65,10 @@ public:
     publish_tf_ = this->declare_parameter<bool>("publish_tf", true);
 
     publish_rate_ = this->declare_parameter<double>("publish_rate", 10.0);
+    output_filter_window_ = this->declare_parameter<int>("output_filter_window", 5);
+    if (output_filter_window_ < 1) {
+      output_filter_window_ = 1;
+    }
     status_rate_ = this->declare_parameter<double>("status_rate", 5.0);
     print_rate_ = this->declare_parameter<double>("print_rate", 2.0);
     stale_timeout_ = this->declare_parameter<double>("stale_timeout", 0.5);
@@ -603,6 +607,7 @@ private:
     // 开机校准完成前不对外发布任何坐标（话题与 TF 都停），
     // 避免下游控制拿到一个还没被 DT35 确认过的初始位姿。
     if (!calibrated_) {
+      out_window_.clear();
       RCLCPP_WARN_THROTTLE(
         this->get_logger(), *this->get_clock(), 2000,
         "开机校准中（等待连续 %d 帧一致的 DT35 解），暂不输出 %s 与 TF %s->%s",
@@ -618,6 +623,7 @@ private:
       if (radarReachedTarget(raw)) {
         reanchor_pending_ = false;
         C_ = Pose2D{0.0, 0.0, 0.0};
+        out_window_.clear();
         RCLCPP_INFO(
           this->get_logger(),
           "[重锚生效] 雷达输出已等于 DT35 解 pos=(%.3f, %.3f, ψ=%.1fdeg)",
@@ -625,6 +631,7 @@ private:
       } else if (this->now() >= reanchor_deadline_) {
         reanchor_pending_ = false;
         C_ = relative(reanchor_target_, raw);
+        out_window_.clear();
         RCLCPP_WARN(
           this->get_logger(),
           "[重锚超时] %.2f s 内雷达未重锚，退回本地纠偏 C=(%.3f, %.3f, %.1fdeg)",
@@ -636,10 +643,39 @@ private:
       }
     }
 
-    const Pose2D out = hold ? Pose2D{last_pub_x_, last_pub_y_, last_pub_yaw_} : compose(C_, raw);
-    const double oz = hold ? last_pub_z_ : z;
-    const double oroll = hold ? last_pub_roll_ : roll;
-    const double opitch = hold ? last_pub_pitch_ : pitch;
+    Pose2D out = hold ? Pose2D{last_pub_x_, last_pub_y_, last_pub_yaw_} : compose(C_, raw);
+    double oz = hold ? last_pub_z_ : z;
+    double oroll = hold ? last_pub_roll_ : roll;
+    double opitch = hold ? last_pub_pitch_ : pitch;
+
+    // 对外输出滑动均值滤波（窗口 n，默认 5）：
+    // 位置/roll/pitch 算术平均，航向做圆均值；重锚生效时清空窗口，避免新旧基准混叠。
+    if (!hold) {
+      OutSample s{out.x, out.y, oz, oroll, opitch, out.yaw};
+      out_window_.push_back(s);
+      while (static_cast<int>(out_window_.size()) > output_filter_window_) {
+        out_window_.pop_front();
+      }
+      if (out_window_.size() > 1) {
+        const double n = static_cast<double>(out_window_.size());
+        double sx = 0.0, sy = 0.0, sz = 0.0, sroll = 0.0, spitch = 0.0, sc = 0.0, ss = 0.0;
+        for (const auto & w : out_window_) {
+          sx += w.x;
+          sy += w.y;
+          sz += w.z;
+          sroll += w.roll;
+          spitch += w.pitch;
+          sc += std::cos(w.yaw);
+          ss += std::sin(w.yaw);
+        }
+        out.x = sx / n;
+        out.y = sy / n;
+        oz = sz / n;
+        oroll = sroll / n;
+        opitch = spitch / n;
+        out.yaw = std::atan2(ss, sc);
+      }
+    }
 
     tr_dt35_pointlio::msg::ChassisPose msg;
     msg.header.stamp = odom_->header.stamp;
@@ -820,6 +856,19 @@ private:
   bool reanchor_pending_{false};
   Pose2D reanchor_target_{};
   rclcpp::Time reanchor_deadline_{0, 0, RCL_ROS_TIME};
+
+  // 对外输出滑动均值滤波窗口
+  struct OutSample
+  {
+    double x{0.0};
+    double y{0.0};
+    double z{0.0};
+    double roll{0.0};
+    double pitch{0.0};
+    double yaw{0.0};
+  };
+  std::deque<OutSample> out_window_;
+  int output_filter_window_{5};
 
   // 上一帧真正发布出去的位姿，用于 CalibStatus 的 before_*（校准前看到的值）
   bool has_pub_{false};

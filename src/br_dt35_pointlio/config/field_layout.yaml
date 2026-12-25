@@ -75,13 +75,13 @@ circles:
 # speed_max : 该区域内允许触发纠偏的最大线速度 [m/s]
 # mode      : override = 用 DT35 硬覆盖 x,y,ψ；fuse = 门限融合
 regions:
-  # br 融合区：红队 x∈[-3,-1.5]、y∈[0,1.5] 的 1.5x1.5 方格
-  # （中央 3x3 灰色区的西侧、中央隔板南侧；蓝队由程序把 y 取负镜像）。
+  # br 融合区：红队 x∈[1.5,3]、y∈[0,1.5] 的 1.5x1.5 方格
+  # （中央 3x3 灰色区的东侧、中央隔板南侧；蓝队由程序把 y 取负镜像）。
   # mode: fuse = 门限融合（本地 C_ 每帧按 fuse_alpha 靠拢，不跳变）；
   #   fuse 的闸门是 fuse_gate_xy=0.5 m / fuse_gate_yaw_deg=10°，
   #   单帧最大步长 max_step_xy=0.01 m / max_step_yaw_deg=0.2°，不会一次性拉偏。
   br_fusion:
-    polygon: [[-3.0, 0.0], [-1.5, 0.0], [-1.5, 1.5], [-3.0, 1.5]]
+    polygon: [[1.5, 0.0], [3.0, 0.0], [3.0, 1.5], [1.5, 1.5]]
     speed_max: 0.50
     mode: fuse
     confirm_frames: 25    # 融合前先攒 25 帧 DT35 解取均值（100 Hz 下 0.25 s）
