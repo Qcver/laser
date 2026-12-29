@@ -16,9 +16,18 @@
   3. L1 融合区 br_fusion：门限融合，输出误差下降且无跳变。
   4. 回到地面启动格：不会再触发 retry（BR 只在 L1 重试）。
 
+SIM_LIO_FEEDBACK=1 模式（LIO 反馈链路验证）：
+  节点按反馈模式启动（lio_feedback_enabled=true、publish_feedback_pose=true、
+  use_radar_prior_in_cost=false、enable_dt35_feedback=true），额外校验：
+    · /dt35/pose_map 的 x/y/ψ 与 /dt35/pose 一致，协方差对角线为正；
+    · /dt35/pose_for_lio 经 T_map_cam * T_BC 反算回 map 后与 /dt35/pose 一致；
+    · yaw_fixed 时 yaw 方差为大值（不可用标记）；
+    · br_fusion 内 laser_ctrl 输出与 /radar/chassis_odom_raw 无额外常量偏移（C_ 未被修改）。
+
 用法（先 source 工作空间，节点从 install 里启动）：
     source /opt/ros/humble/setup.bash && source install/setup.bash
     python3 src/br_dt35_pointlio/scripts/sim_field.py
+    SIM_LIO_FEEDBACK=1 python3 src/br_dt35_pointlio/scripts/sim_field.py
 """
 
 import math
@@ -34,6 +43,7 @@ import yaml
 import rclpy
 from rclpy.node import Node
 from nav_msgs.msg import Odometry
+from geometry_msgs.msg import PoseWithCovarianceStamped
 from std_msgs.msg import Float32MultiArray
 from br_dt35_pointlio.msg import CalibStatus, ChassisPose, Dt35Pose
 
@@ -64,6 +74,9 @@ DT35_SPECS = [
     (0.305, 0.21085, -0.075, 0.0, True),
     (0.21085, 0.305, -0.075, 90.0, True),
 ]
+
+# 反馈模式允许发布 /dt35/pose_map 的区域（与 launch 的 feedback_regions 一致）
+FEEDBACK_REGIONS = ["br_fusion"]
 
 MAX_RANGE = 5.0                    # DT35 量程上限 [m]，与 dt35_solver 的 max_range 一致
 MIN_RANGE = 0.05                   # 近端盲区 [m]；5 m 外或 5 cm 内主控直接发 -1
@@ -163,6 +176,29 @@ def mat_vec(a, v):
 def rot_z(angle):
     c, s = math.cos(angle), math.sin(angle)
     return [[c, -s, 0.0], [s, c, 0.0], [0.0, 0.0, 1.0]]
+
+
+def tf_mul(a, b):
+    Ra, ta = a
+    Rb, tb = b
+    t = [ta[i] + mat_vec(Ra, tb)[i] for i in range(3)]
+    return (mat_mul(Ra, Rb), t)
+
+
+def tf_inv(tf):
+    R, t = tf
+    Rt = mat_t(R)
+    return (Rt, [-v for v in mat_vec(Rt, t)])
+
+
+def build_T_BC():
+    """底盘 -> body(IMU) 的安装变换，与 chassis_odom_global 一致"""
+    q_axis = quat_from_rpy(0.0, 0.0, -0.5 * math.pi)
+    q_mount = quat_from_rpy(*[math.radians(a) for a in MOUNT_RPY_DEG])
+    R_BC = quat_to_rot(quat_mul(q_axis, q_mount))
+    t_BC = mat_vec(R_BC, [-LIDAR_XYZ[0], -LIDAR_XYZ[1], -LIDAR_XYZ[2]])
+    t_BC = [t_BC[i] + TRIM_XYZ[i] for i in range(3)]
+    return (R_BC, t_BC)
 
 
 # ==============================================================================
@@ -297,23 +333,26 @@ class SimDriver(Node):
         self.create_subscription(Odometry, "/radar/chassis_odom_raw", self.on_raw, 50)
         self.create_subscription(CalibStatus, "/tr/calib_status", self.on_status, 20)
         self.create_subscription(Dt35Pose, "/dt35/pose", self.on_dt35, 20)
+        self.create_subscription(PoseWithCovarianceStamped, "/dt35/pose_map",
+                                 self.on_pose_map, 20)
+        self.create_subscription(PoseWithCovarianceStamped, "/dt35/pose_for_lio",
+                                 self.on_pose_for_lio, 20)
 
         self.out = None
         self.raw = None
         self.status = None
         self.dt35 = None
+        self.pose_map = None
+        self.pose_map_time = 0.0
+        self.pose_for_lio = None
+        self.pose_for_lio_time = 0.0
         self.rec = []          # 每帧快照
         self.done = False
         self.prev_out = None
 
         # Point-LIO 位姿 = 真值 ∘ 漂移 ⇒ 反算 body 位姿要用 T_BC 的逆
-        q_axis = quat_from_rpy(0.0, 0.0, -0.5 * math.pi)
-        q_mount = quat_from_rpy(*[math.radians(a) for a in MOUNT_RPY_DEG])
-        self.R_BC = quat_to_rot(quat_mul(q_axis, q_mount))
-        self.q_BC = quat_mul(q_axis, q_mount)
+        self.R_BC, self.t_BC = build_T_BC()
         self.R_CB = mat_t(self.R_BC)
-        t_bc = mat_vec(self.R_BC, [-LIDAR_XYZ[0], -LIDAR_XYZ[1], -LIDAR_XYZ[2]])
-        self.t_BC = [t_bc[i] + TRIM_XYZ[i] for i in range(3)]
         self.t_CB = mat_vec(self.R_CB, [-v for v in self.t_BC])
 
         self.create_timer(DT, self.tick)
@@ -333,6 +372,24 @@ class SimDriver(Node):
 
     def on_dt35(self, msg):
         self.dt35 = msg
+
+    @staticmethod
+    def _pose_from_msg(msg):
+        p, q = msg.pose.pose.position, msg.pose.pose.orientation
+        yaw = math.atan2(2 * (q.w * q.z + q.x * q.y),
+                         1 - 2 * (q.y * q.y + q.z * q.z))
+        return dict(x=p.x, y=p.y, z=p.z, psi=wrap(yaw + 0.5 * math.pi),
+                    q=(q.x, q.y, q.z, q.w), t=(p.x, p.y, p.z),
+                    cov=list(msg.pose.covariance),
+                    frame=msg.header.frame_id)
+
+    def on_pose_map(self, msg):
+        self.pose_map = self._pose_from_msg(msg)
+        self.pose_map_time = time.time()
+
+    def on_pose_for_lio(self, msg):
+        self.pose_for_lio = self._pose_from_msg(msg)
+        self.pose_for_lio_time = time.time()
 
     # ---------------- 主循环 ----------------
     def tick(self):
@@ -396,12 +453,19 @@ class SimDriver(Node):
         if self.prev_out is not None and self.out is not None:
             jump = math.hypot(self.prev_out[0] - self.out[0], self.prev_out[1] - self.out[1])
 
+        now_wall = time.time()
+        pm = self.pose_map if (self.pose_map is not None and
+                               now_wall - self.pose_map_time <= 0.25) else None
+        pl = self.pose_for_lio if (self.pose_for_lio is not None and
+                                   now_wall - self.pose_for_lio_time <= 0.25) else None
+
         self.rec.append(dict(
             t=t, phase=phase,
             truth=(x, y, psi, z),
             out=self.out, raw=self.raw, status=self.status,
             dt35=(self.dt35.x, self.dt35.y, math.radians(self.dt35.yaw_deg),
-                  self.dt35.valid) if self.dt35 is not None else None,
+                  self.dt35.valid, bool(self.dt35.yaw_fixed)) if self.dt35 is not None else None,
+            pose_map=pm, pose_for_lio=pl, od_q=q, od_t=tuple(t_WB),
             jump=jump,
         ))
         self.prev_out = self.out
@@ -449,6 +513,7 @@ def start_nodes(scene_path):
         ["ros2", "pkg", "prefix", "br_dt35_pointlio"], text=True).strip()
     lib = os.path.join(prefix, "lib", "br_dt35_pointlio")
     tmp = tempfile.mkdtemp(prefix="dt35_sim_")
+    feedback = os.environ.get("SIM_LIO_FEEDBACK", "") != ""
 
     common = dict(field_config=scene_path, team_color=TEAM_COLOR,
                   initial_x=INITIAL[0], initial_y=INITIAL[1])
@@ -466,21 +531,28 @@ def start_nodes(scene_path):
             trim_x=TRIM_XYZ[0], trim_y=TRIM_XYZ[1], trim_z=TRIM_XYZ[2],
             anchor_on_start=True, anchor_samples=10,
             publish_tf=False, publish_map_to_camera_init_tf=False,
-            reanchor_topic="/tr/reanchor"),
+            reanchor_topic="/tr/reanchor",
+            dt35_map_pose_topic="/dt35/pose_map",
+            dt35_feedback_topic="/dt35/pose_for_lio",
+            enable_dt35_feedback=feedback),
         "dt35_solver": dict(
             dt35_specs=[",".join([f"{v:.4f}" for v in s[:4]] + ["true" if s[4] else "false"])
                         for s in DT35_SPECS],
             dt35_index_map=[0, 1, 2, 3, 4, 5, 6, 7],
-            publish_rate=100.0, debug_log=os.environ.get("SIM_SOLVER_DEBUG", "") != "", **common),
+            publish_rate=200.0, debug_log=os.environ.get("SIM_SOLVER_DEBUG", "") != "",
+            use_radar_prior_in_cost=not feedback,
+            publish_feedback_pose=feedback,
+            feedback_regions=FEEDBACK_REGIONS, **common),
         "laser_ctrl": dict(
             radar_odom_topic="/radar/chassis_odom_raw",
             output_pose_topic="/global/chassis_odom",
             publish_rate=10.0,
-            start_confirm_frames=100,
-            confirm_frames=100,
+            dt35_rate_hz=200.0,
+            start_confirm_frames=200,
+            confirm_frames=200,
             status_topic="/tr/calib_status",
             reanchor_topic="/tr/reanchor",
-            publish_tf=False, **common),
+            publish_tf=False, lio_feedback_enabled=feedback, **common),
     }
 
     procs = []
@@ -575,8 +647,61 @@ def evaluate(rec):
         eyaw = sum(abs(wrap(r["raw"][3] - r["dt35"][2])) for r in rows) / len(rows)
         return exy, math.degrees(eyaw)
 
+    def feedback(rows):
+        """校验 /dt35/pose_map 与 /dt35/pose_for_lio 的正确性"""
+        T_BC = build_T_BC()
+        n = 0
+        emap_xy = emap_yaw = elio_xy = elio_yaw = 0.0
+        cov_ok = True
+        frame_ok = True
+        for r in rows:
+            if r["dt35"] is None or not r["dt35"][3]:
+                continue
+            pm = r["pose_map"]
+            pl = r["pose_for_lio"]
+            if pm is None or pl is None or r["raw"] is None:
+                continue
+            n += 1
+            yaw_fixed = r["dt35"][4] if len(r["dt35"]) > 4 else False
+
+            # 1) /dt35/pose_map 与 /dt35/pose 一致
+            emap_xy += math.hypot(pm["x"] - r["dt35"][0], pm["y"] - r["dt35"][1])
+            emap_yaw += abs(wrap(pm["psi"] - r["dt35"][2]))
+
+            # 2) 协方差：对角线为正；yaw_fixed 时 yaw 方差应为大值
+            for c in (pm["cov"], pl["cov"]):
+                if not (math.isfinite(c[0]) and math.isfinite(c[7]) and
+                        math.isfinite(c[35]) and
+                        c[0] > 0.0 and c[7] > 0.0 and c[35] > 0.0):
+                    cov_ok = False
+                if yaw_fixed and not (c[35] > 1e4 and math.isfinite(c[0])):
+                    cov_ok = False
+            if pm["frame"] != "map" or pl["frame"] != "camera_init":
+                frame_ok = False
+
+            # 3) /dt35/pose_for_lio 反算回 map 系底盘位姿：
+            # T_map_cam = T_map_chassis_raw * T_BC^-1 * T_cam_body_raw^-1
+            # T_map_chassis = T_map_cam * T_cam_body_fb * T_BC
+            T_raw = (rot_z(r["raw"][3] - 0.5 * math.pi),
+                     [r["raw"][0], r["raw"][1], r["raw"][2]])
+            T_WB_raw = (quat_to_rot(r["od_q"]), list(r["od_t"]))
+            T_map_cam = tf_mul(tf_mul(T_raw, tf_inv(T_BC)), tf_inv(T_WB_raw))
+            T_WB_fb = (quat_to_rot(pl["q"]), list(pl["t"]))
+            R_fb, t_fb = tf_mul(tf_mul(T_map_cam, T_WB_fb), T_BC)
+            psi_fb = wrap(math.atan2(R_fb[1][0], R_fb[0][0]) + 0.5 * math.pi)
+            elio_xy += math.hypot(t_fb[0] - r["dt35"][0], t_fb[1] - r["dt35"][1])
+            elio_yaw += abs(wrap(psi_fb - r["dt35"][2]))
+
+        if n == 0:
+            return dict(n=0, map_xy=float("nan"), map_yaw=float("nan"),
+                        lio_xy=float("nan"), lio_yaw=float("nan"),
+                        cov_ok=False, frame_ok=False)
+        return dict(n=n, map_xy=emap_xy / n, map_yaw=math.degrees(emap_yaw / n),
+                    lio_xy=elio_xy / n, lio_yaw=math.degrees(elio_yaw / n),
+                    cov_ok=cov_ok, frame_ok=frame_ok)
+
     return dict(seg=seg, err=err, before_after=before_after, off_raw=off_raw,
-                trigger=trigger, raw_dt35=raw_dt35, zerr=zerr)
+                trigger=trigger, raw_dt35=raw_dt35, zerr=zerr, feedback=feedback)
 
 
 def main():
@@ -584,13 +709,15 @@ def main():
     scene_path = os.path.join(os.path.dirname(here), "config", "field_layout.yaml")
     scene = Scene(scene_path)
     samples, phases, dist = build_timeline()
+    feedback_mode = os.environ.get("SIM_LIO_FEEDBACK", "") != ""
 
     procs = start_nodes(scene_path)
     rclpy.init()
     node = SimDriver(scene, samples, phases, dist)
 
     print(f"[sim] 轨迹总时长 {samples[-1][0]:.1f} s，累计行程 {dist[-1]:.2f} m，"
-          f"队伍={TEAM_COLOR}，真值起点={START_TRUTH}，launch 初值={INITIAL}")
+          f"队伍={TEAM_COLOR}，真值起点={START_TRUTH}，launch 初值={INITIAL}，"
+          f"模式={'lio_feedback' if feedback_mode else 'legacy_C'}")
     try:
         t_end = time.time() + samples[-1][0] + 10.0
         while rclpy.ok() and not node.done and time.time() < t_end:
@@ -651,9 +778,21 @@ def main():
         ba = f["before_after"](settle)
         jumps = [r["jump"] for r in settle if r["jump"] is not None]
         jump = max(jumps) if jumps else 0.0
-        ok = (e_set[0] <= e_in[0] + 0.002 or e_set[0] < 0.04) and e_set[1] < 3.0 and jump < 0.02
-        row(name, e_in, e_set, ba, f["off_raw"](settle), f["trigger"](settle), ok,
-            f"逐帧最大跳变 {jump*1000:.1f} mm，z 误差 {f['zerr'](settle)*1000:.0f} mm")
+        if feedback_mode:
+            fb = f["feedback"](settle)
+            off = f["off_raw"](settle)
+            ok = (fb["n"] > 0 and fb["map_xy"] < 0.02 and fb["map_yaw"] < 2.0 and
+                  fb["lio_xy"] < 0.02 and fb["lio_yaw"] < 2.0 and
+                  fb["cov_ok"] and fb["frame_ok"] and off < 0.02 and jump < 0.02)
+            row(name + "(反馈)", e_in, e_set, ba, off, f["trigger"](settle), ok,
+                f"pose_map-dt35 {fb['map_xy']*1000:.1f}mm/{fb['map_yaw']:.2f}°，"
+                f"pose_for_lio 反算 {fb['lio_xy']*1000:.1f}mm/{fb['lio_yaw']:.2f}°，"
+                f"n={fb['n']}，cov={'OK' if fb['cov_ok'] else 'BAD'}，"
+                f"frame={'OK' if fb['frame_ok'] else 'BAD'}，C_ 未修改={off < 0.02}")
+        else:
+            ok = (e_set[0] <= e_in[0] + 0.002 or e_set[0] < 0.04) and e_set[1] < 3.0 and jump < 0.02
+            row(name, e_in, e_set, ba, f["off_raw"](settle), f["trigger"](settle), ok,
+                f"逐帧最大跳变 {jump*1000:.1f} mm，z 误差 {f['zerr'](settle)*1000:.0f} mm")
 
     # ---- 4. L1 retry ----
     retry = f["seg"]("retry", 0.5, 1.0)

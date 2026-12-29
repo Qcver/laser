@@ -22,6 +22,7 @@
 #include <rclcpp/rclcpp.hpp>
 #include <nav_msgs/msg/odometry.hpp>
 #include <std_msgs/msg/float32_multi_array.hpp>
+#include <geometry_msgs/msg/pose_with_covariance_stamped.hpp>
 
 #include <Eigen/Dense>
 #include <Eigen/Eigenvalues>
@@ -74,6 +75,9 @@ struct SolveResult
   int inliers{0};
   double lambda_min{0.0};
   int used{0};
+  // 反馈给 Point-LIO iEKF 的量测协方差（map 系 x/y 与 yaw）
+  Eigen::Matrix2d cov_xy{Eigen::Matrix2d::Identity() * 0.01};
+  double cov_yaw{1e9};
 };
 
 // "x,y,z,yaw_deg,enabled"
@@ -176,6 +180,19 @@ public:
     publish_rate_ = this->declare_parameter<double>("publish_rate", 100.0);
     debug_log_ = this->declare_parameter<bool>("debug_log", true);
 
+    // ---------------- 反馈给 Point-LIO 的参数 ----------------
+    // use_radar_prior_in_cost=false 时雷达位姿只作初值/信任域/区域判定，
+    // 不再把先验梯度/Hessian 加入代价，避免雷达信息被重复计入。
+    use_radar_prior_in_cost_ = this->declare_parameter<bool>("use_radar_prior_in_cost", true);
+    publish_feedback_pose_ = this->declare_parameter<bool>("publish_feedback_pose", false);
+    feedback_pose_topic_ = this->declare_parameter<std::string>(
+      "feedback_pose_topic", "/dt35/pose_map");
+    feedback_regions_ = this->declare_parameter<std::vector<std::string>>(
+      "feedback_regions", std::vector<std::string>{});
+    cov_inflation_ = this->declare_parameter<double>("cov_inflation", 4.0);
+    cov_floor_xy_ = this->declare_parameter<double>("cov_floor_xy", 0.02);
+    cov_floor_yaw_ = deg2rad(this->declare_parameter<double>("cov_floor_yaw_deg", 1.0));
+
     if (max_iterations_ < 1) {
       max_iterations_ = 1;
     }
@@ -193,6 +210,8 @@ public:
       "/dt35/ranges", rclcpp::QoS(rclcpp::KeepLast(20)),
       std::bind(&Dt35Solver::onRanges, this, std::placeholders::_1));
     pub_ = this->create_publisher<br_dt35_pointlio::msg::Dt35Pose>("/dt35/pose", 20);
+    feedback_pub_ = this->create_publisher<geometry_msgs::msg::PoseWithCovarianceStamped>(
+      feedback_pose_topic_, 20);
 
     const auto period = std::chrono::duration<double>(1.0 / publish_rate_);
     timer_ = this->create_wall_timer(
@@ -286,7 +305,8 @@ private:
 
   // ---------------- 单帧解算 ----------------
   SolveResult solve(
-    const Pose2D & prior, const std::vector<Observation> & obs, bool with_yaw = true) const
+    const Pose2D & prior, const std::vector<Observation> & obs,
+    bool with_yaw = true, bool use_prior_cost = true) const
   {
     SolveResult res;
     double x = prior.x;
@@ -311,11 +331,13 @@ private:
           const double k = e / robust_scale_;
           c += 0.5 * robust_scale_ * robust_scale_ * std::log1p(k * k) * inv_range_var_;
         }
-        const double dx = cx - prior.x;
-        const double dy = cy - prior.y;
-        const double dpsi = wrapAngle(cpsi - prior.yaw);
-        c += 0.5 * (dx * dx + dy * dy) / (sx0 * sx0);
-        c += 0.5 * dpsi * dpsi / (sa0 * sa0);
+        if (use_prior_cost) {
+          const double dx = cx - prior.x;
+          const double dy = cy - prior.y;
+          const double dpsi = wrapAngle(cpsi - prior.yaw);
+          c += 0.5 * (dx * dx + dy * dy) / (sx0 * sx0);
+          c += 0.5 * dpsi * dpsi / (sa0 * sa0);
+        }
         return c;
       };
 
@@ -374,7 +396,9 @@ private:
       }
 
       // 先验（把雷达位姿当作一个 σ 已知的观测，防止病态几何下解跑飞）
-      {
+      // use_prior_cost=false 时不加入代价：雷达位姿只作初值、信任域和航向偏差检查，
+      // 避免把雷达信息重复计入回传到 Point-LIO 的量测里。
+      if (use_prior_cost) {
         const double sx = std::max(prior_sigma_xy_, 1e-3);
         const double sa = std::max(prior_sigma_yaw_, 1e-4);
         Eigen::Vector3d Jx = Eigen::Vector3d::Zero();
@@ -549,6 +573,43 @@ private:
     res.valid = true;
     res.reason = "ok";
     res.yaw_fixed = !with_yaw;
+
+    // 反馈协方差：由测距残差信息矩阵 Hr 换算，乘 cov_inflation 放大，并加下限保证正定
+    const double s_r = std::max(res.rms, range_sigma_);
+    const double scale = cov_inflation_ * s_r * s_r;
+    Eigen::Matrix2d cov_xy = Eigen::Matrix2d::Zero();
+    double cov_yaw = 1e9;
+    if (with_yaw) {
+      const Eigen::Matrix3d cov3 =
+        scale * (Hr + 1e-9 * Eigen::Matrix3d::Identity()).inverse();
+      cov_xy = cov3.topLeftCorner<2, 2>();
+      cov_yaw = cov3(2, 2);
+    } else {
+      const Eigen::Matrix2d H2 = Hr.topLeftCorner<2, 2>() + 1e-9 * Eigen::Matrix2d::Identity();
+      cov_xy = scale * H2.inverse();
+    }
+    cov_xy = 0.5 * (cov_xy + cov_xy.transpose());
+    const double floor_xy2 = cov_floor_xy_ * cov_floor_xy_;
+    cov_xy(0, 0) += floor_xy2;
+    cov_xy(1, 1) += floor_xy2;
+    const double min_xy2 = std::max(floor_xy2, 1e-6);
+    if (!std::isfinite(cov_xy(0, 0)) || !std::isfinite(cov_xy(1, 1)) ||
+      !std::isfinite(cov_xy(0, 1)) || cov_xy(0, 0) <= 0.0 || cov_xy(1, 1) <= 0.0)
+    {
+      cov_xy = Eigen::Matrix2d::Zero();
+      cov_xy(0, 0) = min_xy2;
+      cov_xy(1, 1) = min_xy2;
+    }
+    if (res.yaw_fixed) {
+      cov_yaw = 1e9;  // yaw 不可用标记，Point-LIO 据此跳过航向行
+    } else {
+      const double floor_yaw2 = cov_floor_yaw_ * cov_floor_yaw_;
+      if (!std::isfinite(cov_yaw) || cov_yaw < floor_yaw2) {
+        cov_yaw = floor_yaw2;
+      }
+    }
+    res.cov_xy = cov_xy;
+    res.cov_yaw = cov_yaw;
     return res;
   }
 
@@ -624,12 +685,16 @@ private:
     }
 
     const Pose2D prior{p.x, p.y, psi};
-    SolveResult res = solve(prior, obs, true);
+    // 只有真正回传给 Point-LIO 的功能区才需要去掉雷达先验代价，避免同一份雷达信息
+    // 同时进入 solver 和 iEKF；start/retry 等区域结果走 /tr/reanchor，仍保留先验稳定解算。
+    const bool in_feedback_region = isFeedbackRegion(region);
+    const bool use_prior_cost = use_radar_prior_in_cost_ || !in_feedback_region;
+    SolveResult res = solve(prior, obs, true, use_prior_cost);
     if (!res.valid) {
       // 3 自由度解失败时退化为 2 自由度（yaw 固定在雷达先验上）再试一次。
       // 典型场景：启动区贴角，几路 DT35 全部垂直于墙，航向在几何上不可观测，
       // 强行解 yaw 会让信息矩阵病态 → lambda 不通过；但 x,y 往往是可解的。
-      SolveResult res2 = solve(prior, obs, false);
+      SolveResult res2 = solve(prior, obs, false, use_prior_cost);
       if (res2.valid) {
         res = res2;
       }
@@ -646,9 +711,45 @@ private:
     out.lambda_min = res.lambda_min;
     pub_->publish(out);
 
+    // 功能区反馈位姿：发 map 系底盘位姿 + 3DOF 协方差，供 Point-LIO iEKF 更新
+    if (publish_feedback_pose_ && res.valid && isFeedbackRegion(region)) {
+      publishFeedbackPose(out.header.stamp, res, p.z);
+    }
+
     last_result_valid_ = res.valid;
     last_result_reason_ = res.reason;
     logDebug(region, p.x, p.y, psi, p.z, obs, out);
+  }
+
+  bool isFeedbackRegion(const std::string & region) const
+  {
+    for (const auto & r : feedback_regions_) {
+      if (r == region) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  // 发布 /dt35/pose_map：map 系底盘位姿（x,y,ψ）与 3DOF 协方差
+  void publishFeedbackPose(
+    const builtin_interfaces::msg::Time & stamp, const SolveResult & res, double z)
+  {
+    geometry_msgs::msg::PoseWithCovarianceStamped msg;
+    msg.header.stamp = stamp;
+    msg.header.frame_id = "map";
+    msg.pose.pose.position.x = res.x;
+    msg.pose.pose.position.y = res.y;
+    msg.pose.pose.position.z = z;
+    // 底盘姿态：RPY yaw = ψ - 90°，roll/pitch 由 DT35 不参与
+    msg.pose.pose.orientation = quaternionFromHeading(res.yaw, 0.0, 0.0);
+    msg.pose.covariance.fill(0.0);
+    msg.pose.covariance[0] = res.cov_xy(0, 0);
+    msg.pose.covariance[1] = res.cov_xy(0, 1);
+    msg.pose.covariance[6] = res.cov_xy(1, 0);
+    msg.pose.covariance[7] = res.cov_xy(1, 1);
+    msg.pose.covariance[35] = res.cov_yaw;
+    feedback_pub_->publish(msg);
   }
 
   // 1 Hz 打印，便于现场核对“每一路看到的是哪面墙”
@@ -728,6 +829,15 @@ private:
   double publish_rate_{20.0};
   bool debug_log_{true};
 
+  // ---- 反馈给 Point-LIO 的参数 ----
+  bool use_radar_prior_in_cost_{true};
+  bool publish_feedback_pose_{false};
+  std::string feedback_pose_topic_;
+  std::vector<std::string> feedback_regions_;
+  double cov_inflation_{4.0};
+  double cov_floor_xy_{0.02};
+  double cov_floor_yaw_{0.0175};
+
   // ---- 状态 ----
   nav_msgs::msg::Odometry::SharedPtr odom_;
   std_msgs::msg::Float32MultiArray::SharedPtr ranges_;
@@ -743,6 +853,7 @@ private:
   rclcpp::Subscription<nav_msgs::msg::Odometry>::SharedPtr odom_sub_;
   rclcpp::Subscription<std_msgs::msg::Float32MultiArray>::SharedPtr ranges_sub_;
   rclcpp::Publisher<br_dt35_pointlio::msg::Dt35Pose>::SharedPtr pub_;
+  rclcpp::Publisher<geometry_msgs::msg::PoseWithCovarianceStamped>::SharedPtr feedback_pub_;
   rclcpp::TimerBase::SharedPtr timer_;
 };
 

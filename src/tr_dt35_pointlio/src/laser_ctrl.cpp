@@ -88,6 +88,7 @@ public:
     confirm_frames_ = this->declare_parameter<int>("confirm_frames", 100);
     // 开机位姿是整场锚点：用 20 帧（20 Hz 下 1 s）均值，比 10 帧更稳；
     // 再长收益递减（相邻解高度相关，且系统性偏差不随帧数减小）。
+    dt35_rate_hz_ = this->declare_parameter<double>("dt35_rate_hz", 100.0);
     start_confirm_frames_ = this->declare_parameter<int>("start_confirm_frames", 100);
     confirm_pos_std_ = this->declare_parameter<double>("confirm_pos_std", 0.02);
     confirm_yaw_std_ = deg2rad(
@@ -124,12 +125,17 @@ public:
     // 本地融合纠偏的硬上限（相对雷达重锚后的位姿）
     max_fuse_xy_ = this->declare_parameter<double>("max_fuse_xy", 0.6);
     max_fuse_yaw_ = deg2rad(this->declare_parameter<double>("max_fuse_yaw_deg", 10.0));
+    // true 时 fuse 区纠偏交给 Point-LIO iEKF（/dt35/pose_for_lio），本地不再修改 C_
+    lio_feedback_enabled_ = this->declare_parameter<bool>("lio_feedback_enabled", false);
 
     if (confirm_frames_ < 1) {
       confirm_frames_ = 1;
     }
     if (start_confirm_frames_ < 1) {
       start_confirm_frames_ = 1;
+    }
+    if (dt35_rate_hz_ <= 0.0) {
+      dt35_rate_hz_ = 100.0;
     }
     if (speed_filter_window_ < 1) {
       speed_filter_window_ = 1;
@@ -183,8 +189,8 @@ public:
       "两者均要求位置 std<%.3f m、航向 std<%.1f deg，且与雷达偏差 <%.2f m / %.1f deg；"
       "pick_top 等其它区域按 YAML mode（fuse=门限融合 / override=硬覆盖）；"
       "fuse 门限 %.2f m / %.1f deg，alpha=%.2f，每帧限幅 %.3f m / %.2f deg",
-      start_confirm_frames_, start_confirm_frames_ / 100.0,
-      confirm_frames_, confirm_frames_ / 100.0,
+      start_confirm_frames_, start_confirm_frames_ / dt35_rate_hz_,
+      confirm_frames_, confirm_frames_ / dt35_rate_hz_,
       confirm_pos_std_, rad2deg(confirm_yaw_std_),
       max_override_xy_, rad2deg(max_override_yaw_),
       fuse_gate_xy_, rad2deg(fuse_gate_yaw_), fuse_alpha_,
@@ -381,6 +387,14 @@ private:
     const Pose2D target{dt35_->x, dt35_->y, deg2rad(dt35_->yaw_deg)};
     if (mode == "override") {
       tryHardOverride(trigger, raw, target, required);
+    } else if (lio_feedback_enabled_) {
+      // fuse 区纠偏由 Point-LIO iEKF 处理：本地保持 C_ 不变，避免双重纠偏
+      fuse_samples_.clear();
+      fuse_trigger_.clear();
+      RCLCPP_INFO_THROTTLE(
+        this->get_logger(), *this->get_clock(), 2000,
+        "[fuse 反馈模式] zone=%s 纠偏由 Point-LIO iEKF 处理，本地 C_ 保持不变",
+        trigger.c_str());
     } else {
       tryFuseConfirmed(trigger, raw, target, required);
     }
@@ -807,6 +821,7 @@ private:
 
   int confirm_frames_{10};
   int start_confirm_frames_{20};
+  double dt35_rate_hz_{100.0};
   double confirm_pos_std_{0.02};
   double confirm_yaw_std_{0.01};
   double max_override_xy_{1.5};
@@ -827,6 +842,7 @@ private:
   double max_fuse_yaw_{0.175};
   double override_gate_xy_{0.35};
   double override_gate_yaw_{0.0873};
+  bool lio_feedback_enabled_{false};
 
   // ---- 状态 ----
   Pose2D C_{0.0, 0.0, 0.0};  // 纠偏变换：P_out = C ∘ P_raw

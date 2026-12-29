@@ -141,6 +141,11 @@ def generate_launch_description():
 
             # 开机/重试时 DT35 解出的位姿从这里进来，覆盖上面的 initial_*
             "reanchor_topic": "/tr/reanchor",
+
+            # DT35 反馈链路：/dt35/pose_map -> camera_init 系 body 位姿 /dt35/pose_for_lio
+            "dt35_map_pose_topic": "/dt35/pose_map",
+            "dt35_feedback_topic": "/dt35/pose_for_lio",
+            "enable_dt35_feedback": True,
         }],
     )
 
@@ -154,7 +159,7 @@ def generate_launch_description():
             "udp_port": DT35_UDP_PORT,
             "expected_sender_ip": DT35_SENDER_IP,
             "output_topic": "/dt35/ranges",
-            "publish_rate": 100.0,         # 100 Hz 发布（UDP 300 Hz 到达，中值窗取最近 5 包）
+            "publish_rate": 200.0,         # 200 Hz 发布（UDP 300+ Hz 到达，中值窗取最近 5 包）
             "filter_window": 5,
             "stale_timeout": 0.5,
             "min_valid_mm": 50.0,
@@ -181,8 +186,12 @@ def generate_launch_description():
             "team_color": TEAM_COLOR,
             "initial_x": INITIAL_X,
             "initial_y": INITIAL_Y,
-            "publish_rate": 100.0,
+            "publish_rate": 200.0,
             "debug_log": DEBUG_LOG,
+            # 反馈模式：雷达先验只作初值/信任域，不再加入代价；fuse 区发布标准位姿
+            "use_radar_prior_in_cost": False,
+            "publish_feedback_pose": True,
+            "feedback_regions": ["pick_top", "pick_base"],
         }],
     )
 
@@ -201,11 +210,14 @@ def generate_launch_description():
             "output_pose_topic": "/global/chassis_odom",
             "publish_rate": 10.0,          # 对外位姿 + TF 10 Hz（源数据本身 10 Hz）
             "output_filter_window": 5,     # 对外输出滑动均值窗口 n=5
-            "start_confirm_frames": 100,   # 开机取 100 帧（100 Hz 下 1 s）均值
-            "confirm_frames": 100,         # 重试取 100 帧（100 Hz 下 1 s）均值
+            "dt35_rate_hz": 200.0,          # /dt35/pose 期望频率（仅用于日志换算确认时长）
+            "start_confirm_frames": 200,   # 开机取 200 帧（200 Hz 下 1 s）均值
+            "confirm_frames": 200,         # 重试取 200 帧（200 Hz 下 1 s）均值
             "reanchor_topic": "/tr/reanchor",
             "reanchor_timeout": 0.3,
             "publish_tf": PUBLISH_TF,
+            # fuse 区纠偏交给 Point-LIO iEKF，本地不再修改 C_
+            "lio_feedback_enabled": True,
         }],
     )
 

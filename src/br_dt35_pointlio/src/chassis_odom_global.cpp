@@ -115,6 +115,14 @@ public:
 
     // ---------------- 其它 ----------------
     reanchor_topic_ = this->declare_parameter<std::string>("reanchor_topic", "/tr/reanchor");
+
+    // ---------------- DT35 反馈链路 ----------------
+    // /dt35/pose_map（map 系底盘位姿）-> 转成 camera_init 系 body 位姿 -> /dt35/pose_for_lio
+    dt35_map_pose_topic_ = this->declare_parameter<std::string>(
+      "dt35_map_pose_topic", "/dt35/pose_map");
+    dt35_feedback_topic_ = this->declare_parameter<std::string>(
+      "dt35_feedback_topic", "/dt35/pose_for_lio");
+    enable_dt35_feedback_ = this->declare_parameter<bool>("enable_dt35_feedback", true);
     anchor_on_start_ = this->declare_parameter<bool>("anchor_on_start", true);
     anchor_samples_ = this->declare_parameter<int>("anchor_samples", 10);
     publish_tf_ = this->declare_parameter<bool>("publish_tf", false);
@@ -173,6 +181,11 @@ public:
       reanchor_topic_, rclcpp::QoS(rclcpp::KeepLast(10)),
       std::bind(&ChassisOdomGlobal::reanchorCallback, this, std::placeholders::_1));
     pub_ = this->create_publisher<nav_msgs::msg::Odometry>(output_odom_topic_, 50);
+    dt35_map_sub_ = this->create_subscription<geometry_msgs::msg::PoseWithCovarianceStamped>(
+      dt35_map_pose_topic_, rclcpp::QoS(rclcpp::KeepLast(20)),
+      std::bind(&ChassisOdomGlobal::dt35MapPoseCallback, this, std::placeholders::_1));
+    dt35_feedback_pub_ = this->create_publisher<geometry_msgs::msg::PoseWithCovarianceStamped>(
+      dt35_feedback_topic_, 20);
     tf_broadcaster_ = std::make_unique<tf2_ros::TransformBroadcaster>(*this);
     static_tf_broadcaster_ = std::make_unique<tf2_ros::StaticTransformBroadcaster>(*this);
 
@@ -307,6 +320,78 @@ private:
     static_tf_sent_ = false;
   }
 
+  // DT35 反馈：map 系底盘位姿 -> camera_init 系 body 位姿
+  // T_map_chassis = T_map_cam * T_cam_body * T_BC
+  // => T_cam_body = T_map_cam^-1 * T_map_chassis * T_BC^-1
+  void dt35MapPoseCallback(const geometry_msgs::msg::PoseWithCovarianceStamped::SharedPtr msg)
+  {
+    if (!enable_dt35_feedback_) {
+      return;
+    }
+    if (!anchored_) {
+      RCLCPP_WARN_THROTTLE(
+        this->get_logger(), *this->get_clock(), 2000,
+        "收到 DT35 反馈位姿，但尚未完成锚定，丢弃");
+      return;
+    }
+
+    const auto & p = msg->pose.pose.position;
+    const auto & q_in = msg->pose.pose.orientation;
+    tf2::Quaternion q_map_c(q_in.x, q_in.y, q_in.z, q_in.w);
+    if (q_map_c.length2() < 1e-12) {
+      RCLCPP_WARN_THROTTLE(
+        this->get_logger(), *this->get_clock(), 2000,
+        "DT35 反馈位姿四元数非法，丢弃");
+      return;
+    }
+    q_map_c.normalize();
+
+    const tf2::Transform T_map_chassis(q_map_c, tf2::Vector3(p.x, p.y, p.z));
+    const tf2::Transform T_map_cam = R_ * A_ * anchor_;
+    tf2::Transform T_cam_body = T_map_cam.inverse() * T_map_chassis * T_BC_.inverse();
+    T_cam_body.getRotation().normalize();
+
+    // 位置 2x2 协方差从 map 系转到 camera_init 系：Cov_cam = R2^T * Cov_map * R2
+    const tf2::Matrix3x3 R_map_cam(T_map_cam.getRotation());
+    const tf2::Vector3 row0 = R_map_cam.getRow(0);
+    const tf2::Vector3 row1 = R_map_cam.getRow(1);
+    const double r00 = row0.x(), r01 = row0.y();
+    const double r10 = row1.x(), r11 = row1.y();
+    const auto & c = msg->pose.covariance;
+    const double c00 = c[0], c01 = c[1], c10 = c[6], c11 = c[7];
+    const double t00 = c00 * r00 + c01 * r10;
+    const double t01 = c00 * r01 + c01 * r11;
+    const double t10 = c10 * r00 + c11 * r10;
+    const double t11 = c10 * r01 + c11 * r11;
+    const double o00 = r00 * t00 + r10 * t10;
+    const double o01 = r00 * t01 + r10 * t11;
+    const double o10 = r01 * t00 + r11 * t10;
+    const double o11 = r01 * t01 + r11 * t11;
+    // 两系只差固定旋转，航向误差方差保持不变
+    const double var_yaw = c[35];
+
+    const tf2::Vector3 & o = T_cam_body.getOrigin();
+    const tf2::Quaternion & q = T_cam_body.getRotation();
+
+    geometry_msgs::msg::PoseWithCovarianceStamped out;
+    out.header.stamp = msg->header.stamp;
+    out.header.frame_id = camera_init_frame_id_;
+    out.pose.pose.position.x = o.x();
+    out.pose.pose.position.y = o.y();
+    out.pose.pose.position.z = o.z();
+    out.pose.pose.orientation.x = q.x();
+    out.pose.pose.orientation.y = q.y();
+    out.pose.pose.orientation.z = q.z();
+    out.pose.pose.orientation.w = q.w();
+    out.pose.covariance.fill(0.0);
+    out.pose.covariance[0] = o00;
+    out.pose.covariance[1] = o01;
+    out.pose.covariance[6] = o10;
+    out.pose.covariance[7] = o11;
+    out.pose.covariance[35] = var_yaw;
+    dt35_feedback_pub_->publish(out);
+  }
+
   void accumulateAnchorSample(const tf2::Transform & T_WC)
   {
     anchor_pos_sum_ += T_WC.getOrigin();
@@ -423,6 +508,9 @@ private:
   std::string input_odom_topic_;
   std::string output_odom_topic_;
   std::string reanchor_topic_;
+  std::string dt35_map_pose_topic_;
+  std::string dt35_feedback_topic_;
+  bool enable_dt35_feedback_{true};
   std::string map_frame_id_;
   std::string base_frame_id_;
   std::string camera_init_frame_id_;
@@ -474,7 +562,9 @@ private:
 
   rclcpp::Subscription<nav_msgs::msg::Odometry>::SharedPtr sub_;
   rclcpp::Subscription<geometry_msgs::msg::PoseWithCovarianceStamped>::SharedPtr reanchor_sub_;
+  rclcpp::Subscription<geometry_msgs::msg::PoseWithCovarianceStamped>::SharedPtr dt35_map_sub_;
   rclcpp::Publisher<nav_msgs::msg::Odometry>::SharedPtr pub_;
+  rclcpp::Publisher<geometry_msgs::msg::PoseWithCovarianceStamped>::SharedPtr dt35_feedback_pub_;
   std::unique_ptr<tf2_ros::TransformBroadcaster> tf_broadcaster_;
   std::unique_ptr<tf2_ros::StaticTransformBroadcaster> static_tf_broadcaster_;
   rclcpp::TimerBase::SharedPtr timer_;
